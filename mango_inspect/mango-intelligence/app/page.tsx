@@ -1,0 +1,223 @@
+'use client';
+import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from 'react';
+import { getSupabase } from '@/lib/supabase';
+import type { User } from '@supabase/supabase-js';
+
+type Profile = { id: string; email: string; display_name: string | null; role: 'standard' | 'gm' };
+type Business = { id: string; owner_id: string; name: string; description: string | null; created_at: string; updated_at: string };
+type Audit = { id: number; actor_id: string | null; business_id: string | null; action: string; entity_type: string; entity_id: string | null; details: Record<string, unknown>; created_at: string };
+type StoredFile = { name: string; id: string; created_at?: string; metadata?: { size?: number; mimetype?: string } };
+const supabase = () => getSupabase();
+
+export default function Home() {
+  const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [businesses, setBusinesses] = useState<Business[]>([]);
+  const [users, setUsers] = useState<Profile[]>([]);
+  const [audit, setAudit] = useState<Audit[]>([]);
+  const [tab, setTab] = useState<'businesses' | 'users' | 'activity' | 'files' | 'account'>('businesses');
+  const [tabHistory, setTabHistory] = useState<Array<'businesses' | 'users' | 'activity' | 'files' | 'account'>>(['businesses']);
+  const [historyIndex, setHistoryIndex] = useState(0);
+  const [authMode, setAuthMode] = useState<'login' | 'signup' | 'forgot'>('login');
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [businessName, setBusinessName] = useState('');
+  const [businessDescription, setBusinessDescription] = useState('');
+  const [editing, setEditing] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
+  const [files, setFiles] = useState<StoredFile[]>([]);
+  const [newPassword, setNewPassword] = useState('');
+  const [newPasswordRepeat, setNewPasswordRepeat] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+    const init = async () => {
+      try {
+        const { data: { user: current } } = await supabase().auth.getUser();
+        if (!alive) return;
+        setUser(current);
+        if (current) await loadWorkspace(current.id);
+      } catch (e) { if (alive) setError(errText(e)); }
+      finally { if (alive) setLoading(false); }
+    };
+    void init();
+    const { data: { subscription } } = supabase().auth.onAuthStateChange((event, session) => {
+      if (!alive) return;
+      if (event === 'PASSWORD_RECOVERY') { setRecoveryMode(true); setTab('account'); setError(''); setMessage('Elegí una contraseña nueva para tu cuenta.'); }
+      setUser(session?.user ?? null);
+      if (session?.user) setTimeout(() => { if (alive) void loadWorkspace(session.user.id); }, 0);
+      else { setProfile(null); setBusinesses([]); setUsers([]); setAudit([]); }
+    });
+    return () => { alive = false; subscription.unsubscribe(); };
+  }, []);
+
+  async function loadWorkspace(uid: string) {
+    const { data: p, error: pe } = await supabase().from('profiles').select('id,email,display_name,role').eq('id', uid).single();
+    if (pe) throw pe;
+    setProfile(p as Profile);
+    const folder = (p as Profile).role === 'gm' ? `GM/${uid}/datos` : `USUARIO/${(p as Profile).email.toLowerCase()}/${uid}/datos`;
+    const { data: stored, error: fileError } = await supabase().storage.from('mango-user-files').list(folder, { limit: 100, sortBy: { column: 'created_at', order: 'desc' } });
+    if (fileError) throw fileError;
+    setFiles((stored ?? []).filter((f: any) => f.name && !f.name.startsWith('.')).map((f: any) => ({ ...f, name: f.name })) as StoredFile[]);
+    const { data: b, error: be } = await supabase().from('businesses').select('*').order('updated_at', { ascending: false });
+    if (be) throw be;
+    setBusinesses((b ?? []) as Business[]);
+    if ((p as Profile).role === 'gm') {
+      const [{ data: u, error: ue }, { data: a, error: ae }] = await Promise.all([
+        supabase().from('profiles').select('id,email,display_name,role').order('created_at', { ascending: false }),
+        supabase().from('audit_logs').select('*').order('created_at', { ascending: false }).limit(50)
+      ]);
+      if (ue) throw ue; if (ae) throw ae;
+      setUsers((u ?? []) as Profile[]); setAudit((a ?? []) as Audit[]);
+    } else { setUsers([]); setAudit([]); }
+  }
+
+  function navigateTab(next: 'businesses' | 'users' | 'activity' | 'files' | 'account') {
+    if (next === tab) return;
+    const nextHistory = [...tabHistory.slice(0, historyIndex + 1), next];
+    setTabHistory(nextHistory);
+    setHistoryIndex(nextHistory.length - 1);
+    setTab(next);
+  }
+  function moveTabHistory(direction: -1 | 1) {
+    const nextIndex = historyIndex + direction;
+    if (nextIndex < 0 || nextIndex >= tabHistory.length) return;
+    setHistoryIndex(nextIndex);
+    setTab(tabHistory[nextIndex]);
+  }
+
+  async function handleAuth(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    setMessage('');
+    const normalizedEmail = email.trim().toLowerCase();
+    try {
+      if (authMode === 'signup') {
+        if (password.length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres.');
+        const { data, error: signUpError } = await supabase().auth.signUp({
+          email: normalizedEmail,
+          password,
+          options: { data: { display_name: displayName.trim() } },
+        });
+        if (signUpError) {
+          if (signUpError.message.toLowerCase().includes('already registered')) {
+            setAuthMode('login');
+            setError('Este correo ya tiene una cuenta. Iniciá sesión con la contraseña que elegiste anteriormente.');
+            return;
+          }
+          throw signUpError;
+        }
+        if (!data.user) throw new Error('Supabase no devolvió los datos de la cuenta. Intentá nuevamente.');
+        let activeUser = data.user;
+        if (!data.session) {
+          const { data: retryData, error: retryError } = await supabase().auth.signInWithPassword({ email: normalizedEmail, password });
+          if (retryError || !retryData.session || !retryData.user) {
+            throw new Error('La cuenta se creó, pero Supabase todavía exige confirmar el correo. Para que el acceso sea automático, el administrador debe desactivar Confirm email en Authentication → Sign In / Providers → Email.');
+          }
+          activeUser = retryData.user;
+        }
+        window.localStorage.setItem('mango.remember-session', 'true');
+        setUser(activeUser);
+        await loadWorkspace(activeUser.id);
+        setPassword('');
+        setMessage('¡Registro exitoso! Tu sesión ya está iniciada. Bienvenido a Mango Intelligence.');
+      } else {
+        window.localStorage.setItem('mango.remember-session', rememberMe ? 'true' : 'false');
+        const { data, error: signInError } = await supabase().auth.signInWithPassword({ email: normalizedEmail, password });
+        if (signInError) throw signInError;
+        if (!data.user || !data.session) throw new Error('No se pudo iniciar la sesión. Revisá tus datos e intentá nuevamente.');
+        setUser(data.user);
+        await loadWorkspace(data.user.id);
+        setPassword('');
+        setMessage('Sesión iniciada correctamente.');
+      }
+    } catch (e) {
+      setError(errText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveBusiness(e: FormEvent) {
+    e.preventDefault(); if (!user || !businessName.trim()) return;
+    setBusy(true); setError(''); setMessage('');
+    try {
+      const payload = { name: businessName.trim(), description: businessDescription.trim() || null };
+      const result = editing
+        ? await supabase().from('businesses').update(payload).eq('id', editing)
+        : await supabase().from('businesses').insert({ ...payload, owner_id: user.id });
+      if (result.error) throw result.error;
+      setBusinessName(''); setBusinessDescription(''); setEditing(null);
+      await loadWorkspace(user.id); setMessage(editing ? 'Negocio actualizado.' : 'Negocio creado.');
+    } catch (e) { setError(errText(e)); }
+    finally { setBusy(false); }
+  }
+
+  function editBusiness(b: Business) { setEditing(b.id); setBusinessName(b.name); setBusinessDescription(b.description ?? ''); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  async function deleteBusiness(id: string) {
+    if (!user || !window.confirm('¿Eliminar este negocio? Esta acción no se puede deshacer.')) return;
+    setBusy(true); setError('');
+    try { const { error: e } = await supabase().from('businesses').delete().eq('id', id); if (e) throw e; await loadWorkspace(user.id); setMessage('Negocio eliminado.'); }
+    catch (e) { setError(errText(e)); } finally { setBusy(false); }
+  }
+  async function signOut() { await supabase().auth.signOut(); setUser(null); setProfile(null); setBusinesses([]); setFiles([]); }
+  async function changePassword(e: FormEvent) { e.preventDefault(); if (newPassword.length < 8) { setError('La contraseña debe tener al menos 8 caracteres.'); return; } if (newPassword !== newPasswordRepeat) { setError('Las contraseñas no coinciden.'); return; } setBusy(true); setError(''); setMessage(''); try { const { error: e1 } = await supabase().auth.updateUser({ password: newPassword }); if (e1) throw e1; setNewPassword(''); setNewPasswordRepeat(''); setMessage('Contraseña actualizada correctamente.'); } catch (e) { setError(errText(e)); } finally { setBusy(false); } }
+  async function requestPasswordRecovery(e: FormEvent) { e.preventDefault(); const normalizedEmail = email.trim().toLowerCase(); if (!normalizedEmail) { setError('Ingresá tu correo electrónico.'); return; } setBusy(true); setError(''); setMessage(''); try { const { error: recoveryError } = await supabase().auth.resetPasswordForEmail(normalizedEmail, { redirectTo: `${window.location.origin}/` }); if (recoveryError) throw recoveryError; setMessage('Si el correo está registrado, recibirás un enlace para crear una contraseña nueva. Abrilo en el mismo dispositivo y seguí las instrucciones.'); } catch (e) { setError(errText(e)); } finally { setBusy(false); } }
+  async function saveRecoveredPassword(e: FormEvent) { e.preventDefault(); if (newPassword.length < 8) { setError('La contraseña debe tener al menos 8 caracteres.'); return; } if (newPassword !== newPasswordRepeat) { setError('Las contraseñas no coinciden.'); return; } setBusy(true); setError(''); setMessage(''); try { const { error: updateError } = await supabase().auth.updateUser({ password: newPassword }); if (updateError) throw updateError; setRecoveryMode(false); setNewPassword(''); setNewPasswordRepeat(''); setMessage('Contraseña actualizada. Ya podés ingresar a Mango Intelligence.'); } catch (e) { setError(errText(e)); } finally { setBusy(false); } }
+  async function uploadFile(e: ChangeEvent<HTMLInputElement>) { const file = e.target.files?.[0]; if (!file || !user || !profile) return; setBusy(true); setError(''); setMessage(''); try { const folder = profile.role === 'gm' ? `GM/${user.id}/datos` : `USUARIO/${profile.email.toLowerCase()}/${user.id}/datos`; const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_'); const path = `${folder}/${Date.now()}-${safeName}`; const { error: upError } = await supabase().storage.from('mango-user-files').upload(path, file, { upsert: false }); if (upError) throw upError; await loadWorkspace(user.id); setMessage('Archivo guardado en tu carpeta privada.'); } catch (e) { setError(errText(e)); } finally { setBusy(false); e.target.value = ''; } }
+  async function downloadFile(name: string) { if (!user || !profile) return; const folder = profile.role === 'gm' ? `GM/${user.id}/datos` : `USUARIO/${profile.email.toLowerCase()}/${user.id}/datos`; const { data, error: e } = await supabase().storage.from('mango-user-files').createSignedUrl(`${folder}/${name}`, 60); if (e) { setError(errText(e)); return; } if (data?.signedUrl) window.open(data.signedUrl, '_blank', 'noopener,noreferrer'); }
+  async function removeFile(name: string) { if (!user || !profile || !window.confirm('¿Eliminar este archivo?')) return; const folder = profile.role === 'gm' ? `GM/${user.id}/datos` : `USUARIO/${profile.email.toLowerCase()}/${user.id}/datos`; const { error: e } = await supabase().storage.from('mango-user-files').remove([`${folder}/${name}`]); if (e) { setError(errText(e)); return; } await loadWorkspace(user.id); setMessage('Archivo eliminado.'); }
+  async function refresh() { if (user) { setBusy(true); try { await loadWorkspace(user.id); } catch (e) { setError(errText(e)); } finally { setBusy(false); } } }
+
+  const filtered = useMemo(() => businesses.filter(b => `${b.name} ${b.description ?? ''}`.toLowerCase().includes(search.toLowerCase())), [businesses, search]);
+  const isGM = profile?.role === 'gm';
+
+  if (loading) return <main className="center"><div className="loader"/><p>Cargando Mango Intelligence…</p></main>;
+  if (recoveryMode) return <main className="auth-shell"><section className="auth-card"><Brand/><p className="eyebrow">ACCOUNT RECOVERY</p><h1>Crear contraseña nueva</h1><p className="muted">Ingresá y confirmá tu nueva contraseña para recuperar el acceso.</p><form onSubmit={saveRecoveredPassword} className="stack"><label>Nueva contraseña<input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={8} autoComplete="new-password" placeholder="Mínimo 8 caracteres" required/></label><label>Repetir contraseña<input type="password" value={newPasswordRepeat} onChange={e=>setNewPasswordRepeat(e.target.value)} minLength={8} autoComplete="new-password" required/></label><button className="primary" disabled={busy}>{busy?'Guardando…':'ACTUALIZAR CONTRASEÑA'}</button></form>{error&&<p className="alert error">{error}</p>}{message&&<p className="alert success">{message}</p>}</section></main>;
+
+  if (!user) return <main className="auth-shell"><section className="auth-card"><Brand/><p className="eyebrow">INTELLIGENCE PLATFORM</p><h1>{authMode === 'login' ? 'Bienvenido de nuevo' : authMode === 'signup' ? 'Crear cuenta' : 'Recuperar contraseña'}</h1><p className="muted">Tu centro de control para gestionar y analizar negocios.</p>
+    {authMode === 'forgot' ? <form onSubmit={requestPasswordRecovery} className="stack"><label>Correo electrónico<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" placeholder="nombre@empresa.com" required/></label><button className="primary" disabled={busy}>{busy?'Enviando…':'ENVIAR ENLACE DE RECUPERACIÓN'}</button></form> : <form onSubmit={handleAuth} className="stack">
+      {authMode === 'signup' && <label>Nombre y apellido<input value={displayName} onChange={e=>setDisplayName(e.target.value)} autoComplete="name" placeholder="Cómo te llamás" required/></label>}
+      <label>Correo electrónico<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" placeholder="nombre@empresa.com" required/></label>
+      <label>Contraseña<input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==='login'?'current-password':'new-password'} minLength={8} placeholder="Mínimo 8 caracteres" required/></label>
+      {authMode === 'login' && <label className="remember-option"><input type="checkbox" checked={rememberMe} onChange={e=>setRememberMe(e.target.checked)}/> Recordarme en este dispositivo</label>}
+      <button className="primary" disabled={busy}>{busy?'Procesando…':authMode==='login'?'Ingresar':'Crear cuenta'}</button>
+    </form>}
+    {error && <p className="alert error">{error}</p>}{message && <p className="alert success">{message}</p>}
+    <div className="auth-links">{authMode==='login'?<><button onClick={()=>{setAuthMode('signup');setError('');setMessage('')}}>Crear una cuenta</button><button onClick={()=>{setAuthMode('forgot');setError('');setMessage('')}}>Olvidé mi contraseña</button></>:<button onClick={()=>{setAuthMode('login');setError('');setMessage('')}}>Volver a ingresar</button>}</div>
+    <p className="fine">Acceso protegido · Recuperación disponible por correo electrónico.</p>
+  </section></main>;
+
+  return <main className="app-shell"><aside className="sidebar"><Brand/><div className="workspace-label">WORKSPACE</div><button className={`nav-item ${tab==='businesses'?'active':''}`} onClick={()=>navigateTab('businesses')}><span>▦</span> Negocios</button><button className={`nav-item ${tab==='files'?'active':''}`} onClick={()=>navigateTab('files')}><span>▤</span> Archivos</button><button className={`nav-item ${tab==='account'?'active':''}`} onClick={()=>navigateTab('account')}><span>⚙</span> Mi cuenta</button>{isGM&&<><button className={`nav-item ${tab==='users'?'active':''}`} onClick={()=>navigateTab('users')}><span>♙</span> Usuarios</button><button className={`nav-item ${tab==='activity'?'active':''}`} onClick={()=>navigateTab('activity')}><span>◷</span> Auditoría</button></>}<div className="sidebar-bottom"><div className="avatar">{(profile?.display_name||user.email||'M').slice(0,1).toUpperCase()}</div><div className="account"><strong>{profile?.display_name||user.email}</strong><small>{isGM?'Administrador GM':'Usuario'}</small></div><button className="icon-button" onClick={signOut} title="Cerrar sesión">↪</button></div></aside>
+    <section className="main-panel"><header className="topbar"><div><p className="eyebrow">MANGO INTELLIGENCE / {tab==='businesses'?'GESTIÓN':tab==='users'?'ADMINISTRACIÓN':tab==='activity'?'CONTROL':tab==='files'?'ARCHIVOS':'CUENTA'}</p><h1>{tab==='businesses'?'Panel de negocios':tab==='users'?'Administración de usuarios':tab==='activity'?'Registro de actividad':tab==='files'?'Archivos privados':'Mi cuenta'}</h1></div><div className="top-actions"><div className="history-controls"><button className="secondary small" onClick={()=>moveTabHistory(-1)} disabled={historyIndex===0} aria-label="Volver a la pestaña anterior" title="Pestaña anterior">← Anterior</button><button className="secondary small" onClick={()=>moveTabHistory(1)} disabled={historyIndex>=tabHistory.length-1} aria-label="Ir a la pestaña siguiente" title="Pestaña siguiente">Siguiente →</button></div><span className={`role-pill ${isGM?'gm':''}`}>{isGM?'GM ACCESS':'STANDARD'}</span><button className="secondary small" onClick={refresh} disabled={busy}>↻ Actualizar</button></div></header>
+      {error&&<p className="alert error">{error}</p>}{message&&<p className="alert success">{message}</p>}
+      {tab==='businesses'&&<><div className="stats-grid"><div className="stat-card"><span>Negocios visibles</span><strong>{businesses.length}</strong><small>{isGM?'Acceso global GM':'Tus negocios'}</small></div><div className="stat-card"><span>Tipo de cuenta</span><strong className="stat-role">{isGM?'GM':'STANDARD'}</strong><small>Permisos activos</small></div><div className="stat-card"><span>Estado</span><strong className="online">● Activo</strong><small>Conectado a Supabase</small></div></div>
+        <div className="content-grid"><section className="panel form-panel"><div className="panel-heading"><div><p className="eyebrow">PORTFOLIO</p><h2>{editing?'Editar negocio':'Agregar negocio'}</h2></div><span className="plus">＋</span></div><form onSubmit={saveBusiness} className="stack"><label>Nombre del negocio<input value={businessName} onChange={e=>setBusinessName(e.target.value)} placeholder="Ej. Mango Market" required maxLength={120}/></label><label>Descripción<textarea value={businessDescription} onChange={e=>setBusinessDescription(e.target.value)} placeholder="Actividad, rubro, objetivos…" rows={4} maxLength={1000}/></label><div className="form-actions"><button className="primary" disabled={busy}>{busy?'Guardando…':editing?'Guardar cambios':'Crear negocio'}</button>{editing&&<button type="button" className="secondary" onClick={()=>{setEditing(null);setBusinessName('');setBusinessDescription('')}}>Cancelar</button>}</div></form></section>
+        <section className="panel list-panel"><div className="panel-heading"><div><p className="eyebrow">DIRECTORIO</p><h2>Negocios</h2></div><span className="count">{filtered.length}</span></div><input className="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar negocio…"/>{filtered.length===0?<div className="empty"><span>◇</span><strong>{search?'Sin resultados':'Todavía no hay negocios'}</strong><p>{search?'Probá con otro término.':'Agregá el primer negocio para comenzar.'}</p></div>:<div className="business-list">{filtered.map(b=><article className="business-row" key={b.id}><div className="business-icon">{b.name.slice(0,1).toUpperCase()}</div><div className="business-info"><strong>{b.name}</strong><p>{b.description||'Sin descripción'}</p><small>{isGM?'Propietario: '+b.owner_id.slice(0,8):'Actualizado '+new Date(b.updated_at).toLocaleDateString('es-AR')}</small></div><div className="row-actions"><button onClick={()=>editBusiness(b)} title="Editar">✎</button><button onClick={()=>void deleteBusiness(b.id)} title="Eliminar">⌫</button></div></article>)}</div>}</section></div></>}
+      {tab==='users'&&isGM&&<section className="panel"><div className="panel-heading"><div><p className="eyebrow">ACCESS CONTROL</p><h2>Usuarios registrados</h2></div><span className="count">{users.length}</span></div><p className="muted">Los roles se administran desde la base de datos; no se pueden elevar permisos desde esta pantalla.</p><div className="table-wrap"><table><thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>ID</th></tr></thead><tbody>{users.map(u=><tr key={u.id}><td>{u.display_name||'—'}</td><td>{u.email}</td><td><span className={`role-pill ${u.role==='gm'?'gm':''}`}>{u.role==='gm'?'GM':'STANDARD'}</span></td><td className="mono">{u.id.slice(0,8)}…</td></tr>)}</tbody></table></div></section>}
+      {tab==='files'&&<section className="panel"><div className="panel-heading"><div><p className="eyebrow">PRIVATE STORAGE</p><h2>Mis archivos</h2></div><span className="count">{files.length}</span></div><p className="muted">Los archivos se guardan en una carpeta privada vinculada a tu usuario. Nadie más puede verlos; GM tiene permisos administrativos.</p><label className="upload-control">Subir archivo<input type="file" onChange={uploadFile} disabled={busy}/></label>{files.length===0?<div className="empty"><strong>Tu carpeta está vacía</strong><p>Los archivos que cargues aparecerán acá.</p></div>:<div className="business-list">{files.map(f=><article className="business-row" key={f.id}><div className="business-icon">↧</div><div className="business-info"><strong>{f.name}</strong><p>{f.metadata?.size ? `${(f.metadata.size/1024).toFixed(1)} KB` : 'Archivo guardado'}</p></div><div className="row-actions"><button onClick={()=>void downloadFile(f.name)} title="Descargar">↓</button><button onClick={()=>void removeFile(f.name)} title="Eliminar">⌫</button></div></article>)}</div>}</section>}
+       {tab==='account'&&<section className="panel"><div className="panel-heading"><div><p className="eyebrow">ACCOUNT SECURITY</p><h2>Cambiar contraseña</h2></div></div><p className="muted">Podés cambiar tu contraseña desde tu cuenta o recuperar el acceso mediante el enlace enviado a tu correo electrónico.</p><form onSubmit={changePassword} className="stack"><label>Nueva contraseña<input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={8} autoComplete="new-password" placeholder="Mínimo 8 caracteres" required/></label><label>Repetir nueva contraseña<input type="password" value={newPasswordRepeat} onChange={e=>setNewPasswordRepeat(e.target.value)} minLength={8} autoComplete="new-password" required/></label><button className="primary" disabled={busy}>{busy?'Guardando…':'ACTUALIZAR CONTRASEÑA'}</button></form></section>}
+       {tab==='activity'&&isGM&&<section className="panel"><div className="panel-heading"><div><p className="eyebrow">SECURITY LOG</p><h2>Últimos movimientos</h2></div><span className="count">{audit.length}</span></div>{audit.length===0?<div className="empty"><strong>Sin actividad registrada</strong><p>Los cambios en negocios aparecerán aquí.</p></div>:<div className="table-wrap"><table><thead><tr><th>Fecha</th><th>Acción</th><th>Entidad</th><th>Actor</th></tr></thead><tbody>{audit.map(a=><tr key={a.id}><td>{new Date(a.created_at).toLocaleString('es-AR')}</td><td>{a.action}</td><td>{a.entity_type}</td><td className="mono">{a.actor_id?.slice(0,8)||'Sistema'}…</td></tr>)}</tbody></table></div>}</section>}
+      <footer className="footer"><span>© {new Date().getFullYear()} Mango Intelligence</span><span>Secure workspace · Supabase</span></footer>
+    </section></main>;
+}
+function Brand(){return <div className="brand"><div className="brand-mark">G</div><div><strong>MANGO</strong><span>INTELLIGENCE</span></div></div>}
+function errText(e: unknown) {
+  const code = e && typeof e === 'object' && 'code' in e ? String((e as {code:unknown}).code) : '';
+  const message = e && typeof e === 'object' && 'message' in e ? String((e as {message:unknown}).message) : '';
+  if (code === 'over_email_send_rate_limit') return 'Supabase alcanzó el límite de correos por hora. Esperá antes de volver a solicitarlo o configurá un SMTP propio.';
+  if (code === 'invalid_credentials' || message.toLowerCase().includes('invalid login credentials')) return 'El correo o la contraseña no coinciden. Verificá que estés usando la contraseña elegida al crear la cuenta.';
+  if (code === 'email_not_confirmed') return 'Esta cuenta todavía requiere confirmar el correo. Revisá la configuración Confirm email de Supabase.';
+  if (code === 'user_already_exists' || message.toLowerCase().includes('already registered')) return 'Este correo ya está registrado. Volvé a Ingresar.';
+  if (code === 'weak_password') return 'La contraseña es demasiado débil. Usá al menos 8 caracteres.';
+  if (message) return message;
+  return 'Ocurrió un error inesperado. Intentá nuevamente.';
+}

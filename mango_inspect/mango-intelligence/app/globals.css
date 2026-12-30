@@ -17,3 +17,38 @@
 .remember-option{opacity:.62;font-size:10px!important;color:#858b80!important;gap:7px!important;margin-top:-5px;transition:opacity .2s}
 .remember-option:hover{opacity:.9}
 .remember-option input{width:13px!important;height:13px!important;accent-color:#ff9638}
+
+/* Mobile-first readability and swipeable orange section tabs */
+.mobile-nav{display:flex;flex-direction:column;gap:3px;min-width:0}
+@media(max-width:900px){
+  .sidebar{gap:10px}
+  .mobile-nav{display:flex;flex:1 1 auto;flex-direction:row;align-items:center;gap:9px;min-width:0;overflow-x:auto;overflow-y:hidden;white-space:nowrap;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x;padding:4px 2px}
+  .mobile-nav::-webkit-scrollbar{display:none}
+  .mobile-nav .nav-item{flex:0 0 auto;width:auto;min-height:46px;padding:11px 16px;border:1px solid #e9852d;border-radius:12px;background:#f18b37;color:#17120d;font-size:15px;font-weight:800;letter-spacing:.01em;gap:8px}
+  .mobile-nav .nav-item span{display:inline;width:auto;font-size:18px;color:#17120d}
+  .mobile-nav .nav-item.active{background:#ffb15f;border-color:#ffc078;color:#111}
+  .sidebar-bottom{flex:0 0 auto}
+}
+@media(max-width:520px){
+  .sidebar{padding:12px 10px;gap:9px;align-items:center}
+  .mobile-nav{gap:8px}
+  .mobile-nav .nav-item{min-height:48px;padding:12px 17px;font-size:16px;border-radius:12px}
+  .mobile-nav .nav-item span{font-size:19px}
+  .main-panel{padding:25px 14px}
+  .topbar h1{font-size:29px;line-height:1.2}
+  .eyebrow{font-size:11px}
+  .muted{font-size:15px;line-height:1.65}
+  .stack{gap:19px}
+  .stack label{font-size:15px}
+  .stack input,.stack textarea,.search{font-size:16px;padding:15px}
+  .primary,.secondary{font-size:15px;padding:15px 18px}
+  .panel{padding:19px}
+  .panel-heading h2{font-size:20px}
+  .stat-card span,.stat-card small{font-size:13px}
+  .stat-card strong{font-size:25px}
+  .business-info strong{font-size:15px}
+  .business-info p{font-size:13px}
+  .business-info small{font-size:11px}
+  .role-pill{font-size:10px}
+  .footer{font-size:11px}
+}

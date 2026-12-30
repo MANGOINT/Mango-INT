@@ -4,7 +4,8 @@ import { getSupabase } from '@/lib/supabase';
 import type { User } from '@supabase/supabase-js';
 
 type Profile = { id: string; email: string; display_name: string | null; role: 'standard' | 'gm' };
-type Business = { id: string; owner_id: string; name: string; description: string | null; created_at: string; updated_at: string };
+type Business = { id: string; owner_id: string; name: string; description: string | null; representative_name: string | null; contact_phone: string | null; categories: string[]; address: string | null; interested_in_app: boolean | null; created_at: string; updated_at: string };
+const BUSINESS_CATEGORIES = ['Gastronomía', 'Indumentaria', 'Cosméticos', 'Deporte', 'Salud', 'Educación', 'Otros'];
 type Audit = { id: number; actor_id: string | null; business_id: string | null; action: string; entity_type: string; entity_id: string | null; details: Record<string, unknown>; created_at: string };
 type StoredFile = { name: string; id: string; created_at?: string; metadata?: { size?: number; mimetype?: string } };
 const supabase = () => getSupabase();
@@ -26,6 +27,11 @@ export default function Home() {
   const [displayName, setDisplayName] = useState('');
   const [businessName, setBusinessName] = useState('');
   const [businessDescription, setBusinessDescription] = useState('');
+  const [representativeName, setRepresentativeName] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
+  const [businessCategories, setBusinessCategories] = useState<string[]>([]);
+  const [businessAddress, setBusinessAddress] = useState('');
+  const [interestedInApp, setInterestedInApp] = useState<boolean | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -146,22 +152,48 @@ export default function Home() {
     }
   }
 
+  function resetBusinessForm() {
+    setBusinessName(''); setBusinessDescription(''); setRepresentativeName(''); setContactPhone('');
+    setBusinessCategories([]); setBusinessAddress(''); setInterestedInApp(null); setEditing(null);
+  }
+  function toggleBusinessCategory(category: string) {
+    setBusinessCategories(current => current.includes(category)
+      ? current.filter(item => item !== category)
+      : current.length < 2 ? [...current, category] : current);
+  }
   async function saveBusiness(e: FormEvent) {
-    e.preventDefault(); if (!user || !businessName.trim()) return;
+    e.preventDefault();
+    if (!user || !businessName.trim()) return;
+    if (businessCategories.length < 1 || businessCategories.length > 2) { setError('Seleccioná al menos una categoría y como máximo dos.'); return; }
+    if (interestedInApp === null) { setError('Indicá si al comercio le interesa utilizar la aplicación.'); return; }
     setBusy(true); setError(''); setMessage('');
     try {
-      const payload = { name: businessName.trim(), description: businessDescription.trim() || null };
+      const payload = {
+        name: businessName.trim(),
+        description: businessDescription.trim() || null,
+        representative_name: representativeName.trim() || null,
+        contact_phone: contactPhone.trim() || null,
+        categories: businessCategories,
+        address: businessAddress.trim() || null,
+        interested_in_app: interestedInApp
+      };
       const result = editing
         ? await supabase().from('businesses').update(payload).eq('id', editing)
         : await supabase().from('businesses').insert({ ...payload, owner_id: user.id });
       if (result.error) throw result.error;
-      setBusinessName(''); setBusinessDescription(''); setEditing(null);
-      await loadWorkspace(user.id); setMessage(editing ? 'Negocio actualizado.' : 'Negocio creado.');
+      const wasEditing = Boolean(editing);
+      resetBusinessForm();
+      await loadWorkspace(user.id); setMessage(wasEditing ? 'Negocio actualizado.' : 'Negocio agregado correctamente.');
     } catch (e) { setError(errText(e)); }
     finally { setBusy(false); }
   }
 
-  function editBusiness(b: Business) { setEditing(b.id); setBusinessName(b.name); setBusinessDescription(b.description ?? ''); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  function editBusiness(b: Business) {
+    setEditing(b.id); setBusinessName(b.name); setBusinessDescription(b.description ?? '');
+    setRepresentativeName(b.representative_name ?? ''); setContactPhone(b.contact_phone ?? '');
+    setBusinessCategories(b.categories ?? []); setBusinessAddress(b.address ?? '');
+    setInterestedInApp(b.interested_in_app); window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
   async function deleteBusiness(id: string) {
     if (!user || !window.confirm('¿Eliminar este negocio? Esta acción no se puede deshacer.')) return;
     setBusy(true); setError('');
@@ -177,7 +209,9 @@ export default function Home() {
   async function removeFile(name: string) { if (!user || !profile || !window.confirm('¿Eliminar este archivo?')) return; const folder = profile.role === 'gm' ? `GM/${user.id}/datos` : `USUARIO/${profile.email.toLowerCase()}/${user.id}/datos`; const { error: e } = await supabase().storage.from('mango-user-files').remove([`${folder}/${name}`]); if (e) { setError(errText(e)); return; } await loadWorkspace(user.id); setMessage('Archivo eliminado.'); }
   async function refresh() { if (user) { setBusy(true); try { await loadWorkspace(user.id); } catch (e) { setError(errText(e)); } finally { setBusy(false); } } }
 
-  const filtered = useMemo(() => businesses.filter(b => `${b.name} ${b.description ?? ''}`.toLowerCase().includes(search.toLowerCase())), [businesses, search]);
+  const filtered = useMemo(() => businesses.filter(b => `${b.name} ${b.representative_name ?? ''} ${b.contact_phone ?? ''} ${b.address ?? ''} ${(b.categories ?? []).join(' ')} ${b.description ?? ''}`.toLowerCase().includes(search.toLowerCase())), [businesses, search]);
+  const categoryCounts = BUSINESS_CATEGORIES.map(category => ({ category, count: businesses.filter(b => (b.categories ?? []).includes(category)).length }));
+  const interestedCount = businesses.filter(b => b.interested_in_app === true).length;
   const isGM = profile?.role === 'gm';
 
   if (loading) return <main className="center"><div className="loader"/><p>Cargando Mango Intelligence…</p></main>;
@@ -199,9 +233,17 @@ export default function Home() {
   return <main className="app-shell"><aside className="sidebar"><Brand/><div className="workspace-label">WORKSPACE</div><nav className="mobile-nav" aria-label="Secciones de Mango Intelligence"><button className={`nav-item ${tab==='businesses'?'active':''}`} onClick={()=>navigateTab('businesses')}><span>▦</span> Negocios</button><button className={`nav-item ${tab==='files'?'active':''}`} onClick={()=>navigateTab('files')}><span>▤</span> Archivos</button><button className={`nav-item ${tab==='account'?'active':''}`} onClick={()=>navigateTab('account')}><span>⚙</span> Mi cuenta</button>{isGM&&<><button className={`nav-item ${tab==='users'?'active':''}`} onClick={()=>navigateTab('users')}><span>♙</span> Usuarios</button><button className={`nav-item ${tab==='activity'?'active':''}`} onClick={()=>navigateTab('activity')}><span>◷</span> Auditoría</button></>}</nav><div className="sidebar-bottom"><div className="avatar">{(profile?.display_name||user.email||'M').slice(0,1).toUpperCase()}</div><div className="account"><strong>{profile?.display_name||user.email}</strong><small>{isGM?'Administrador GM':'Usuario'}</small></div><button className="icon-button" onClick={signOut} title="Cerrar sesión">↪</button></div></aside>
     <section className="main-panel"><header className="topbar"><div><p className="eyebrow">MANGO INTELLIGENCE / {tab==='businesses'?'GESTIÓN':tab==='users'?'ADMINISTRACIÓN':tab==='activity'?'CONTROL':tab==='files'?'ARCHIVOS':'CUENTA'}</p><h1>{tab==='businesses'?'Panel de negocios':tab==='users'?'Administración de usuarios':tab==='activity'?'Registro de actividad':tab==='files'?'Archivos privados':'Mi cuenta'}</h1></div><div className="top-actions"><div className="history-controls"><button className="secondary small" onClick={()=>moveTabHistory(-1)} disabled={historyIndex===0} aria-label="Volver a la pestaña anterior" title="Pestaña anterior">← Anterior</button><button className="secondary small" onClick={()=>moveTabHistory(1)} disabled={historyIndex>=tabHistory.length-1} aria-label="Ir a la pestaña siguiente" title="Pestaña siguiente">Siguiente →</button></div><span className={`role-pill ${isGM?'gm':''}`}>{isGM?'GM ACCESS':'STANDARD'}</span><button className="secondary small" onClick={refresh} disabled={busy}>↻ Actualizar</button></div></header>
       {error&&<p className="alert error">{error}</p>}{message&&<p className="alert success">{message}</p>}
-      {tab==='businesses'&&<><div className="stats-grid"><div className="stat-card"><span>Negocios visibles</span><strong>{businesses.length}</strong><small>{isGM?'Acceso global GM':'Tus negocios'}</small></div><div className="stat-card"><span>Tipo de cuenta</span><strong className="stat-role">{isGM?'GM':'STANDARD'}</strong><small>Permisos activos</small></div><div className="stat-card"><span>Estado</span><strong className="online">● Activo</strong><small>Conectado a Supabase</small></div></div>
-        <div className="content-grid"><section className="panel form-panel"><div className="panel-heading"><div><p className="eyebrow">PORTFOLIO</p><h2>{editing?'Editar negocio':'Agregar negocio'}</h2></div><span className="plus">＋</span></div><form onSubmit={saveBusiness} className="stack"><label>Nombre del negocio<input value={businessName} onChange={e=>setBusinessName(e.target.value)} placeholder="Ej. Mango Market" required maxLength={120}/></label><label>Descripción<textarea value={businessDescription} onChange={e=>setBusinessDescription(e.target.value)} placeholder="Actividad, rubro, objetivos…" rows={4} maxLength={1000}/></label><div className="form-actions"><button className="primary" disabled={busy}>{busy?'Guardando…':editing?'Guardar cambios':'Crear negocio'}</button>{editing&&<button type="button" className="secondary" onClick={()=>{setEditing(null);setBusinessName('');setBusinessDescription('')}}>Cancelar</button>}</div></form></section>
-        <section className="panel list-panel"><div className="panel-heading"><div><p className="eyebrow">DIRECTORIO</p><h2>Negocios</h2></div><span className="count">{filtered.length}</span></div><input className="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar negocio…"/>{filtered.length===0?<div className="empty"><span>◇</span><strong>{search?'Sin resultados':'Todavía no hay negocios'}</strong><p>{search?'Probá con otro término.':'Agregá el primer negocio para comenzar.'}</p></div>:<div className="business-list">{filtered.map(b=><article className="business-row" key={b.id}><div className="business-icon">{b.name.slice(0,1).toUpperCase()}</div><div className="business-info"><strong>{b.name}</strong><p>{b.description||'Sin descripción'}</p><small>{isGM?'Propietario: '+b.owner_id.slice(0,8):'Actualizado '+new Date(b.updated_at).toLocaleDateString('es-AR')}</small></div><div className="row-actions"><button onClick={()=>editBusiness(b)} title="Editar">✎</button><button onClick={()=>void deleteBusiness(b.id)} title="Eliminar">⌫</button></div></article>)}</div>}</section></div></>}
+      {tab==='businesses'&&<><div className="stats-grid"><div className="stat-card"><span>Comercios registrados</span><strong>{businesses.length}</strong><small>{isGM?'Base global':'Tus comercios'}</small></div><div className="stat-card"><span>Interesados en la app</span><strong>{interestedCount}</strong><small>Manifestaron interés</small></div><div className="stat-card"><span>Sin interés / pendiente</span><strong>{businesses.filter(b => b.interested_in_app === false || b.interested_in_app === null).length}</strong><small>Seguimiento comercial</small></div></div><div className="category-stats"><div className="category-stats-heading"><p className="eyebrow">ESTADÍSTICAS POR RUBRO</p><span>Un comercio puede contar en hasta dos rubros</span></div><div className="category-count-grid">{categoryCounts.map(item=><div className="category-count" key={item.category}><span>{item.category}</span><strong>{item.count}</strong></div>)}</div></div>
+        <div className="content-grid"><section className="panel form-panel"><div className="panel-heading"><div><p className="eyebrow">PORTFOLIO</p><h2>{editing?'Editar negocio':'Agregar negocio'}</h2></div><span className="plus">＋</span></div><form onSubmit={saveBusiness} className="stack business-form">
+          <label>Nombre del local<input value={businessName} onChange={e=>setBusinessName(e.target.value)} placeholder="Ej. Mango Market" required maxLength={120}/></label>
+          <label>Nombre del representante<input value={representativeName} onChange={e=>setRepresentativeName(e.target.value)} placeholder="Nombre y apellido" maxLength={120}/></label>
+          <label>Teléfono de contacto<input type="tel" value={contactPhone} onChange={e=>setContactPhone(e.target.value)} placeholder="Código de área + número" maxLength={40}/></label>
+          <fieldset className="category-fieldset"><legend>Categoría <span>(elegí hasta 2 opciones)</span></legend><div className="category-options">{BUSINESS_CATEGORIES.map(category=><label className={businessCategories.includes(category)?'category-option selected':'category-option'} key={category}><input type="checkbox" checked={businessCategories.includes(category)} disabled={!businessCategories.includes(category)&&businessCategories.length>=2} onChange={()=>toggleBusinessCategory(category)}/><span>{category}</span></label>)}</div><small>{businessCategories.length}/2 categorías seleccionadas</small></fieldset>
+          <label>Dirección del establecimiento<input value={businessAddress} onChange={e=>setBusinessAddress(e.target.value)} placeholder="Calle, número, localidad" maxLength={240}/></label>
+          <fieldset className="interest-fieldset"><legend>¿Le interesa utilizar la aplicación?</legend><div className="interest-options"><label><input type="radio" name="interestedInApp" checked={interestedInApp===true} onChange={()=>setInterestedInApp(true)} required/> Sí</label><label><input type="radio" name="interestedInApp" checked={interestedInApp===false} onChange={()=>setInterestedInApp(false)} required/> No</label></div></fieldset>
+          <label>Observaciones (opcional)<textarea value={businessDescription} onChange={e=>setBusinessDescription(e.target.value)} placeholder="Notas sobre el comercio…" rows={3} maxLength={1000}/></label>
+          <div className="form-actions"><button className="primary" disabled={busy}>{busy?'Guardando…':editing?'Guardar cambios':'Añadir nuevo negocio'}</button>{editing&&<button type="button" className="secondary" onClick={resetBusinessForm}>Cancelar</button>}</div></form></section>
+        <section className="panel list-panel"><div className="panel-heading"><div><p className="eyebrow">DIRECTORIO</p><h2>Negocios</h2></div><span className="count">{filtered.length}</span></div><input className="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar negocio…"/>{filtered.length===0?<div className="empty"><span>◇</span><strong>{search?'Sin resultados':'Todavía no hay negocios'}</strong><p>{search?'Probá con otro término.':'Agregá el primer negocio para comenzar.'}</p></div>:<div className="business-list">{filtered.map(b=><article className="business-row" key={b.id}><div className="business-icon">{b.name.slice(0,1).toUpperCase()}</div><div className="business-info"><strong>{b.name}</strong><p>{b.representative_name||'Representante sin cargar'}{b.contact_phone?' · '+b.contact_phone:''}</p><div className="business-tags">{(b.categories??[]).map(category=><span key={category}>{category}</span>)}<span className={b.interested_in_app===true?'interest-yes':b.interested_in_app===false?'interest-no':'interest-pending'}>{b.interested_in_app===true?'Interesado en la app':b.interested_in_app===false?'No interesado':'Interés pendiente'}</span></div><small>{b.address||'Dirección pendiente'} · {isGM?'Propietario: '+b.owner_id.slice(0,8):'Actualizado '+new Date(b.updated_at).toLocaleDateString('es-AR')}</small></div><div className="row-actions"><button onClick={()=>editBusiness(b)} title="Editar">✎</button><button onClick={()=>void deleteBusiness(b.id)} title="Eliminar">⌫</button></div></article>)}</div>}</section></div></>}
       {tab==='users'&&isGM&&<section className="panel"><div className="panel-heading"><div><p className="eyebrow">ACCESS CONTROL</p><h2>Usuarios registrados</h2></div><span className="count">{users.length}</span></div><p className="muted">Los roles se administran desde la base de datos; no se pueden elevar permisos desde esta pantalla.</p><div className="table-wrap"><table><thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>ID</th></tr></thead><tbody>{users.map(u=><tr key={u.id}><td>{u.display_name||'—'}</td><td>{u.email}</td><td><span className={`role-pill ${u.role==='gm'?'gm':''}`}>{u.role==='gm'?'GM':'STANDARD'}</span></td><td className="mono">{u.id.slice(0,8)}…</td></tr>)}</tbody></table></div></section>}
       {tab==='files'&&<section className="panel"><div className="panel-heading"><div><p className="eyebrow">PRIVATE STORAGE</p><h2>Mis archivos</h2></div><span className="count">{files.length}</span></div><p className="muted">Los archivos se guardan en una carpeta privada vinculada a tu usuario. Nadie más puede verlos; GM tiene permisos administrativos.</p><label className="upload-control">Subir archivo<input type="file" onChange={uploadFile} disabled={busy}/></label>{files.length===0?<div className="empty"><strong>Tu carpeta está vacía</strong><p>Los archivos que cargues aparecerán acá.</p></div>:<div className="business-list">{files.map(f=><article className="business-row" key={f.id}><div className="business-icon">↧</div><div className="business-info"><strong>{f.name}</strong><p>{f.metadata?.size ? `${(f.metadata.size/1024).toFixed(1)} KB` : 'Archivo guardado'}</p></div><div className="row-actions"><button onClick={()=>void downloadFile(f.name)} title="Descargar">↓</button><button onClick={()=>void removeFile(f.name)} title="Eliminar">⌫</button></div></article>)}</div>}</section>}
        {tab==='account'&&<section className="panel"><div className="panel-heading"><div><p className="eyebrow">ACCOUNT SECURITY</p><h2>Cambiar contraseña</h2></div></div><p className="muted">Podés cambiar tu contraseña desde tu cuenta o recuperar el acceso mediante el enlace enviado a tu correo electrónico.</p><form onSubmit={changePassword} className="stack"><label>Nueva contraseña<input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={8} autoComplete="new-password" placeholder="Mínimo 8 caracteres" required/></label><label>Repetir nueva contraseña<input type="password" value={newPasswordRepeat} onChange={e=>setNewPasswordRepeat(e.target.value)} minLength={8} autoComplete="new-password" required/></label><button className="primary" disabled={busy}>{busy?'Guardando…':'ACTUALIZAR CONTRASEÑA'}</button></form></section>}

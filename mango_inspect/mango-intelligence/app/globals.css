@@ -150,3 +150,18 @@
  .search{font-size:16px;min-height:48px}
  .row-actions button{font-size:21px;padding:10px}
 }
+
+
+/* Inline business name editing and explicit delete confirmation */
+.business-name-edit{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 7px}
+.business-name-edit input{min-width:130px;max-width:240px;width:100%;padding:7px 9px;border:1px solid #555d4c;border-radius:7px;background:#11130f;color:#f2f4ed;font:600 13px Manrope}
+.business-name-edit button{border:0;border-radius:6px;padding:5px 9px;font-size:10px;font-weight:800;cursor:pointer}
+.business-name-edit button:disabled,.delete-confirm button:disabled{opacity:.5;cursor:not-allowed}
+.save-name-button{background:#244c2e;color:#b9efc1}
+.cancel-name-button{background:#30352d;color:#c5cbbd}
+.row-actions .delete-business-trigger{color:#e45b55;font-size:22px;font-weight:800;line-height:1;padding:5px 8px}
+.row-actions .delete-business-trigger:hover{color:#ff7770}
+.delete-confirm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:9px 10px;border:1px solid #713b35;border-radius:8px;background:#2c1d1b;color:#f1c5bd;font-size:12px}
+.delete-confirm button{border:0;border-radius:5px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer}
+.delete-confirm button:first-of-type{background:#9e3732;color:white}
+.delete-confirm button:last-of-type{background:#393d34;color:#e0e5d9}

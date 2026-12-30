@@ -43,6 +43,15 @@ export default function Home() {
   const [newPasswordRepeat, setNewPasswordRepeat] = useState('');
 
   useEffect(() => {
+    try {
+      const savedEmail = window.localStorage.getItem('mango.remembered-email');
+      const shouldRemember = window.localStorage.getItem('mango.remember-session') !== 'false';
+      setRememberMe(shouldRemember);
+      if (shouldRemember && savedEmail) setEmail(savedEmail);
+    } catch { /* El almacenamiento puede estar deshabilitado en algunos navegadores. */ }
+  }, []);
+
+  useEffect(() => {
     let alive = true;
     const init = async () => {
       try {
@@ -137,6 +146,8 @@ export default function Home() {
         setMessage('¡Registro exitoso! Tu sesión ya está iniciada. Bienvenido a Mango Intelligence.');
       } else {
         window.localStorage.setItem('mango.remember-session', rememberMe ? 'true' : 'false');
+        if (rememberMe) window.localStorage.setItem('mango.remembered-email', normalizedEmail);
+        else window.localStorage.removeItem('mango.remembered-email');
         const { data, error: signInError } = await supabase().auth.signInWithPassword({ email: normalizedEmail, password });
         if (signInError) throw signInError;
         if (!data.user || !data.session) throw new Error('No se pudo iniciar la sesión. Revisá tus datos e intentá nuevamente.');

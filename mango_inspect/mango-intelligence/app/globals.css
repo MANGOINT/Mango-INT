@@ -266,3 +266,20 @@
 :root[data-theme="light"] .theme-option:hover{background:rgba(80,75,60,.035)}
 :root[data-theme="light"] .theme-option.selected{background:rgba(255,150,56,.055);border-color:#e6b17f}
 @media(max-width:520px){.theme-option{padding:9px 8px;gap:7px}.theme-option.selected{padding:9px 8px}.theme-preview{width:29px;height:29px}}
+
+
+/* Compactar a la mitad los controles de tema en Mi cuenta */
+.theme-selector{max-width:50%;gap:6px;margin-bottom:22px}
+.theme-option,.theme-option.selected{min-height:0;padding:6px 7px;gap:6px;border-radius:8px}
+.theme-option.selected{padding:6px 7px}
+.theme-preview{width:19px;height:19px;border-radius:5px;font-size:11px}
+.theme-option strong{font-size:10px}
+.theme-option small{font-size:8px}
+@media(max-width:520px){
+ .theme-selector{max-width:100%;gap:6px}
+ .theme-option,.theme-option.selected{padding:7px 6px;gap:5px}
+ .theme-option.selected{padding:7px 6px}
+ .theme-preview{width:20px;height:20px;font-size:11px}
+ .theme-option strong{font-size:10px}
+ .theme-option small{font-size:8px}
+}

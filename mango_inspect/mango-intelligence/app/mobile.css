@@ -173,3 +173,6 @@
   .sidebar-bottom .icon-button { width: 36px; }
   .business-detail-grid { grid-template-columns: 1fr; }
 }
+
+
+.exit-button{color:var(--orange)!important;font-size:13px!important;font-weight:700;letter-spacing:.02em;white-space:nowrap;padding:7px 5px;border-radius:8px}.exit-button:hover{color:var(--orange2)!important;background:#f18b3714}

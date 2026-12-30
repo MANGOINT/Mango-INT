@@ -174,3 +174,24 @@
 .password-history .table-wrap{border:1px solid var(--line);border-radius:10px;overflow:auto}
 .password-history table{min-width:320px}
 .password-history td,.password-history th{padding:12px 14px}
+
+
+/* Interactive active commerce categories and technical detail */
+.category-count-button{width:100%;text-align:left;color:inherit;cursor:pointer;font:inherit;transition:border-color .18s,background .18s,transform .18s}
+.category-count-button:hover,.category-count-button.selected{border-color:var(--orange);background:#38291c;transform:translateY(-1px)}
+.category-count-button small{display:block;color:#aeb5a8;font-size:9px;margin-top:5px}
+.active-category-panel{margin:0 0 22px}
+.active-business-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.active-business-item{display:flex;align-items:center;gap:11px;min-width:0;padding:11px;border:1px solid var(--line);border-radius:11px;background:#171a15;color:#e5e9df;text-align:left;cursor:pointer}
+.active-business-item:hover,.active-business-item.selected{border-color:var(--orange);background:#2b241b}
+.active-business-item>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.active-business-item strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.active-business-item small{font-size:10px;color:var(--muted)}
+.active-label{font-size:10px;font-weight:800;color:#aee0b5;white-space:nowrap}
+.business-detail-card{margin-top:18px;padding:18px;border:1px solid #4d6849;border-radius:13px;background:#1b251c}
+.business-detail-card .panel-heading h2{font-size:19px}
+.business-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.business-detail-grid>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.business-detail-grid small{font-size:10px;color:#aab6a6}
+.business-detail-grid strong{font-size:13px;color:#edf2e8;overflow-wrap:anywhere}
+@media(max-width:520px){.active-business-list{grid-template-columns:1fr}.active-business-item{padding:13px}.active-business-item strong{font-size:15px}.active-business-item small{font-size:11px}.business-detail-grid{grid-template-columns:1fr}.business-detail-card{padding:15px}}

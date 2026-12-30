@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import './mobile.css';
 import RegisterSW from './register-sw';
 export const metadata: Metadata = {
   title: 'Mango Intelligence',

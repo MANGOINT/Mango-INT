@@ -22,9 +22,10 @@ En Supabase → Authentication → Sign In / Providers → Email, desactivar **C
 
 - El registro crea la cuenta e intenta iniciar sesión automáticamente. Esto requiere que `Confirm email` esté desactivado.
 - Si el correo ya existe, hay que iniciar sesión con la contraseña original.
-- En el formulario de ingreso está el enlace **Olvidé mi contraseña**. Supabase envía el enlace de recuperación al correo.
-- Al abrir el enlace, la aplicación detecta el evento `PASSWORD_RECOVERY` y permite guardar una nueva contraseña.
+- En el formulario de ingreso está el enlace **Olvidé mi contraseña**. Supabase envía un enlace único de recuperación; cada solicitud genera un token distinto y el enlace solo se puede utilizar una vez.
+- El enlace vuelve siempre a `https://mango-intelligence.vercel.app/`. Al abrirlo, la aplicación detecta el evento `PASSWORD_RECOVERY` y permite establecer una contraseña definitiva.
 - El cambio de contraseña desde Mi cuenta sigue disponible cuando el usuario ya inició sesión.
+- El envío de un código numérico para escribir en la app requiere cambiar la plantilla de correo de Supabase para que incluya `{{ .Token }}`. Este proyecto está en el plan Free creado el 30/12/2026; Supabase restringe la edición de plantillas en proyectos Free creados desde el 03/06/2026 mientras usen el servicio de correo integrado. Para habilitar códigos numéricos hay que configurar SMTP propio o cambiar de plan. Mientras tanto, se usa el enlace único seguro, sin exponer contraseñas por email.
 
 La recuperación necesita que el dominio de producción esté autorizado en Supabase Redirect URLs. Si no está autorizado, Supabase puede rechazar o redirigir incorrectamente el enlace.
 

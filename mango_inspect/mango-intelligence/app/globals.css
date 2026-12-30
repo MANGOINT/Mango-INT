@@ -92,3 +92,8 @@
  .category-option input,.interest-options input{width:18px!important;height:18px}
  .interest-options label{font-size:15px!important}
 }
+
+/* Recordar usuario: checkbox compacto y discreto en todos los tamaños */
+.remember-option{font-size:10px!important;gap:7px!important;opacity:.68}
+.remember-option input{width:11px!important;height:11px!important;min-width:11px!important;min-height:11px!important;margin:0;transform:scale(.9);transform-origin:left center}
+@media(max-width:520px){.remember-option{font-size:10px!important}.remember-option input{width:11px!important;height:11px!important;min-width:11px!important;min-height:11px!important}}

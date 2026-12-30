@@ -12,3 +12,8 @@
 @media(max-width:520px){.history-controls button{padding:8px 9px;font-size:10px}}
 
 .upload-control{display:inline-flex;align-items:center;gap:12px;padding:12px 16px;border:1px dashed var(--line);border-radius:12px;cursor:pointer;font-weight:700;margin:8px 0 18px}.upload-control input{max-width:230px;font-size:13px}.file-row{display:flex;align-items:center;gap:12px}
+
+/* Recordar usuario: opción secundaria, pequeña y discreta */
+.remember-option{opacity:.62;font-size:10px!important;color:#858b80!important;gap:7px!important;margin-top:-5px;transition:opacity .2s}
+.remember-option:hover{opacity:.9}
+.remember-option input{width:13px!important;height:13px!important;accent-color:#ff9638}

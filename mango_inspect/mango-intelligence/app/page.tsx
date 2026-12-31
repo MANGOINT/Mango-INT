@@ -1,540 +1,283 @@
-'use client';
-import { ChangeEvent, FormEvent, TouchEvent, useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { getSupabase } from '@/lib/supabase';
-import MapPanel from '@/components/MapPanel';
-import type { User } from '@supabase/supabase-js';
+/* Mobile experience: a dedicated phone layout, while desktop remains unchanged. */
+@media (max-width: 600px) {
+  html, body { min-height: 100%; overflow-x: hidden; }
+  body { padding-bottom: env(safe-area-inset-bottom); }
+  .app-shell { display: block; min-height: 100dvh; padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
 
-type Profile = { id: string; email: string; display_name: string | null; role: 'standard' | 'gm' };
-type Business = { id: string; owner_id: string; name: string; description: string | null; representative_name: string | null; contact_phone: string | null; categories: string[]; address: string | null; interested_in_app: boolean | null; created_at: string; updated_at: string; deleted_at: string | null };
-const BUSINESS_CATEGORIES = ['Gastronomía', 'Indumentaria', 'Cosméticos', 'Deporte', 'Salud', 'Educación', 'Otros'];
-type Audit = { id: number; actor_id: string | null; business_id: string | null; action: string; entity_type: string; entity_id: string | null; details: Record<string, unknown>; created_at: string };
-type StoredFile = { name: string; id: string; created_at?: string; metadata?: { size?: number; mimetype?: string } };
-type PasswordChange = { id: number; user_id: string; source: 'account' | 'recovery'; changed_at: string };
-type WorkspaceTab = 'businesses' | 'users' | 'activity' | 'files' | 'account' | 'map';
-const supabase = () => getSupabase();
-function auditActionLabel(action: string) { return ({ create: 'Comercio creado', update: 'Comercio actualizado', delete: 'Comercio eliminado', password_change: 'Contraseña modificada', file_upload: 'Archivo cargado', file_delete: 'Archivo eliminado' } as Record<string,string>)[action] ?? action; }
-function auditDescription(item: Audit) {
-  const before = item.details?.before && typeof item.details.before === 'object' ? item.details.before as Record<string,unknown> : null;
-  const after = item.details?.after && typeof item.details.after === 'object' ? item.details.after as Record<string,unknown> : null;
-  if (item.action === 'create') return 'Se registró un nuevo comercio.';
-  if (item.action === 'delete') return 'El comercio se marcó como eliminado y se conservó en el historial.';
-  if (item.action === 'password_change') return item.details?.source === 'recovery' ? 'Contraseña cambiada mediante recuperación de cuenta.' : 'Contraseña cambiada desde Mi cuenta.';
-  if (item.action === 'file_upload' || item.action === 'file_delete') return String(item.details?.file_name ?? 'Archivo');
-  if (before && after) {
-    const labels: Record<string,string> = { name:'Nombre', representative_name:'Representante', contact_phone:'Teléfono', categories:'Rubros', address:'Dirección', interested_in_app:'Interés en Mango', description:'Observaciones' };
-    const changed = Object.keys(labels).filter(key => JSON.stringify(before[key] ?? null) !== JSON.stringify(after[key] ?? null));
-    return changed.length ? 'Campos modificados: ' + changed.map(key => labels[key]).join(', ') + '.' : 'Se guardaron cambios en el comercio.';
+  /* Bottom navigation designed for one-handed phone use. */
+  .sidebar {
+    position: fixed; z-index: 50; inset: auto 0 0; width: 100%;
+    height: auto; min-height: 0; padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: row; align-items: center; gap: 6px;
+    background: color-mix(in srgb, var(--panel) 94%, transparent);
+    border: 0; border-top: 1px solid var(--line);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
   }
-  return 'Se registró un cambio en la aplicación.';
+  .sidebar .brand, .sidebar .workspace-label { display: none; }
+  .mobile-nav {
+    flex: 1 1 auto; min-width: 0; display: flex; flex-direction: row;
+    align-items: stretch; justify-content: space-around; gap: 4px;
+    overflow-x: auto; overflow-y: hidden; padding: 0;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .mobile-nav::-webkit-scrollbar { display: none; }
+  .mobile-nav .nav-item {
+    flex: 1 0 auto; min-width: 62px; width: auto; min-height: 54px;
+    margin: 0; padding: 6px 8px; display: flex; flex-direction: column;
+    justify-content: center; align-items: center; gap: 3px;
+    border: 1px solid transparent; border-radius: 12px;
+    background: transparent; color: var(--muted);
+    font-size: 10px; font-weight: 700; line-height: 1.1;
+  }
+  .mobile-nav .nav-item .nav-icon {
+    width: 34px; height: 31px; display: grid; place-items: center;
+    border-radius: 11px;
+    color: var(--orange2);
+    background: color-mix(in srgb, var(--orange) 9%, transparent);
+    transition: background .18s ease, color .18s ease, transform .18s ease;
+  }
+  .mobile-nav .nav-item .nav-icon svg {
+    display: block; width: 21px; height: 21px; fill: none;
+    stroke: currentColor; stroke-width: 1.65; stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .mobile-nav .nav-item.active .nav-icon {
+    width: 36px; height: 33px;
+    color: var(--orange2);
+    background: color-mix(in srgb, var(--orange) 17%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--orange) 10%, transparent);
+  }
+  .mobile-nav .nav-item:active .nav-icon { transform: scale(.96); }
+  .mobile-nav .nav-item.active {
+    color: var(--orange2);
+    background: color-mix(in srgb, var(--orange) 12%, transparent);
+    border-color: color-mix(in srgb, var(--orange) 24%, transparent);
+  }
+  .sidebar-bottom {
+    flex: 0 0 auto; margin: 0; padding: 0 0 0 5px;
+    border: 0; border-left: 1px solid var(--line);
+  }
+  .sidebar-bottom .account, .sidebar-bottom .avatar { display: none; }
+  .sidebar-bottom .icon-button {
+    width: 42px; height: 48px; border-radius: 11px;
+    color: var(--muted); font-size: 21px;
+  }
+
+  /* Clear, compact page header and phone-friendly action controls. */
+  .main-panel { width: 100%; max-width: none; padding: 22px 15px 28px; }
+  .topbar { display: flex; flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 20px; }
+  .topbar h1 { margin: 0; font-size: clamp(25px, 7vw, 30px); line-height: 1.15; }
+  .topbar .eyebrow { font-size: 9px; margin-bottom: 7px; }
+  .top-actions { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 7px; margin: 0; }
+  .history-controls { display: none; }
+  .top-actions .role-pill { font-size: 9px; padding: 6px 8px; }
+  .top-actions .secondary { min-height: 38px; padding: 8px 11px; font-size: 11px; }
+
+  .alert { margin: 0 0 13px; font-size: 13px; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 15px; }
+  .stat-card { min-width: 0; padding: 13px 12px; border-radius: 13px; }
+  .stats-grid .stat-card:last-child { grid-column: auto; }
+  .stat-card span { font-size: 11px; line-height: 1.35; }
+  .stat-card strong { margin: 7px 0 3px; font-size: 25px; }
+  .stat-card small { font-size: 10px; line-height: 1.35; }
+
+  .category-stats { margin: 0 0 15px; padding: 15px 13px; border-radius: 14px; }
+  .category-stats-heading { display: block; margin-bottom: 11px; }
+  .category-stats-heading .eyebrow { margin-bottom: 5px; }
+  .category-stats-heading > span { font-size: 10px; }
+  .category-count-grid {
+    display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden;
+    margin: 0 -2px; padding: 1px 2px 7px;
+    scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+  }
+  .category-count {
+    flex: 0 0 118px; min-height: 94px; padding: 11px;
+    scroll-snap-align: start; border-radius: 11px;
+  }
+  .category-count span { font-size: 11px; }
+  .category-count strong { margin-top: 5px; font-size: 25px; }
+  .category-count small { font-size: 9px; }
+
+  .active-category-panel, .panel { padding: 16px 13px; border-radius: 14px; }
+  .panel-heading { gap: 9px; margin-bottom: 13px; }
+  .panel-heading h2 { font-size: 18px; line-height: 1.25; }
+  .panel-heading .eyebrow { font-size: 9px; }
+  .active-business-list { grid-template-columns: 1fr; gap: 7px; }
+  .active-business-item { min-height: 58px; padding: 11px; }
+  .active-business-item strong { font-size: 14px; }
+  .active-business-item small { font-size: 10px; }
+  .active-label { font-size: 9px; }
+  .business-detail-card { padding: 13px; margin-top: 13px; }
+  .business-detail-grid { grid-template-columns: 1fr 1fr; gap: 12px 9px; }
+  .business-detail-grid small { font-size: 10px; }
+  .business-detail-grid strong { font-size: 12px; line-height: 1.4; }
+
+  .business-create-card {
+    display: flex; flex-direction: column; align-items: stretch;
+    gap: 7px; padding: 17px 15px; margin: 0 0 15px; border-radius: 14px;
+  }
+  .business-create-card h2 { font-size: 18px; }
+  .business-create-card .muted { font-size: 12px; }
+  .create-business-button { width: 100%; min-width: 0; min-height: 49px; font-size: 14px; }
+  .content-grid { display: block; }
+  .list-panel { padding: 15px 12px; }
+  .list-panel .panel-heading h2 { font-size: 16px; }
+  .search { min-height: 46px; margin-bottom: 8px; padding: 12px; font-size: 16px; border-radius: 11px; }
+  .business-row { align-items: flex-start; gap: 9px; padding: 13px 0; }
+  .business-icon { width: 36px; height: 36px; border-radius: 10px; }
+  .business-info { padding-top: 1px; }
+  .business-info > strong { display: block; font-size: 14px; line-height: 1.35; }
+  .business-info p { white-space: normal; font-size: 11px; line-height: 1.4; }
+  .business-info small { display: block; font-size: 10px; line-height: 1.4; overflow-wrap: anywhere; }
+  .business-tags { gap: 4px; }
+  .business-tags span { font-size: 9px; }
+  .row-actions { gap: 0; }
+  .row-actions button { min-width: 35px; min-height: 38px; padding: 6px; }
+  .business-name-edit { align-items: stretch; }
+  .business-name-edit input { max-width: 100%; min-height: 40px; font-size: 14px; }
+  .business-name-edit button { min-height: 34px; font-size: 11px; }
+  .delete-confirm { font-size: 11px; }
+
+  .footer { display: flex; flex-direction: column; gap: 5px; margin-top: 22px; padding: 13px 0; font-size: 9px; }
+  .table-wrap { max-width: 100%; border-radius: 9px; }
+  table { font-size: 11px; }
+  td, th { padding: 11px 9px; }
+  .upload-control { display: flex; width: 100%; justify-content: space-between; min-height: 48px; }
+  .upload-control input { max-width: 65%; font-size: 11px; }
+
+  .theme-selector { max-width: 100%; }
+  .theme-option, .theme-option.selected { min-height: 42px; }
+  .password-history { margin-top: 23px; padding-top: 18px; }
+  .password-history .panel-heading h2 { font-size: 15px; }
+
+  /* Dedicated new-business form on small screens. */
+  .business-page { min-height: 100dvh; padding: 13px 12px calc(28px + env(safe-area-inset-bottom)); }
+  .business-page-header { margin-bottom: 13px; }
+  .business-form-card { padding: 19px 14px; border-radius: 16px; }
+  .business-form-card h1 { font-size: 25px; }
+  .business-form-card > .muted { font-size: 13px; }
+  .business-form-card .stack { gap: 17px; margin-top: 20px; }
+  .business-form-card .stack label { font-size: 14px; }
+  .business-form-card .stack input, .business-form-card .stack textarea { min-height: 47px; padding: 13px; font-size: 16px; }
+  .business-form-card .category-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .business-form-card .category-option { min-height: 46px; padding: 10px 8px; font-size: 12px !important; }
+  .business-form-card .form-actions { gap: 9px; }
+  .business-form-card .form-actions button { min-height: 48px; }
 }
 
-export default function Home() {
-  const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [businesses, setBusinesses] = useState<Business[]>([]);
-  const [users, setUsers] = useState<Profile[]>([]);
-  const [audit, setAudit] = useState<Audit[]>([]);
-  const [passwordHistory, setPasswordHistory] = useState<PasswordChange[]>([]);
-  const [tab, setTab] = useState<'businesses' | 'users' | 'activity' | 'files' | 'account' | 'map'>('businesses');
-  const [tabHistory, setTabHistory] = useState<Array<'businesses' | 'users' | 'activity' | 'files' | 'account' | 'map'>>(['businesses']);
-  const [historyIndex, setHistoryIndex] = useState(0);
-  const [authMode, setAuthMode] = useState<'login' | 'signup' | 'forgot'>('login');
-  const [recoveryMode, setRecoveryMode] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [displayName, setDisplayName] = useState('');
-  const [businessName, setBusinessName] = useState('');
-  const [businessDescription, setBusinessDescription] = useState('');
-  const [representativeName, setRepresentativeName] = useState('');
-  const [contactPhone, setContactPhone] = useState('');
-  const [businessCategories, setBusinessCategories] = useState<string[]>([]);
-  const [businessAddress, setBusinessAddress] = useState('');
-  const [interestedInApp, setInterestedInApp] = useState<boolean | null>(null);
-  const [editing, setEditing] = useState<string | null>(null);
-  const [editingBusinessNameId, setEditingBusinessNameId] = useState<string | null>(null);
-  const [businessNameDraft, setBusinessNameDraft] = useState('');
-  const [confirmDeleteBusinessId, setConfirmDeleteBusinessId] = useState<string | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [selectedBusinessId, setSelectedBusinessId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
-  const [search, setSearch] = useState('');
-  const [files, setFiles] = useState<StoredFile[]>([]);
-  const [newPassword, setNewPassword] = useState('');
-  const [newPasswordRepeat, setNewPasswordRepeat] = useState('');
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
-  const [fontScale, setFontScale] = useState(100);
-  const swipeStart = useRef<{ x: number; y: number; horizontal: boolean; nav: boolean; originTab: WorkspaceTab } | null>(null);
-  const swipeDelta = useRef(0);
-  const swipeNavTarget = useRef<WorkspaceTab | null>(null);
-  const swipeSession = useRef<{
-    originalTab: WorkspaceTab;
-    nextTab: WorkspaceTab;
-    direction: 'forward' | 'backward';
-    width: number;
-    clone: HTMLElement;
-    brand: HTMLElement;
-    shell: HTMLElement;
-  } | null>(null);
-
-  useEffect(() => {
-    try {
-      const savedEmail = window.localStorage.getItem('mango.remembered-email');
-      const shouldRemember = window.localStorage.getItem('mango.remember-session') !== 'false';
-      setRememberMe(shouldRemember);
-      if (shouldRemember && savedEmail) setEmail(savedEmail);
-    } catch { /* El almacenamiento puede estar deshabilitado en algunos navegadores. */ }
-  }, []);
-
-  useEffect(() => {
-    try {
-      const savedTheme = window.localStorage.getItem('mango.theme');
-      if (savedTheme === 'light' || savedTheme === 'dark') setTheme(savedTheme);
-    } catch { /* Preferencia local no disponible. */ }
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try { window.localStorage.setItem('mango.theme', theme); } catch { /* Preferencia no persistible. */ }
-  }, [theme]);
-
-  useEffect(() => {
-    let alive = true;
-    const init = async () => {
-      try {
-        const { data: { user: current } } = await supabase().auth.getUser();
-        if (!alive) return;
-        setUser(current);
-        if (current) await loadWorkspace(current.id);
-      } catch (e) { if (alive) setError(errText(e)); }
-      finally { if (alive) setLoading(false); }
-    };
-    void init();
-    const { data: { subscription } } = supabase().auth.onAuthStateChange((event, session) => {
-      if (!alive) return;
-      if (event === 'PASSWORD_RECOVERY') { setRecoveryMode(true); setTab('account'); setError(''); setMessage('Elegí una contraseña nueva para tu cuenta.'); }
-      setUser(session?.user ?? null);
-      if (session?.user) setTimeout(() => { if (alive) void loadWorkspace(session.user.id); }, 0);
-      else { setProfile(null); setBusinesses([]); setUsers([]); setAudit([]); }
-    });
-    return () => { alive = false; subscription.unsubscribe(); };
-  }, []);
-
-  async function loadWorkspace(uid: string) {
-    const { data: p, error: pe } = await supabase().from('profiles').select('id,email,display_name,role').eq('id', uid).single();
-    if (pe) throw pe;
-    setProfile(p as Profile);
-    const folder = (p as Profile).role === 'gm' ? `GM/${uid}/datos` : `USUARIO/${(p as Profile).email.toLowerCase()}/${uid}/datos`;
-    const { data: stored, error: fileError } = await supabase().storage.from('mango-user-files').list(folder, { limit: 100, sortBy: { column: 'created_at', order: 'desc' } });
-    if (fileError) throw fileError;
-    setFiles((stored ?? []).filter((f: any) => f.name && !f.name.startsWith('.')).map((f: any) => ({ ...f, name: f.name })) as StoredFile[]);
-    const { data: b, error: be } = await supabase().from('businesses').select('*').order('updated_at', { ascending: false });
-    if (be) throw be;
-    setBusinesses((b ?? []) as Business[]);
-    const { data: passwordEvents, error: passwordEventsError } = await supabase().from('password_change_history').select('id,user_id,source,changed_at').eq('user_id', uid).order('changed_at', { ascending: false }).limit(30);
-    if (passwordEventsError) throw passwordEventsError;
-    setPasswordHistory((passwordEvents ?? []) as PasswordChange[]);
-    if ((p as Profile).role === 'gm') {
-      const [{ data: u, error: ue }, { data: a, error: ae }] = await Promise.all([
-        supabase().from('profiles').select('id,email,display_name,role').order('created_at', { ascending: false }),
-        supabase().from('audit_logs').select('*').order('created_at', { ascending: false }).limit(1000)
-      ]);
-      if (ue) throw ue; if (ae) throw ae;
-      setUsers((u ?? []) as Profile[]); setAudit((a ?? []) as Audit[]);
-    } else { setUsers([]); setAudit([]); }
-  }
-
-  function navigateTab(next: 'businesses' | 'users' | 'activity' | 'files' | 'account' | 'map') {
-    if (next === tab) return;
-    const nextHistory = [...tabHistory.slice(0, historyIndex + 1), next];
-    setTabHistory(nextHistory);
-    setHistoryIndex(nextHistory.length - 1);
-    setTab(next);
-  }
-  function moveTabHistory(direction: -1 | 1) {
-    const nextIndex = historyIndex + direction;
-    if (nextIndex < 0 || nextIndex >= tabHistory.length) return;
-    setHistoryIndex(nextIndex);
-    setTab(tabHistory[nextIndex]);
-  }
-
-
-
-  function clearSwipeVisuals(session?: NonNullable<typeof swipeSession.current>) {
-    const root = document.documentElement;
-    delete root.dataset.tabSwipeActive;
-    root.style.removeProperty('--mango-swipe-old-x');
-    root.style.removeProperty('--mango-swipe-new-x');
-    root.style.removeProperty('--mango-swipe-transition');
-    if (session) {
-      session.clone.remove();
-      session.brand.remove();
-      session.shell.removeAttribute('data-mango-swipe-new');
-    }
-  }
-
-  function finishSwipe(commit: boolean) {
-    const session = swipeSession.current;
-    if (!session) return;
-    const root = document.documentElement;
-    root.style.setProperty('--mango-swipe-transition', '190ms cubic-bezier(.22,.72,.2,1)');
-    const oldX = commit
-      ? (session.direction === 'forward' ? -session.width : session.width)
-      : 0;
-    const newX = commit
-      ? 0
-      : (session.direction === 'forward' ? session.width : -session.width);
-    root.style.setProperty('--mango-swipe-old-x', oldX + 'px');
-    root.style.setProperty('--mango-swipe-new-x', newX + 'px');
-
-    window.setTimeout(() => {
-      if (commit) {
-        const nextHistory = [...tabHistory.slice(0, historyIndex + 1), session.nextTab];
-        setTabHistory(nextHistory);
-        setHistoryIndex(nextHistory.length - 1);
-      } else {
-        setTab(session.originalTab);
-      }
-      clearSwipeVisuals(session);
-      swipeSession.current = null;
-    }, 205);
-  }
-
-  function handleSwipeStart(e: TouchEvent<HTMLElement>) {
-    if (e.touches.length !== 1 || swipeSession.current) return;
-    const target = e.target as HTMLElement;
-    if (target.closest('input, textarea, select, [contenteditable="true"], .leaflet-container, .maplibregl-map, .mapboxgl-map, [data-no-tab-swipe]')) return;
-    const control = target.closest('button, a');
-    if (control && !control.closest('.mobile-nav')) return;
-    const touch = e.touches[0];
-    const nav = Boolean(target.closest('.mobile-nav'));
-    swipeStart.current = { x: touch.clientX, y: touch.clientY, horizontal: false, nav, originTab: tab };
-    swipeNavTarget.current = nav ? tab : null;
-    swipeDelta.current = 0;
-  }
-
-  function handleSwipeMove(e: TouchEvent<HTMLElement>) {
-    const start = swipeStart.current;
-    if (!start || e.touches.length !== 1) return;
-    const touch = e.touches[0];
-    const dx = touch.clientX - start.x;
-    const dy = touch.clientY - start.y;
-
-    if (start.nav) {
-      if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
-      if (Math.abs(dx) <= Math.abs(dy) * 1.1) return;
-      if (e.cancelable) e.preventDefault();
-      const buttons = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('.mobile-nav [data-tab]'));
-      const targetButton = buttons.reduce<HTMLElement | null>((best, button) => {
-        if (!best) return button;
-        const a = button.getBoundingClientRect(), b = best.getBoundingClientRect();
-        return Math.abs((a.left+a.right)/2-touch.clientX) < Math.abs((b.left+b.right)/2-touch.clientX) ? button : best;
-      }, null);
-      const next = targetButton?.dataset.tab as WorkspaceTab | undefined;
-      if (next && swipeTabs.includes(next) && next !== swipeNavTarget.current) { swipeNavTarget.current = next; setTab(next); }
-      return;
-    }
-
-    if (!start.horizontal) {
-      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-      if (Math.abs(dx) <= Math.abs(dy) * 1.15) {
-        swipeStart.current = null;
-        return;
-      }
-      const currentIndex = swipeTabs.indexOf(tab);
-      const nextIndex = dx < 0 ? currentIndex + 1 : currentIndex - 1;
-      if (nextIndex < 0 || nextIndex >= swipeTabs.length) {
-        swipeStart.current = null;
-        return;
-      }
-
-      const shell = e.currentTarget;
-      const currentPanel = shell.querySelector('.main-panel') as HTMLElement | null;
-      if (!currentPanel) {
-        swipeStart.current = null;
-        return;
-      }
-      const rect = currentPanel.getBoundingClientRect();
-      const clone = currentPanel.cloneNode(true) as HTMLElement;
-      clone.classList.add('mango-swipe-old-clone');
-      clone.style.position = 'fixed';
-      clone.style.top = rect.top + 'px';
-      clone.style.left = rect.left + 'px';
-      clone.style.width = rect.width + 'px';
-      clone.style.height = rect.height + 'px';
-      clone.style.margin = '0';
-      clone.style.overflow = 'hidden';
-      clone.style.pointerEvents = 'none';
-      clone.style.zIndex = '10000';
-      clone.style.viewTransitionName = 'none';
-      clone.removeAttribute('data-mango-swipe-new');
-      shell.appendChild(clone);
-
-      const brand = document.createElement('div');
-      brand.className = 'mango-swipe-brand';
-      const mark = document.createElement('span');
-      mark.className = 'mango-swipe-brand-mark';
-      mark.textContent = 'M';
-      const word = document.createElement('span');
-      word.className = 'mango-swipe-brand-word';
-      word.textContent = 'MANGO INTELLIGENCE';
-      brand.append(mark, word);
-      shell.appendChild(brand);
-
-      start.horizontal = true;
-      const nextTab = swipeTabs[nextIndex];
-      const direction = dx < 0 ? 'forward' : 'backward';
-      const width = rect.width || window.innerWidth || 390;
-      shell.setAttribute('data-mango-swipe-new', 'true');
-      const root = document.documentElement;
-      root.dataset.tabSwipeActive = 'true';
-      root.style.setProperty('--mango-swipe-transition', '0ms');
-      root.style.setProperty('--mango-swipe-old-x', '0px');
-      root.style.setProperty('--mango-swipe-new-x', (direction === 'forward' ? width : -width) + 'px');
-      swipeSession.current = { originalTab: tab, nextTab, direction, width, clone, brand, shell };
-      setTab(nextTab);
-    }
-
-    const session = swipeSession.current;
-    if (!session) return;
-    if (e.cancelable) e.preventDefault();
-    const offset = Math.max(-session.width, Math.min(session.width, dx));
-    swipeDelta.current = offset;
-    const root = document.documentElement;
-    root.style.setProperty('--mango-swipe-old-x', offset + 'px');
-    root.style.setProperty(
-      '--mango-swipe-new-x',
-      (offset + (session.direction === 'forward' ? session.width : -session.width)) + 'px'
-    );
-  }
-
-  function handleSwipeEnd() {
-    const start = swipeStart.current;
-    swipeStart.current = null;
-    if (start?.nav) {
-      const selected = swipeNavTarget.current; swipeNavTarget.current = null;
-      if (selected && selected !== start.originTab) {
-        const nextHistory = [...tabHistory.slice(0, historyIndex + 1), selected];
-        setTabHistory(nextHistory); setHistoryIndex(nextHistory.length - 1);
-      }
-      return;
-    }
-    const session = swipeSession.current;
-    if (!session) return;
-    const threshold = Math.max(48, session.width * 0.12);
-    finishSwipe(Math.abs(swipeDelta.current) >= threshold);
-    swipeDelta.current = 0;
-  }
-
-  function handleSwipeCancel() {
-    const start = swipeStart.current; swipeStart.current = null;
-    if (start?.nav) setTab(start.originTab);
-    swipeNavTarget.current = null;
-    if (swipeSession.current) finishSwipe(false);
-    swipeDelta.current = 0;
-  }
-
-  async function handleAuth(e: FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError('');
-    setMessage('');
-    const normalizedEmail = email.trim().toLowerCase();
-    try {
-      if (authMode === 'signup') {
-        if (password.length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres.');
-        const { data, error: signUpError } = await supabase().auth.signUp({
-          email: normalizedEmail,
-          password,
-          options: { data: { display_name: displayName.trim() } },
-        });
-        if (signUpError) {
-          if (signUpError.message.toLowerCase().includes('already registered')) {
-            setAuthMode('login');
-            setError('Este correo ya tiene una cuenta. Iniciá sesión con la contraseña que elegiste anteriormente.');
-            return;
-          }
-          throw signUpError;
-        }
-        if (!data.user) throw new Error('Supabase no devolvió los datos de la cuenta. Intentá nuevamente.');
-        let activeUser = data.user;
-        if (!data.session) {
-          const { data: retryData, error: retryError } = await supabase().auth.signInWithPassword({ email: normalizedEmail, password });
-          if (retryError || !retryData.session || !retryData.user) {
-            throw new Error('La cuenta se creó, pero Supabase todavía exige confirmar el correo. Para que el acceso sea automático, el administrador debe desactivar Confirm email en Authentication → Sign In / Providers → Email.');
-          }
-          activeUser = retryData.user;
-        }
-        window.localStorage.setItem('mango.remember-session', 'true');
-        setUser(activeUser);
-        await loadWorkspace(activeUser.id);
-        setPassword('');
-        setMessage('¡Registro exitoso! Tu sesión ya está iniciada. Bienvenido a Mango Intelligence.');
-      } else {
-        window.localStorage.setItem('mango.remember-session', rememberMe ? 'true' : 'false');
-        if (rememberMe) window.localStorage.setItem('mango.remembered-email', normalizedEmail);
-        else window.localStorage.removeItem('mango.remembered-email');
-        const { data, error: signInError } = await supabase().auth.signInWithPassword({ email: normalizedEmail, password });
-        if (signInError) throw signInError;
-        if (!data.user || !data.session) throw new Error('No se pudo iniciar la sesión. Revisá tus datos e intentá nuevamente.');
-        setUser(data.user);
-        await loadWorkspace(data.user.id);
-        setPassword('');
-        setMessage('Sesión iniciada correctamente.');
-      }
-    } catch (e) {
-      setError(errText(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function resetBusinessForm() {
-    setBusinessName(''); setBusinessDescription(''); setRepresentativeName(''); setContactPhone('');
-    setBusinessCategories([]); setBusinessAddress(''); setInterestedInApp(null); setEditing(null);
-  }
-  function toggleBusinessCategory(category: string) {
-    setBusinessCategories(current => current.includes(category)
-      ? current.filter(item => item !== category)
-      : current.length < 2 ? [...current, category] : current);
-  }
-  async function saveBusiness(e: FormEvent) {
-    e.preventDefault();
-    if (!user || !businessName.trim()) return;
-    if (businessCategories.length < 1 || businessCategories.length > 2) { setError('Seleccioná al menos una categoría y como máximo dos.'); return; }
-    if (interestedInApp === null) { setError('Indicá si al comercio le interesa utilizar la aplicación.'); return; }
-    setBusy(true); setError(''); setMessage('');
-    try {
-      const payload = {
-        name: businessName.trim(),
-        description: businessDescription.trim() || null,
-        representative_name: representativeName.trim() || null,
-        contact_phone: contactPhone.trim() || null,
-        categories: businessCategories,
-        address: businessAddress.trim() || null,
-        interested_in_app: interestedInApp
-      };
-      const result = editing
-        ? await supabase().from('businesses').update(payload).eq('id', editing)
-        : await supabase().from('businesses').insert({ ...payload, owner_id: user.id });
-      if (result.error) throw result.error;
-      const wasEditing = Boolean(editing);
-      resetBusinessForm();
-      await loadWorkspace(user.id); setMessage(wasEditing ? 'Negocio actualizado.' : 'Negocio agregado correctamente.');
-    } catch (e) { setError(errText(e)); }
-    finally { setBusy(false); }
-  }
-
-  function editBusiness(b: Business) {
-    setEditing(b.id); setBusinessName(b.name); setBusinessDescription(b.description ?? '');
-    setRepresentativeName(b.representative_name ?? ''); setContactPhone(b.contact_phone ?? '');
-    setBusinessCategories(b.categories ?? []); setBusinessAddress(b.address ?? '');
-    setInterestedInApp(b.interested_in_app); window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-  function startBusinessNameEdit(b: Business) {
-    setConfirmDeleteBusinessId(null);
-    setEditingBusinessNameId(b.id);
-    setBusinessNameDraft(b.name);
-  }
-  async function saveBusinessName(id: string) {
-    if (!user || !businessNameDraft.trim()) { setError('El nombre del comercio no puede quedar vacío.'); return; }
-    setBusy(true); setError(''); setMessage('');
-    try {
-      const { error: updateError } = await supabase().from('businesses').update({ name: businessNameDraft.trim() }).eq('id', id);
-      if (updateError) throw updateError;
-      setEditingBusinessNameId(null); setBusinessNameDraft('');
-      await loadWorkspace(user.id); setMessage('Nombre del comercio actualizado.');
-    } catch (e) { setError(errText(e)); } finally { setBusy(false); }
-  }
-  async function deleteBusiness(id: string) {
-    if (!user) return;
-    setBusy(true); setError(''); setMessage('');
-    try {
-      const { error: deleteError } = await supabase().from('businesses').update({ deleted_at: new Date().toISOString() }).eq('id', id).is('deleted_at', null);
-      if (deleteError) throw deleteError;
-      setConfirmDeleteBusinessId(null); setEditingBusinessNameId(null);
-      await loadWorkspace(user.id); setMessage('Comercio eliminado correctamente.');
-    } catch (e) { setError(errText(e)); } finally { setBusy(false); }
-  }
-  async function signOut() { await supabase().auth.signOut(); setUser(null); setProfile(null); setBusinesses([]); setFiles([]); setPasswordHistory([]); }
-  async function recordPasswordChange(uid: string, source: 'account' | 'recovery') { const { error: insertError } = await supabase().from('password_change_history').insert({ user_id: uid, source }); if (insertError) throw insertError; const { data, error: readError } = await supabase().from('password_change_history').select('id,user_id,source,changed_at').eq('user_id', uid).order('changed_at', { ascending: false }).limit(30); if (readError) throw readError; setPasswordHistory((data ?? []) as PasswordChange[]); }
-  async function changePassword(e: FormEvent) { e.preventDefault(); if (newPassword.length < 8) { setError('La contraseña debe tener al menos 8 caracteres.'); return; } if (newPassword !== newPasswordRepeat) { setError('Las contraseñas no coinciden.'); return; } setBusy(true); setError(''); setMessage(''); try { const { error: updateError } = await supabase().auth.updateUser({ password: newPassword }); if (updateError) throw updateError; setNewPassword(''); setNewPasswordRepeat(''); try { await recordPasswordChange(user!.id, 'account'); setMessage('Contraseña actualizada correctamente.'); } catch { setMessage('La contraseña se actualizó, pero no pudimos guardar el registro en el historial.'); } } catch (e) { setError(errText(e)); } finally { setBusy(false); } }
-  async function requestPasswordRecovery(e: FormEvent) { e.preventDefault(); const normalizedEmail = email.trim().toLowerCase(); if (!normalizedEmail) { setError('Ingresá tu correo electrónico.'); return; } setBusy(true); setError(''); setMessage(''); try { const { error: recoveryError } = await supabase().auth.resetPasswordForEmail(normalizedEmail, { redirectTo: 'https://mango-intelligence.vercel.app/' }); if (recoveryError) throw recoveryError; setMessage('Si el correo está registrado, recibirás un enlace único de recuperación. Abrilo una sola vez desde este dispositivo; Mango te permitirá definir una contraseña nueva.'); } catch (e) { setError(errText(e)); } finally { setBusy(false); } }
-  async function saveRecoveredPassword(e: FormEvent) { e.preventDefault(); if (newPassword.length < 8) { setError('La contraseña debe tener al menos 8 caracteres.'); return; } if (newPassword !== newPasswordRepeat) { setError('Las contraseñas no coinciden.'); return; } setBusy(true); setError(''); setMessage(''); try { const { error: updateError } = await supabase().auth.updateUser({ password: newPassword }); if (updateError) throw updateError; const { data: { user: recoveredUser } } = await supabase().auth.getUser(); let historySaved = true; if (recoveredUser) { try { await recordPasswordChange(recoveredUser.id, 'recovery'); } catch { historySaved = false; } } setRecoveryMode(false); setNewPassword(''); setNewPasswordRepeat(''); setMessage(historySaved ? 'Contraseña actualizada. Ya podés ingresar a Mango Intelligence.' : 'La contraseña se actualizó, pero no pudimos guardar el registro en el historial.'); } catch (e) { setError(errText(e)); } finally { setBusy(false); } }
-  async function uploadFile(e: ChangeEvent<HTMLInputElement>) { const file = e.target.files?.[0]; if (!file || !user || !profile) return; setBusy(true); setError(''); setMessage(''); try { const folder = profile.role === 'gm' ? `GM/${user.id}/datos` : `USUARIO/${profile.email.toLowerCase()}/${user.id}/datos`; const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_'); const path = `${folder}/${Date.now()}-${safeName}`; const { error: upError } = await supabase().storage.from('mango-user-files').upload(path, file, { upsert: false }); if (upError) throw upError; const { error: auditError } = await supabase().from('audit_logs').insert({ actor_id: user.id, action: 'file_upload', entity_type: 'file', entity_id: path, details: { file_name: file.name } }); if (auditError) throw auditError; await loadWorkspace(user.id); setMessage('Archivo guardado en tu carpeta privada.'); } catch (e) { setError(errText(e)); } finally { setBusy(false); e.target.value = ''; } }
-  async function downloadFile(name: string) { if (!user || !profile) return; const folder = profile.role === 'gm' ? `GM/${user.id}/datos` : `USUARIO/${profile.email.toLowerCase()}/${user.id}/datos`; const { data, error: e } = await supabase().storage.from('mango-user-files').createSignedUrl(`${folder}/${name}`, 60); if (e) { setError(errText(e)); return; } if (data?.signedUrl) window.open(data.signedUrl, '_blank', 'noopener,noreferrer'); }
-  async function removeFile(name: string) { if (!user || !profile || !window.confirm('¿Eliminar este archivo?')) return; const folder = profile.role === 'gm' ? `GM/${user.id}/datos` : `USUARIO/${profile.email.toLowerCase()}/${user.id}/datos`; const { error: e } = await supabase().storage.from('mango-user-files').remove([`${folder}/${name}`]); if (e) { setError(errText(e)); return; } const { error: auditError } = await supabase().from('audit_logs').insert({ actor_id: user.id, action: 'file_delete', entity_type: 'file', entity_id: `${folder}/${name}`, details: { file_name: name } }); if (auditError) { setError(errText(auditError)); return; } await loadWorkspace(user.id); setMessage('Archivo eliminado.'); }
-  async function refresh() { if (user) { setBusy(true); try { await loadWorkspace(user.id); } catch (e) { setError(errText(e)); } finally { setBusy(false); } } }
-  async function sendDatabaseExcel() {
-    if (!user || !isGM) return;
-    setBusy(true); setError(''); setMessage('');
-    try {
-      const { data: { session }, error: sessionError } = await supabase().auth.getSession();
-      if (sessionError) throw sessionError;
-      if (!session?.access_token) throw new Error('La sesión expiró. Volvé a iniciar sesión.');
-      const response = await fetch('/api/send-database', { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}` } });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || 'No se pudo enviar el archivo Excel.');
-      setMessage(`Exportación administrativa enviada correctamente. Registros incluidos: ${result.businessCount ?? 0}.`);
-    } catch (e) { setError(errText(e)); }
-    finally { setBusy(false); }
-  }
-
-  const filtered = useMemo(() => businesses.filter(b => `${b.name} ${b.representative_name ?? ''} ${b.contact_phone ?? ''} ${b.address ?? ''} ${(b.categories ?? []).join(' ')} ${b.description ?? ''}`.toLowerCase().includes(search.toLowerCase())), [businesses, search]);
-  const activeBusinesses = businesses.filter(b => !b.deleted_at && b.interested_in_app === true);
-  const categoryCounts = BUSINESS_CATEGORIES.map(category => ({ category, count: activeBusinesses.filter(b => (b.categories ?? []).includes(category)).length }));
-  const interestedCount = activeBusinesses.length;
-  const businessesInSelectedCategory = selectedCategory ? activeBusinesses.filter(b => (b.categories ?? []).includes(selectedCategory)) : [];
-  const selectedBusiness = businesses.find(b => b.id === selectedBusinessId) ?? null;
-  const isGM = profile?.role === 'gm';
-
-  const swipeTabs: WorkspaceTab[] = isGM
-    ? ['businesses', 'files', 'map', 'account', 'users']
-    : ['businesses', 'files', 'map', 'account'];
-
-  if (loading) return <main className="center"><div className="loader"/><p>Cargando Mango Intelligence…</p></main>;
-  if (recoveryMode) return <main className="auth-shell"><section className="auth-card"><Brand/><p className="eyebrow">ACCOUNT RECOVERY</p><h1>Crear contraseña nueva</h1><p className="muted">Ingresá y confirmá tu nueva contraseña para recuperar el acceso.</p><form onSubmit={saveRecoveredPassword} className="stack"><label>Nueva contraseña<input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={8} autoComplete="new-password" placeholder="Mínimo 8 caracteres" required/></label><label>Repetir contraseña<input type="password" value={newPasswordRepeat} onChange={e=>setNewPasswordRepeat(e.target.value)} minLength={8} autoComplete="new-password" required/></label><button className="primary" disabled={busy}>{busy?'Guardando…':'ACTUALIZAR CONTRASEÑA'}</button></form>{error&&<p className="alert error">{error}</p>}{message&&<p className="alert success">{message}</p>}</section></main>;
-
-  if (!user) return <main className="auth-shell"><section className="auth-card"><Brand/><p className="eyebrow">INTELLIGENCE PLATFORM</p><h1>{authMode === 'login' ? 'Bienvenido de nuevo' : authMode === 'signup' ? 'Crear cuenta' : 'Recuperar contraseña'}</h1><p className="muted">{authMode === 'forgot' ? 'Te enviaremos un enlace de acceso único, válido una sola vez, para que puedas crear una contraseña definitiva.' : 'Tu centro de control para gestionar y analizar negocios.'}</p>
-    {authMode === 'forgot' ? <form onSubmit={requestPasswordRecovery} className="stack"><label>Correo electrónico<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" placeholder="nombre@empresa.com" required/></label><button className="primary" disabled={busy}>{busy?'Enviando…':'ENVIAR ENLACE ÚNICO'}</button></form> : <form onSubmit={handleAuth} className="stack">
-      {authMode === 'signup' && <label>Nombre y apellido<input value={displayName} onChange={e=>setDisplayName(e.target.value)} autoComplete="name" placeholder="Cómo te llamás" required/></label>}
-      <label>Correo electrónico<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" placeholder="nombre@empresa.com" required/></label>
-      <label>Contraseña<input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==='login'?'current-password':'new-password'} minLength={8} placeholder="Mínimo 8 caracteres" required/></label>
-      {authMode === 'login' && <label className="remember-option"><input type="checkbox" checked={rememberMe} onChange={e=>setRememberMe(e.target.checked)}/> Recordar usuario</label>}
-      <button className="primary" disabled={busy}>{busy?'Procesando…':authMode==='login'?'Ingresar':'Crear cuenta'}</button>
-    </form>}
-    {error && <p className="alert error">{error}</p>}{message && <p className="alert success">{message}</p>}
-    <div className="auth-links">{authMode==='login'?<><button onClick={()=>{setAuthMode('signup');setError('');setMessage('')}}>Crear una cuenta</button><button onClick={()=>{setAuthMode('forgot');setError('');setMessage('')}}>Olvidé mi contraseña</button></>:<button onClick={()=>{setAuthMode('login');setError('');setMessage('')}}>Volver a ingresar</button>}</div>
-    <p className="fine">Acceso protegido · Recuperación disponible por correo electrónico.</p>
-  </section></main>;
-
-  return <main className="app-shell" onTouchStart={handleSwipeStart} onTouchMove={handleSwipeMove} onTouchEnd={handleSwipeEnd} onTouchCancel={handleSwipeCancel}><aside className="sidebar"><Brand/><div className="workspace-label">WORKSPACE</div><nav className="mobile-nav" aria-label="Secciones de Mango Intelligence"><button className={`nav-item ${tab==='businesses'?'active':''}`} onClick={()=>navigateTab('businesses')} data-tab="businesses"><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.7"/></svg></span> Negocios</button><button className={`nav-item ${tab==='files'?'active':''}`} onClick={()=>navigateTab('files')} data-tab="files"><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12h6M9 16h6"/></svg></span> Archivos</button><button className={`nav-item map-nav-item ${tab==='map'?'active':''}`} onClick={()=>navigateTab('map')} data-tab="map" aria-label="Mapa de comercios" title="Mapa de comercios"><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3.5 6 5.5-2.5 6 2.5L20.5 3v15l-5.5 2.5-6-2.5L3.5 21z"/><path d="M9 3.5v14M15 6v14"/></svg></span> Mapa</button><button className={`nav-item ${tab==='account'?'active':''}`} onClick={()=>navigateTab('account')} data-tab="account"><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="m19.2 13.8 1.1 1.8-2 2-1.8-1.1a7.8 7.8 0 0 1-1.5.6l-.5 2.1h-2.9l-.5-2.1a7.8 7.8 0 0 1-1.5-.6l-1.8 1.1-2-2 1.1-1.8a7.8 7.8 0 0 1-.6-1.5l-2.1-.5V9l2.1-.5a7.8 7.8 0 0 1 .6-1.5L4.8 5.2l2-2 1.8 1.1a7.8 7.8 0 0 1 1.5-.6l.5-2.1h2.9l.5 2.1a7.8 7.8 0 0 1 1.5.6l1.8-1.1 2 2-1.1 1.8a7.8 7.8 0 0 1 .6 1.5l2.1.5v2.9l-2.1.5a7.8 7.8 0 0 1-.6 1.5z" transform="translate(0 1) scale(.92)"/></svg></span> Mi cuenta</button>{isGM&&<><button className={`nav-item ${tab==='users'?'active':''}`} onClick={()=>navigateTab('users')} data-tab="users"><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5v-1.2a5.5 5.5 0 0 1 11 0v1.2zM16 5.2a3.2 3.2 0 0 1 0 6.2M17 14.2a4.5 4.5 0 0 1 3.5 4.4v.9"/></svg></span> Usuarios</button></>}</nav><div className="sidebar-bottom"><div className="avatar">{(profile?.display_name||user.email||'M').slice(0,1).toUpperCase()}</div><div className="account"><strong>{profile?.display_name||user.email}</strong><small>{isGM?'Administrador GM':'Usuario'}</small></div></div></aside>
-    <section className={`main-panel tab-swipe-surface ${tab==='map' ? 'map-main-panel' : ''}`} style={{ viewTransitionName: 'mango-tab' }}><header className="topbar"><div><p className="eyebrow">MANGO INTELLIGENCE / {tab==='businesses'?'GESTIÓN':tab==='users'?'ADMINISTRACIÓN':tab==='activity'?'CONTROL':tab==='files'?'ARCHIVOS':tab==='map'?'MAPA':'CUENTA'}</p><h1>{tab==='businesses'?'Panel de negocios':tab==='users'?'Administración de usuarios':tab==='activity'?'Registro de actividad':tab==='files'?'Archivos privados':tab==='map'?'Mapa de comercios':'Mi cuenta'}</h1></div><div className="top-actions"><div className="history-controls"><button className="secondary small" onClick={()=>moveTabHistory(-1)} disabled={historyIndex===0} aria-label="Volver a la pestaña anterior" title="Pestaña anterior">← Anterior</button><button className="secondary small" onClick={()=>moveTabHistory(1)} disabled={historyIndex>=tabHistory.length-1} aria-label="Ir a la pestaña siguiente" title="Pestaña siguiente">Siguiente →</button></div><span className={`role-pill ${isGM?'gm':''}`}>{isGM?'GM ACCESS':'STANDARD'}</span><button className="secondary small" onClick={refresh} disabled={busy}>↻ Actualizar</button></div></header>
-      {error&&<p className="alert error">{error}</p>}{message&&<p className="alert success">{message}</p>}
-      {tab==='map'&&<MapPanel businesses={activeBusinesses} onRefresh={refresh}/>}
-       {tab==='businesses'&&<><div className="stats-grid"><div className="stat-card"><span>Comercios registrados</span><strong>{businesses.length}</strong><small>{isGM?'Base global':'Tus comercios'}</small></div><div className="stat-card"><span>Interesados en la app</span><strong>{interestedCount}</strong><small>Manifestaron interés</small></div><div className="stat-card"><span>Sin interés / pendiente</span><strong>{businesses.filter(b => !b.deleted_at && (b.interested_in_app === false || b.interested_in_app === null)).length}</strong><small>Seguimiento comercial</small></div></div><div className="category-stats"><div className="category-stats-heading"><p className="eyebrow">ESTADÍSTICAS POR RUBRO</p><span>Un comercio puede contar en hasta dos rubros</span></div><div className="category-count-grid">{categoryCounts.map(item=><button type="button" className={`category-count category-count-button ${selectedCategory===item.category?'selected':''}`} key={item.category} onClick={()=>{setSelectedCategory(current=>current===item.category?null:item.category);setSelectedBusinessId(null)}} aria-expanded={selectedCategory===item.category}><span>{item.category}</span><strong>{item.count}</strong><small>Ver comercios activos</small></button>)}</div></div>
-        {selectedCategory&&<section className="panel active-category-panel"><div className="panel-heading"><div><p className="eyebrow">COMERCIOS ACTIVOS</p><h2>{selectedCategory}</h2></div><span className="count">{businessesInSelectedCategory.length}</span></div>{businessesInSelectedCategory.length===0?<p className="muted">Todavía no hay comercios interesados en usar Mango dentro de este rubro.</p>:<div className="active-business-list">{businessesInSelectedCategory.map(b=><button type="button" className={`active-business-item ${selectedBusinessId===b.id?'selected':''}`} key={b.id} onClick={()=>setSelectedBusinessId(b.id)}><span className="business-icon">{b.name.slice(0,1).toUpperCase()}</span><span><strong>{b.name}</strong><small>{(b.categories??[]).join(' · ')}</small></span><span className="active-label">Activo</span></button>)}</div>}{selectedBusiness&&businessesInSelectedCategory.some(b=>b.id===selectedBusiness.id)&&<div className="business-detail-card"><div className="panel-heading"><div><p className="eyebrow">FICHA TÉCNICA DEL COMERCIO</p><h2>{selectedBusiness.name}</h2></div><button className="secondary small" onClick={()=>setSelectedBusinessId(null)}>Cerrar</button></div><div className="business-detail-grid"><div><small>Representante</small><strong>{selectedBusiness.representative_name||'No informado'}</strong></div><div><small>Teléfono de contacto</small><strong>{selectedBusiness.contact_phone||'No informado'}</strong></div><div><small>Rubros</small><strong>{(selectedBusiness.categories??[]).join(' · ')||'No informado'}</strong></div><div><small>Dirección</small><strong>{selectedBusiness.address||'No informada'}</strong></div><div><small>Interés en usar Mango</small><strong className="active-label">Sí · Comercio activo</strong></div><div><small>Fecha de registro</small><strong>{new Date(selectedBusiness.created_at).toLocaleDateString('es-AR')}</strong></div><div><small>Última actualización</small><strong>{new Date(selectedBusiness.updated_at).toLocaleDateString('es-AR')}</strong></div><div><small>Observaciones</small><strong>{selectedBusiness.description||'Sin observaciones'}</strong></div></div></div>}</section>}
-        <div className="business-create-card"><div><p className="eyebrow">GESTIÓN COMERCIAL</p><h2>Sumá un nuevo comercio</h2><p className="muted">Cargá los datos del local en un formulario independiente.</p></div><button className="primary create-business-button" onClick={()=>router.push('/businesses/new')}>＋ Agregar negocio</button></div><div className="content-grid"><section className="panel list-panel"><div className="panel-heading"><div><p className="eyebrow">HISTORIAL DE LOCALES</p><h2>Todos los comercios registrados</h2></div><span className="count">{filtered.length}</span></div><input className="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar negocio…"/>{filtered.length===0?<div className="empty"><span>◇</span><strong>{search?'Sin resultados':'Todavía no hay negocios'}</strong><p>{search?'Probá con otro término.':'Agregá el primer negocio para comenzar.'}</p></div>:<div className="business-list">{filtered.map(b=><article className="business-row" key={b.id}><div className="business-icon">{b.name.slice(0,1).toUpperCase()}</div><div className="business-info">{editingBusinessNameId===b.id?<div className="business-name-edit"><input aria-label="Nombre del comercio" value={businessNameDraft} onChange={e=>setBusinessNameDraft(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')void saveBusinessName(b.id);if(e.key==='Escape'){setEditingBusinessNameId(null);setBusinessNameDraft('')}}}/><button className="save-name-button" onClick={()=>void saveBusinessName(b.id)} disabled={busy||!businessNameDraft.trim()}>Guardar</button><button className="cancel-name-button" onClick={()=>{setEditingBusinessNameId(null);setBusinessNameDraft('')}} disabled={busy}>Cancelar</button></div>:<strong>{b.name}</strong>}<p>{b.representative_name||'Representante sin cargar'}{b.contact_phone?' · '+b.contact_phone:''}</p><div className="business-tags">{(b.categories??[]).map(category=><span key={category}>{category}</span>)}<span className={b.interested_in_app===true?'interest-yes':b.interested_in_app===false?'interest-no':'interest-pending'}>{b.interested_in_app===true?'Interesado en la app':b.interested_in_app===false?'No interesado':'Interés pendiente'}</span></div><small>{b.address||'Dirección pendiente'} · {isGM?'Propietario: '+b.owner_id.slice(0,8):'Actualizado '+new Date(b.updated_at).toLocaleDateString('es-AR')}</small>{confirmDeleteBusinessId===b.id&&<div className="delete-confirm"><span>¿Desea confirmar la eliminación?</span><button onClick={()=>void deleteBusiness(b.id)} disabled={busy}>Sí</button><button onClick={()=>setConfirmDeleteBusinessId(null)} disabled={busy}>No</button></div>}</div><div className="row-actions">{b.deleted_at?<span className="deleted-business-label">Eliminado</span>:<><button onClick={()=>startBusinessNameEdit(b)} title="Editar nombre" aria-label="Editar nombre">✎</button><button className="delete-business-trigger" onClick={()=>{setEditingBusinessNameId(null);setConfirmDeleteBusinessId(current=>current===b.id?null:b.id)}} title="Eliminar comercio" aria-label="Eliminar comercio">×</button></>}</div></article>)}</div>}</section></div></>}
-      {tab==='users'&&isGM&&<section className="panel"><div className="panel-heading"><div><p className="eyebrow">ACCESS CONTROL</p><h2>Usuarios registrados</h2></div><span className="count">{users.length}</span></div><p className="muted">Los roles se administran desde la base de datos; no se pueden elevar permisos desde esta pantalla.</p><div className="table-wrap"><table><thead><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>ID</th></tr></thead><tbody>{users.map(u=><tr key={u.id}><td>{u.display_name||'—'}</td><td>{u.email}</td><td><span className={`role-pill ${u.role==='gm'?'gm':''}`}>{u.role==='gm'?'GM':'STANDARD'}</span></td><td className="mono">{u.id.slice(0,8)}…</td></tr>)}</tbody></table></div></section>}
-      {tab==='files'&&<section className="panel"><div className="panel-heading"><div><p className="eyebrow">PRIVATE STORAGE</p><h2>Mis archivos</h2></div><span className="count">{files.length}</span></div><p className="muted">Los archivos se guardan en una carpeta privada vinculada a tu usuario. Nadie más puede verlos; GM tiene permisos administrativos.</p><label className="upload-control">Subir archivo<input type="file" onChange={uploadFile} disabled={busy}/></label>{files.length===0?<div className="empty"><strong>Tu carpeta está vacía</strong><p>Los archivos que cargues aparecerán acá.</p></div>:<div className="business-list">{files.map(f=><article className="business-row" key={f.id}><div className="business-icon">↧</div><div className="business-info"><strong>{f.name}</strong><p>{f.metadata?.size ? `${(f.metadata.size/1024).toFixed(1)} KB` : 'Archivo guardado'}</p></div><div className="row-actions"><button onClick={()=>void downloadFile(f.name)} title="Descargar">↓</button><button onClick={()=>void removeFile(f.name)} title="Eliminar">⌫</button></div></article>)}</div>}<div className="password-history audit-in-files"><div className="panel-heading"><div><p className="eyebrow">CONTROL Y SEGURIDAD</p><h2>Auditoría · Historial de actividad</h2></div><span className="count">{audit.length}</span></div>{audit.length===0?<div className="empty"><strong>Sin actividad registrada</strong><p>Los cambios en negocios y archivos aparecerán aquí.</p></div>:<div className="table-wrap"><table><thead><tr><th>Fecha</th><th>Acción</th><th>Entidad</th><th>Actor</th></tr></thead><tbody>{audit.map(a=><tr key={a.id}><td>{new Date(a.created_at).toLocaleString('es-AR')}</td><td>{auditActionLabel(a.action)}</td><td><strong>{a.details?.name ? String(a.details.name) : a.entity_type==='account'?'Cuenta de usuario':a.entity_type}</strong><small className="audit-detail">{auditDescription(a)}</small></td><td>{users.find(u=>u.id===a.actor_id)?.display_name||users.find(u=>u.id===a.actor_id)?.email||'Sistema'}</td></tr>)}</tbody></table></div>}</div></section>}
-       {tab==='account'&&<section className="panel"><div className="panel-heading"><div><p className="eyebrow">PREFERENCIAS DE APARIENCIA</p><h2>Tema de la aplicación</h2></div></div><p className="muted">Elegí el aspecto de Mango Intelligence. Los tonos naranjas de la marca se mantienen en ambos temas.</p><div className="theme-selector" role="group" aria-label="Tema de la aplicación"><button type="button" className={`theme-option ${theme==='dark'?'selected':''}`} onClick={()=>setTheme('dark')} aria-pressed={theme==='dark'}><span className="theme-preview dark-preview" aria-hidden="true">◐</span><span><strong>Oscuro</strong><small>Fondo oscuro</small></span></button><button type="button" className={`theme-option ${theme==='light'?'selected':''}`} onClick={()=>setTheme('light')} aria-pressed={theme==='light'}><span className="theme-preview light-preview" aria-hidden="true">☼</span><span><strong>Claro</strong><small>Fondo claro</small></span></button></div><div className="interface-settings"><div className="panel-heading"><div><p className="eyebrow">ACCESIBILIDAD</p><h2>Configuración de interfaz</h2></div><strong className="font-scale-value">{fontScale}%</strong></div><label className="font-scale-control" htmlFor="mango-font-scale"><span><strong>Aumento de fuente</strong><small>Modifica el tamaño de los textos sin cambiar los botones principales ni la navegación.</small></span><input id="mango-font-scale" type="range" min="85" max="125" step="5" value={fontScale} onChange={e=>setFontScale(Number(e.target.value))}/><span className="font-scale-ends"><small>Más pequeño</small><small>Más grande</small></span></label><div className="font-preview" style={{fontSize:`calc(14px * ${fontScale / 100})`}}>Vista previa: Mango Intelligence</div></div>{isGM&&<div className="business-create-card database-export-card"><div><p className="eyebrow">EXPORTACIÓN ADMINISTRATIVA</p><h2>Enviar base de datos</h2></div><button type="button" className="primary create-business-button" onClick={()=>void sendDatabaseExcel()} disabled={busy}>{busy?'Enviando…':'Enviar'}</button></div>}<div className="panel-heading account-security-heading"><div><h2>Cambiar contraseña</h2></div></div><p className="muted">Podés cambiar tu contraseña desde tu cuenta o recuperar el acceso mediante el enlace enviado a tu correo electrónico.</p><form onSubmit={changePassword} className="stack"><label>Nueva contraseña<input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={8} autoComplete="new-password" placeholder="Mínimo 8 caracteres" required/></label><label>Repetir nueva contraseña<input type="password" value={newPasswordRepeat} onChange={e=>setNewPasswordRepeat(e.target.value)} minLength={8} autoComplete="new-password" required/></label><button className="primary" disabled={busy}>{busy?'Guardando…':'ACTUALIZAR CONTRASEÑA'}</button></form><div className="password-history"><div className="panel-heading"><div><p className="eyebrow">SECURITY HISTORY</p><h2>Historial de cambios de contraseña</h2></div><span className="count">{passwordHistory.length}</span></div>{passwordHistory.length===0?<p className="muted">Todavía no hay cambios de contraseña registrados.</p>:<div className="table-wrap"><table><thead><tr><th>Fecha y hora</th><th>Motivo</th></tr></thead><tbody>{passwordHistory.map(item=><tr key={item.id}><td>{new Date(item.changed_at).toLocaleString('es-AR')}</td><td>{item.source==='recovery'?'Recuperación de cuenta':'Cambio desde Mi cuenta'}</td></tr>)}</tbody></table></div>}</div><div className="account-logout"><button type="button" className="secondary account-logout-button" onClick={signOut}>Cerrar sesión</button></div></section>}
-      <footer className="footer"><span>© {new Date().getFullYear()} Mango Intelligence</span><span>Secure workspace · Supabase</span></footer>
-    </section></main>;
+@media (max-width: 380px) {
+  .main-panel { padding-right: 11px; padding-left: 11px; }
+  .mobile-nav .nav-item { min-width: 55px; padding-right: 5px; padding-left: 5px; font-size: 9px; }
+  .sidebar { padding-right: 5px; padding-left: 5px; }
+  .sidebar-bottom { padding-left: 3px; }
+  .sidebar-bottom .icon-button { width: 36px; }
+  .business-detail-grid { grid-template-columns: 1fr; }
 }
-function Brand(){return <div className="brand"><div className="brand-mark">G</div><div><strong>MANGO</strong><span>INTELLIGENCE</span></div></div>}
-function errText(e: unknown) {
-  const code = e && typeof e === 'object' && 'code' in e ? String((e as {code:unknown}).code) : '';
-  const message = e && typeof e === 'object' && 'message' in e ? String((e as {message:unknown}).message) : '';
-  if (code === 'over_email_send_rate_limit') return 'Por seguridad, Supabase permite un envío cada 60 segundos. Esperá un minuto antes de volver a solicitar el enlace.';
-  if (code === 'invalid_credentials' || message.toLowerCase().includes('invalid login credentials')) return 'El correo o la contraseña no coinciden. Verificá que estés usando la contraseña elegida al crear la cuenta.';
-  if (code === 'email_not_confirmed') return 'Esta cuenta todavía requiere confirmar el correo. Revisá la configuración Confirm email de Supabase.';
-  if (code === 'user_already_exists' || message.toLowerCase().includes('already registered')) return 'Este correo ya está registrado. Volvé a Ingresar.';
-  if (code === 'weak_password') return 'La contraseña es demasiado débil. Usá al menos 8 caracteres.';
-  if (message) return message;
-  return 'Ocurrió un error inesperado. Intentá nuevamente.';
+
+
+.exit-button{color:var(--orange)!important;font-size:13px!important;font-weight:700;letter-spacing:.02em;white-space:nowrap;padding:7px 5px;border-radius:8px}.exit-button:hover{color:var(--orange2)!important;background:#f18b3714}
+
+.account-logout{display:flex;justify-content:flex-end;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}.account-logout-button{color:var(--orange2);border-color:#f18b3740}.account-logout-button:hover{background:#f18b3714}
+
+
+/* Mapa: acceso central destacado en la navegación inferior */
+@media(max-width:900px){
+  .mobile-nav .map-nav-item{min-width:58px;position:relative;color:var(--text)}
+  .mobile-nav .map-nav-item .nav-icon,
+  .mobile-nav .map-nav-item.active .nav-icon{
+    width:43px;height:43px;border-radius:50%;
+    color:#fff;background:linear-gradient(145deg,#ffb15f,#f07827);
+    box-shadow:0 5px 15px #e77b303d,inset 0 1px 0 #ffffff55;
+  }
+  .mobile-nav .map-nav-item .nav-icon svg{width:23px;height:23px;stroke:#fff}
+  .mobile-nav .map-nav-item.active{background:transparent;border-color:transparent;color:var(--orange2)}
+}
+
+
+/* Mango Theme Refresh — responsive glass navigation and touch targets */
+@media(max-width:600px){
+ :root:not([data-theme="light"]) .sidebar{background:rgba(24,22,29,.88);border-top:1px solid rgba(255,255,255,.12);box-shadow:0 -10px 35px rgba(0,0,0,.24)}
+ :root:not([data-theme="light"]) .mobile-nav .nav-item.active{background:rgba(255,150,56,.12);border-color:rgba(255,174,103,.25);color:#ffc078}
+ :root:not([data-theme="light"]) .mobile-nav .nav-item .nav-icon{background:rgba(255,150,56,.11);color:#ffc078}
+ :root:not([data-theme="light"]) .mobile-nav .nav-item.active .nav-icon{background:linear-gradient(145deg,#ffbd78,#ed812d);color:#25170d;box-shadow:0 5px 17px rgba(255,137,48,.25)}
+ :root[data-theme="light"] .sidebar{background:rgba(255,250,245,.92);border-top:1px solid #e3d8cd;box-shadow:0 -8px 24px rgba(80,55,30,.09)}
+ :root[data-theme="light"] .mobile-nav .nav-item.active{background:rgba(255,150,56,.1);border-color:rgba(217,110,29,.2);color:#99470e}
+ :root[data-theme="light"] .mobile-nav .nav-item .nav-icon{background:#fff0df;color:#a94d10}
+ :root[data-theme="light"] .mobile-nav .nav-item.active .nav-icon{background:linear-gradient(145deg,#ffbd78,#e87929);color:#fff}
+ .main-panel:not(.map-main-panel){padding-top:20px}
+ .panel,.stat-card,.category-stats,.business-create-card{border-radius:17px}
+ .primary,.secondary{border-radius:13px}
+}
+
+
+/* Evita que los botones principales cambien de tamaño o se desplacen al tocarse. */
+@media(max-width:600px){
+  .mobile-nav .nav-item,
+  .mobile-nav .nav-item:active,
+  .mobile-nav .nav-item.active{transform:none!important;}
+  .mobile-nav .nav-item .nav-icon,
+  .mobile-nav .nav-item.active .nav-icon,
+  .mobile-nav .nav-item:active .nav-icon{width:34px!important;height:31px!important;transform:none!important;}
+}
+
+/* Deslizamiento móvil real: una copia visual de la pestaña saliente y la nueva pestaña se mueven juntas. */
+@media (max-width: 600px) {
+  .app-shell { touch-action: pan-y; }
+  .main-panel { backface-visibility: hidden; }
+  .app-shell[data-mango-swipe-new="true"] .main-panel {
+    transform: translate3d(var(--mango-swipe-new-x, 100vw),0,0);
+    transition: transform var(--mango-swipe-transition, 0ms) cubic-bezier(.18,.78,.22,1);
+    will-change: transform;
+  }
+  .mango-swipe-old-clone {
+    background: var(--page-bg, #17151a);
+    backface-visibility: hidden;
+    transform: translate3d(var(--mango-swipe-old-x, 0px),0,0);
+    transition: transform var(--mango-swipe-transition, 0ms) cubic-bezier(.22,.72,.2,1);
+    will-change: transform;
+    contain: paint;
+  }
+  .mango-swipe-brand {
+    position: fixed;
+    z-index: 10001;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+    color: #ff9b4b;
+    text-shadow: 0 2px 14px rgba(0,0,0,.45);
+    animation: mango-swipe-brand-pulse 280ms ease-out forwards;
+  }
+  @keyframes mango-swipe-brand-pulse {
+    0% { opacity: 0; scale: .94; }
+    22% { opacity: .82; scale: 1; }
+    100% { opacity: 0; scale: 1.04; }
+  }
+  .mango-swipe-brand-mark {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border: 2px solid rgba(255,155,75,.82);
+    border-radius: 50%;
+    background: rgba(238,119,35,.26);
+    box-shadow: 0 0 0 8px rgba(255,145,54,.10), 0 8px 30px rgba(0,0,0,.2);
+    font-size: 23px;
+    line-height: 1;
+    font-weight: 950;
+    letter-spacing: -.06em;
+  }
+  .mango-swipe-brand-word {
+    font-size: 8px;
+    line-height: 1.2;
+    font-weight: 900;
+    letter-spacing: .2em;
+  }
 }

@@ -208,3 +208,12 @@
  .panel,.stat-card,.category-stats,.business-create-card{border-radius:17px}
  .primary,.secondary{border-radius:13px}
 }
+
+
+/* Keep the mobile section navigation above map filters. The map filters stay
+   anchored to the map viewport, while the four primary destinations remain
+   visible and tappable at the bottom of the screen. */
+@media (max-width: 900px) {
+  .sidebar { z-index: 1000; }
+  .map-floating-categories { z-index: 40; }
+}

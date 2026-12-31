@@ -152,11 +152,13 @@ export default function Home() {
   const primarySwipeTabs = ['businesses', 'files', 'map', 'account'] as const;
   function handleSectionTouchStart(event: ReactTouchEvent<HTMLElement>) {
     const target = event.target as HTMLElement;
-    if (target.closest('button,a,input,textarea,select,[contenteditable="true"],.mango-map-screen,.map-floating-categories,.mobile-nav,.sidebar')) {
+    const touch = event.touches[0];
+    const onMap = Boolean(target.closest('.mango-map-screen'));
+    const mapEdgeSwipe = onMap && touch && (touch.clientX <= 28 || touch.clientX >= window.innerWidth - 28);
+    if (target.closest('button,a,input,textarea,select,[contenteditable="true"],.map-floating-categories,.mobile-nav,.sidebar') || (onMap && !mapEdgeSwipe)) {
       swipeStart.current = null;
       return;
     }
-    const touch = event.touches[0];
     if (touch) swipeStart.current = { x: touch.clientX, y: touch.clientY };
   }
   function handleSectionTouchEnd(event: ReactTouchEvent<HTMLElement>) {

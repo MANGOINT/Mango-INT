@@ -68,6 +68,8 @@ export default function Home() {
   const [newPasswordRepeat, setNewPasswordRepeat] = useState('');
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const [swipeOffset, setSwipeOffset] = useState(0);
+  const [swipeDragging, setSwipeDragging] = useState(false);
 
   useEffect(() => {
     try {
@@ -159,21 +161,52 @@ export default function Home() {
       swipeStart.current = null;
       return;
     }
-    if (touch) swipeStart.current = { x: touch.clientX, y: touch.clientY };
+    if (touch) {
+      swipeStart.current = { x: touch.clientX, y: touch.clientY };
+      setSwipeOffset(0);
+      setSwipeDragging(false);
+    }
   }
-  function handleSectionTouchEnd(event: ReactTouchEvent<HTMLElement>) {
+  function handleSectionTouchMove(event: ReactTouchEvent<HTMLElement>) {
     const start = swipeStart.current;
-    swipeStart.current = null;
-    const touch = event.changedTouches[0];
+    const touch = event.touches[0];
     if (!start || !touch) return;
     const dx = touch.clientX - start.x;
     const dy = touch.clientY - start.y;
-    if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+    if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy) * 1.15) return;
     const currentIndex = primarySwipeTabs.indexOf(tab as typeof primarySwipeTabs[number]);
     if (currentIndex < 0) return;
+    const atFirst = currentIndex === 0 && dx > 0;
+    const atLast = currentIndex === primarySwipeTabs.length - 1 && dx < 0;
+    // Elastic resistance at either end: the final "Mi cuenta" screen stays put
+    // and gently returns instead of appearing to get stuck or advancing nowhere.
+    setSwipeOffset(atFirst || atLast ? dx * 0.22 : dx);
+    setSwipeDragging(true);
+  }
+  function resetSectionSwipe() {
+    swipeStart.current = null;
+    setSwipeDragging(false);
+    setSwipeOffset(0);
+  }
+  function handleSectionTouchEnd(event: ReactTouchEvent<HTMLElement>) {
+    const start = swipeStart.current;
+    const touch = event.changedTouches[0];
+    swipeStart.current = null;
+    if (!start || !touch) { resetSectionSwipe(); return; }
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    const currentIndex = primarySwipeTabs.indexOf(tab as typeof primarySwipeTabs[number]);
     const nextIndex = currentIndex + (dx < 0 ? 1 : -1);
-    if (nextIndex < 0 || nextIndex >= primarySwipeTabs.length) return;
-    navigateTab(primarySwipeTabs[nextIndex]);
+    if (currentIndex >= 0 && Math.abs(dx) >= 65 && Math.abs(dx) >= Math.abs(dy) * 1.2 &&
+        nextIndex >= 0 && nextIndex < primarySwipeTabs.length) {
+      // Keep the dragged position for the first frame of the next section,
+      // then let the easing carry it smoothly into place.
+      setSwipeDragging(false);
+      navigateTab(primarySwipeTabs[nextIndex]);
+      setSwipeOffset(0);
+      return;
+    }
+    resetSectionSwipe();
   }
 
   async function handleAuth(e: FormEvent) {
@@ -333,7 +366,7 @@ export default function Home() {
   </section></main>;
 
   return <main className="app-shell"><aside className="sidebar"><Brand/><div className="workspace-label">WORKSPACE</div><nav className="mobile-nav" aria-label="Secciones de Mango Intelligence"><button className={`nav-item ${tab==='businesses'?'active':''}`} onClick={()=>navigateTab('businesses')}><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.7"/></svg></span> Negocios</button><button className={`nav-item ${tab==='files'?'active':''}`} onClick={()=>navigateTab('files')}><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12h6M9 16h6"/></svg></span> Archivos</button><button className={`nav-item map-nav-item ${tab==='map'?'active':''}`} onClick={()=>navigateTab('map')} aria-label="Mapa de comercios" title="Mapa de comercios"><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3.5 6 5.5-2.5 6 2.5L20.5 3v15l-5.5 2.5-6-2.5L3.5 21z"/><path d="M9 3.5v14M15 6v14"/></svg></span> Mapa</button><button className={`nav-item ${tab==='account'?'active':''}`} onClick={()=>navigateTab('account')}><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="m19.2 13.8 1.1 1.8-2 2-1.8-1.1a7.8 7.8 0 0 1-1.5.6l-.5 2.1h-2.9l-.5-2.1a7.8 7.8 0 0 1-1.5-.6l-1.8 1.1-2-2 1.1-1.8a7.8 7.8 0 0 1-.6-1.5l-2.1-.5V9l2.1-.5a7.8 7.8 0 0 1 .6-1.5L4.8 5.2l2-2 1.8 1.1a7.8 7.8 0 0 1 1.5-.6l.5-2.1h2.9l.5 2.1a7.8 7.8 0 0 1 1.5.6l1.8-1.1 2 2-1.1 1.8a7.8 7.8 0 0 1 .6 1.5l2.1.5v2.9l-2.1.5a7.8 7.8 0 0 1-.6 1.5z" transform="translate(0 1) scale(.92)"/></svg></span> Mi cuenta</button>{isGM&&<><button className={`nav-item ${tab==='users'?'active':''}`} onClick={()=>navigateTab('users')}><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5v-1.2a5.5 5.5 0 0 1 11 0v1.2zM16 5.2a3.2 3.2 0 0 1 0 6.2M17 14.2a4.5 4.5 0 0 1 3.5 4.4v.9"/></svg></span> Usuarios</button></>}</nav><div className="sidebar-bottom"><div className="avatar">{(profile?.display_name||user.email||'M').slice(0,1).toUpperCase()}</div><div className="account"><strong>{profile?.display_name||user.email}</strong><small>{isGM?'Administrador GM':'Usuario'}</small></div></div></aside>
-    <section className={`main-panel ${tab==='map' ? 'map-main-panel' : ''}`} onTouchStart={handleSectionTouchStart} onTouchEnd={handleSectionTouchEnd}><header className="topbar"><div><p className="eyebrow">MANGO INTELLIGENCE / {tab==='businesses'?'GESTIÓN':tab==='users'?'ADMINISTRACIÓN':tab==='activity'?'CONTROL':tab==='files'?'ARCHIVOS':tab==='map'?'MAPA':'CUENTA'}</p><h1>{tab==='businesses'?'Panel de negocios':tab==='users'?'Administración de usuarios':tab==='activity'?'Registro de actividad':tab==='files'?'Archivos privados':tab==='map'?'Mapa de comercios':'Mi cuenta'}</h1></div><div className="top-actions"><div className="history-controls"><button className="secondary small" onClick={()=>moveTabHistory(-1)} disabled={historyIndex===0} aria-label="Volver a la pestaña anterior" title="Pestaña anterior">← Anterior</button><button className="secondary small" onClick={()=>moveTabHistory(1)} disabled={historyIndex>=tabHistory.length-1} aria-label="Ir a la pestaña siguiente" title="Pestaña siguiente">Siguiente →</button></div><span className={`role-pill ${isGM?'gm':''}`}>{isGM?'GM ACCESS':'STANDARD'}</span><button className="secondary small" onClick={refresh} disabled={busy}>↻ Actualizar</button></div></header>
+    <section className={`main-panel ${tab==='map' ? 'map-main-panel' : ''} ${swipeDragging ? 'is-section-dragging' : ''}`} style={{ transform: `translate3d(${swipeOffset}px,0,0) scale(${1 - Math.min(Math.abs(swipeOffset) / 1800, 0.025)})`, filter: `blur(${Math.min(Math.abs(swipeOffset) / 95, 2.2)}px)`, transition: swipeDragging ? 'none' : 'transform 460ms cubic-bezier(.2,.78,.2,1), filter 460ms cubic-bezier(.2,.78,.2,1)' }} onTouchStart={handleSectionTouchStart} onTouchMove={handleSectionTouchMove} onTouchEnd={handleSectionTouchEnd} onTouchCancel={resetSectionSwipe}><header className="topbar"><div><p className="eyebrow">MANGO INTELLIGENCE / {tab==='businesses'?'GESTIÓN':tab==='users'?'ADMINISTRACIÓN':tab==='activity'?'CONTROL':tab==='files'?'ARCHIVOS':tab==='map'?'MAPA':'CUENTA'}</p><h1>{tab==='businesses'?'Panel de negocios':tab==='users'?'Administración de usuarios':tab==='activity'?'Registro de actividad':tab==='files'?'Archivos privados':tab==='map'?'Mapa de comercios':'Mi cuenta'}</h1></div><div className="top-actions"><div className="history-controls"><button className="secondary small" onClick={()=>moveTabHistory(-1)} disabled={historyIndex===0} aria-label="Volver a la pestaña anterior" title="Pestaña anterior">← Anterior</button><button className="secondary small" onClick={()=>moveTabHistory(1)} disabled={historyIndex>=tabHistory.length-1} aria-label="Ir a la pestaña siguiente" title="Pestaña siguiente">Siguiente →</button></div><span className={`role-pill ${isGM?'gm':''}`}>{isGM?'GM ACCESS':'STANDARD'}</span><button className="secondary small" onClick={refresh} disabled={busy}>↻ Actualizar</button></div></header>
       {error&&<p className="alert error">{error}</p>}{message&&<p className="alert success">{message}</p>}
       {tab==='map'&&<MapPanel businesses={activeBusinesses} onRefresh={refresh}/>}
        {tab==='businesses'&&<><div className="stats-grid"><div className="stat-card"><span>Comercios registrados</span><strong>{businesses.length}</strong><small>{isGM?'Base global':'Tus comercios'}</small></div><div className="stat-card"><span>Interesados en la app</span><strong>{interestedCount}</strong><small>Manifestaron interés</small></div><div className="stat-card"><span>Sin interés / pendiente</span><strong>{businesses.filter(b => !b.deleted_at && (b.interested_in_app === false || b.interested_in_app === null)).length}</strong><small>Seguimiento comercial</small></div></div><div className="category-stats"><div className="category-stats-heading"><p className="eyebrow">ESTADÍSTICAS POR RUBRO</p><span>Un comercio puede contar en hasta dos rubros</span></div><div className="category-count-grid">{categoryCounts.map(item=><button type="button" className={`category-count category-count-button ${selectedCategory===item.category?'selected':''}`} key={item.category} onClick={()=>{setSelectedCategory(current=>current===item.category?null:item.category);setSelectedBusinessId(null)}} aria-expanded={selectedCategory===item.category}><span>{item.category}</span><strong>{item.count}</strong><small>Ver comercios activos</small></button>)}</div></div>

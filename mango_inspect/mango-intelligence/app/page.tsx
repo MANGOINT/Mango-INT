@@ -181,7 +181,7 @@ export default function Home() {
     const session = swipeSession.current;
     if (!session) return;
     const root = document.documentElement;
-    root.style.setProperty('--mango-swipe-transition', '300ms cubic-bezier(.22,.72,.2,1)');
+    root.style.setProperty('--mango-swipe-transition', '38ms linear');
     const oldX = commit
       ? (session.direction === 'forward' ? -session.width : session.width)
       : 0;
@@ -201,7 +201,7 @@ export default function Home() {
       }
       clearSwipeVisuals(session);
       swipeSession.current = null;
-    }, 315);
+    }, 55);
   }
 
   function handleSwipeStart(e: PointerEvent<HTMLElement>) {

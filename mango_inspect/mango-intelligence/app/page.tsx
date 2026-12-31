@@ -151,7 +151,7 @@ export default function Home() {
     setHistoryIndex(nextIndex);
     setTab(tabHistory[nextIndex]);
   }
-  const primarySwipeTabs = ['businesses', 'files', 'map', 'account'] as const;
+  const primarySwipeTabs = isGM ? ['businesses', 'files', 'map', 'account', 'users'] as const : ['businesses', 'files', 'map', 'account'] as const;
   function handleSectionTouchStart(event: ReactTouchEvent<HTMLElement>) {
     const target = event.target as HTMLElement;
     const touch = event.touches[0];

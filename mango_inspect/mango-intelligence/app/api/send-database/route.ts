@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
 
-const GM_EMAIL = 'nickasscomer@outlook.com';
+const GM_EMAIL = 'Nicojaviasis@hotmail.com';
 const HEADERS = ['ID del comercio', 'Nombre del local', 'Representante', 'Teléfono', 'Rubro', 'Dirección', 'Interés en Mango', 'Estado', 'Observaciones', 'Fecha de registro', 'Última actualización', 'Fecha de eliminación', 'ID del propietario'];
 
 function xmlEscape(value: unknown) {

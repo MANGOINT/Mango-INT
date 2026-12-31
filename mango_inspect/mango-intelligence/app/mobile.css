@@ -253,3 +253,64 @@
 @keyframes mango-tab-enter-right { from { transform: translateX(100%); } to { transform: translateX(0); } }
 @keyframes mango-tab-exit-right { from { transform: translateX(0); } to { transform: translateX(100%); } }
 @keyframes mango-tab-enter-left { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+
+
+/* Ajuste fino: las pestañas se acercan y se superponen levemente para evitar el salto. */
+@media (max-width: 600px) {
+  ::view-transition-group(mango-tab) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(.18,.72,.22,1);
+  }
+  ::view-transition-image-pair(mango-tab) {
+    isolation: isolate;
+    mix-blend-mode: normal;
+  }
+  html[data-tab-swipe-direction="forward"]::view-transition-old(mango-tab) {
+    animation: mango-tab-exit-left 420ms cubic-bezier(.18,.72,.22,1) both;
+  }
+  html[data-tab-swipe-direction="forward"]::view-transition-new(mango-tab) {
+    animation: mango-tab-enter-right 420ms cubic-bezier(.18,.72,.22,1) both;
+  }
+  html[data-tab-swipe-direction="backward"]::view-transition-old(mango-tab) {
+    animation: mango-tab-exit-right 420ms cubic-bezier(.18,.72,.22,1) both;
+  }
+  html[data-tab-swipe-direction="backward"]::view-transition-new(mango-tab) {
+    animation: mango-tab-enter-left 420ms cubic-bezier(.18,.72,.22,1) both;
+  }
+
+  /* Marca de agua visible solo en el pequeño espacio entre ambas vistas. */
+  html[data-tab-swipe-direction]::after {
+    content: "MANGO INTELLIGENCE";
+    position: fixed;
+    z-index: 2147483000;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: max-content;
+    max-width: 92vw;
+    color: rgba(255, 139, 47, .42);
+    font-size: clamp(13px, 3.8vw, 18px);
+    font-weight: 850;
+    letter-spacing: .19em;
+    white-space: nowrap;
+    text-shadow: 0 0 18px rgba(255, 132, 35, .22);
+    pointer-events: none;
+    user-select: none;
+  }
+}
+@keyframes mango-tab-exit-left {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(-78%); opacity: .98; }
+}
+@keyframes mango-tab-enter-right {
+  from { transform: translateX(78%); opacity: .98; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes mango-tab-exit-right {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(78%); opacity: .98; }
+}
+@keyframes mango-tab-enter-left {
+  from { transform: translateX(-78%); opacity: .98; }
+  to { transform: translateX(0); opacity: 1; }
+}

@@ -223,19 +223,34 @@
 @media (max-width: 600px) {
   .app-shell { touch-action: pan-y; overscroll-behavior-x: none; }
   .mobile-nav, .mobile-nav * { touch-action: pan-y; }
-  .main-panel { backface-visibility: hidden; }
+  .main-panel {
+    backface-visibility: hidden;
+    transform: translateZ(0);
+    transform-style: preserve-3d;
+    -webkit-font-smoothing: antialiased;
+  }
   .app-shell[data-mango-swipe-new="true"] .main-panel {
     transform: translate3d(var(--mango-swipe-new-x, 100vw),0,0);
-    transition: transform var(--mango-swipe-transition, 0ms) cubic-bezier(.22,.72,.2,1);
+    transition: transform var(--mango-swipe-transition, 0ms) linear;
     will-change: transform;
+    backface-visibility: hidden;
   }
   .mango-swipe-old-clone {
     background: var(--page-bg, #17151a);
     backface-visibility: hidden;
     transform: translate3d(var(--mango-swipe-old-x, 0px),0,0);
-    transition: transform var(--mango-swipe-transition, 0ms) cubic-bezier(.22,.72,.2,1);
+    transition: transform var(--mango-swipe-transition, 0ms) linear;
     will-change: transform;
-    contain: paint;
+    transform-style: preserve-3d;
+    contain: layout paint style;
+    isolation: isolate;
+  }
+  .mango-swipe-old-clone img,
+  .mango-swipe-old-clone picture,
+  .mango-swipe-old-clone video,
+  .mango-swipe-old-clone canvas {
+    backface-visibility: hidden;
+    transform: translateZ(0);
   }
   .mango-swipe-brand {
     position: fixed;

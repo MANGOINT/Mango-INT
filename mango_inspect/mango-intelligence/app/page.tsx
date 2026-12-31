@@ -154,9 +154,7 @@ export default function Home() {
     setTab(tabHistory[nextIndex]);
   }
 
-  const swipeTabs: WorkspaceTab[] = isGM
-    ? ['businesses', 'files', 'map', 'account', 'users']
-    : ['businesses', 'files', 'map', 'account'];
+
 
   function handleSwipeStart(e: TouchEvent<HTMLElement>) {
     if (e.touches.length !== 1) return;
@@ -367,6 +365,10 @@ export default function Home() {
   const businessesInSelectedCategory = selectedCategory ? activeBusinesses.filter(b => (b.categories ?? []).includes(selectedCategory)) : [];
   const selectedBusiness = businesses.find(b => b.id === selectedBusinessId) ?? null;
   const isGM = profile?.role === 'gm';
+
+  const swipeTabs: WorkspaceTab[] = isGM
+    ? ['businesses', 'files', 'map', 'account', 'users']
+    : ['businesses', 'files', 'map', 'account'];
 
   if (loading) return <main className="center"><div className="loader"/><p>Cargando Mango Intelligence…</p></main>;
   if (recoveryMode) return <main className="auth-shell"><section className="auth-card"><Brand/><p className="eyebrow">ACCOUNT RECOVERY</p><h1>Crear contraseña nueva</h1><p className="muted">Ingresá y confirmá tu nueva contraseña para recuperar el acceso.</p><form onSubmit={saveRecoveredPassword} className="stack"><label>Nueva contraseña<input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={8} autoComplete="new-password" placeholder="Mínimo 8 caracteres" required/></label><label>Repetir contraseña<input type="password" value={newPasswordRepeat} onChange={e=>setNewPasswordRepeat(e.target.value)} minLength={8} autoComplete="new-password" required/></label><button className="primary" disabled={busy}>{busy?'Guardando…':'ACTUALIZAR CONTRASEÑA'}</button></form>{error&&<p className="alert error">{error}</p>}{message&&<p className="alert success">{message}</p>}</section></main>;

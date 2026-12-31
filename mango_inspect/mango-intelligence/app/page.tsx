@@ -71,8 +71,13 @@ export default function Home() {
   const [fontScale, setFontScale] = useState(100);
   const swipeStart = useRef<{ x: number; y: number; horizontal: boolean } | null>(null);
   const swipeDelta = useRef(0);
-  const [swipeOffset, setSwipeOffset] = useState(0);
-  const [swipeTransition, setSwipeTransition] = useState(false);
+  const swipeSession = useRef<{
+    originalTab: WorkspaceTab;
+    nextTab: WorkspaceTab;
+    direction: 'forward' | 'backward';
+    width: number;
+    transition: { skipTransition?: () => void } | null;
+  } | null>(null);
 
   useEffect(() => {
     try {
@@ -157,14 +162,52 @@ export default function Home() {
 
 
 
+  function clearSwipeVisuals() {
+    const root = document.documentElement;
+    delete root.dataset.tabSwipeActive;
+    delete root.dataset.tabSwipeDirection;
+    root.style.removeProperty('--mango-swipe-old-x');
+    root.style.removeProperty('--mango-swipe-new-x');
+    root.style.removeProperty('--mango-swipe-transition');
+  }
+
+  function finishSwipe(commit: boolean) {
+    const session = swipeSession.current;
+    if (!session) return;
+    const root = document.documentElement;
+    root.style.setProperty('--mango-swipe-transition', '190ms cubic-bezier(.22,.72,.2,1)');
+    const oldX = commit
+      ? (session.direction === 'forward' ? -session.width : session.width)
+      : 0;
+    const newX = commit
+      ? 0
+      : (session.direction === 'forward' ? session.width : -session.width);
+    root.style.setProperty('--mango-swipe-old-x', oldX + 'px');
+    root.style.setProperty('--mango-swipe-new-x', newX + 'px');
+
+    window.setTimeout(() => {
+      if (commit) {
+        const nextHistory = [...tabHistory.slice(0, historyIndex + 1), session.nextTab];
+        setTabHistory(nextHistory);
+        setHistoryIndex(nextHistory.length - 1);
+      } else {
+        setTab(session.originalTab);
+      }
+      session.transition?.skipTransition?.();
+      swipeSession.current = null;
+      clearSwipeVisuals();
+    }, 205);
+  }
+
   function handleSwipeStart(e: TouchEvent<HTMLElement>) {
-    if (e.touches.length !== 1) return;
+    if (e.touches.length !== 1 || swipeSession.current) return;
     const target = e.target as HTMLElement;
-    if (target.closest('button, a, input, textarea, select, [contenteditable="true"], .leaflet-container, .maplibregl-map, .mapboxgl-map, [data-no-tab-swipe]')) return;
+    if (target.closest('input, textarea, select, [contenteditable="true"], .leaflet-container, .maplibregl-map, .mapboxgl-map, [data-no-tab-swipe]')) return;
+    const control = target.closest('button, a');
+    if (control && !control.closest('.mobile-nav')) return;
     const touch = e.touches[0];
     swipeStart.current = { x: touch.clientX, y: touch.clientY, horizontal: false };
     swipeDelta.current = 0;
-    setSwipeTransition(false);
   }
 
   function handleSwipeMove(e: TouchEvent<HTMLElement>) {
@@ -173,67 +216,69 @@ export default function Home() {
     const touch = e.touches[0];
     const dx = touch.clientX - start.x;
     const dy = touch.clientY - start.y;
+
     if (!start.horizontal) {
-      if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
-      if (Math.abs(dx) <= Math.abs(dy) * 1.2) { swipeStart.current = null; return; }
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (Math.abs(dx) <= Math.abs(dy) * 1.15) {
+        swipeStart.current = null;
+        return;
+      }
+      const currentIndex = swipeTabs.indexOf(tab);
+      const nextIndex = dx < 0 ? currentIndex + 1 : currentIndex - 1;
+      if (nextIndex < 0 || nextIndex >= swipeTabs.length) {
+        swipeStart.current = null;
+        return;
+      }
+
       start.horizontal = true;
-      document.documentElement.dataset.tabSwipeActive = 'true';
+      const nextTab = swipeTabs[nextIndex];
+      const direction = dx < 0 ? 'forward' : 'backward';
+      const width = e.currentTarget.clientWidth || window.innerWidth || 390;
+      const viewTransitionDocument = document as Document & {
+        startViewTransition?: (callback: () => void) => { skipTransition?: () => void };
+      };
+      const root = document.documentElement;
+      root.dataset.tabSwipeActive = 'true';
+      root.dataset.tabSwipeDirection = direction;
+      root.style.setProperty('--mango-swipe-transition', '0ms');
+      root.style.setProperty('--mango-swipe-old-x', '0px');
+      root.style.setProperty('--mango-swipe-new-x', (direction === 'forward' ? width : -width) + 'px');
+
+      let transition: { skipTransition?: () => void } | null = null;
+      if (viewTransitionDocument.startViewTransition) {
+        transition = viewTransitionDocument.startViewTransition(() => setTab(nextTab));
+      } else {
+        setTab(nextTab);
+      }
+      swipeSession.current = { originalTab: tab, nextTab, direction, width, transition };
     }
+
+    if (!swipeSession.current) return;
     if (e.cancelable) e.preventDefault();
-    const width = e.currentTarget.clientWidth || 360;
-    const offset = Math.max(-width, Math.min(width, dx));
+    const session = swipeSession.current;
+    const offset = Math.max(-session.width, Math.min(session.width, dx));
     swipeDelta.current = offset;
-    setSwipeOffset(offset);
+    const root = document.documentElement;
+    root.style.setProperty('--mango-swipe-old-x', offset + 'px');
+    root.style.setProperty(
+      '--mango-swipe-new-x',
+      (offset + (session.direction === 'forward' ? session.width : -session.width)) + 'px'
+    );
   }
 
   function handleSwipeEnd() {
-    const start = swipeStart.current;
     swipeStart.current = null;
-    if (!start?.horizontal) { delete document.documentElement.dataset.tabSwipeActive; setSwipeOffset(0); return; }
-    const dx = swipeDelta.current;
+    const session = swipeSession.current;
+    if (!session) return;
+    const threshold = Math.max(58, session.width * 0.16);
+    finishSwipe(Math.abs(swipeDelta.current) >= threshold);
     swipeDelta.current = 0;
-    const width = typeof window !== 'undefined' ? window.innerWidth : 360;
-    const currentIndex = swipeTabs.indexOf(tab);
-    const threshold = Math.max(64, width * 0.17);
-    const nextIndex = dx < 0 ? currentIndex + 1 : currentIndex - 1;
-    if (Math.abs(dx) < threshold || nextIndex < 0 || nextIndex >= swipeTabs.length) {
-      delete document.documentElement.dataset.tabSwipeActive;
-      setSwipeTransition(true);
-      setSwipeOffset(0);
-      window.setTimeout(() => setSwipeTransition(false), 180);
-      return;
-    }
-    const nextTab = swipeTabs[nextIndex];
-    const direction = dx < 0 ? 'forward' : 'backward';
-    setSwipeTransition(false);
-    setSwipeOffset(0);
-    // El sello se desvanece por completo antes de que empiece a entrar la pestaña nueva.
-    document.documentElement.dataset.tabSwipeLeaving = 'true';
-    window.setTimeout(() => {
-      delete document.documentElement.dataset.tabSwipeActive;
-      delete document.documentElement.dataset.tabSwipeLeaving;
-      window.requestAnimationFrame(() => {
-        const viewTransitionDocument = document as Document & {
-          startViewTransition?: (callback: () => void) => { finished: Promise<void> };
-        };
-        if (viewTransitionDocument.startViewTransition) {
-          document.documentElement.dataset.tabSwipeDirection = direction;
-          const transition = viewTransitionDocument.startViewTransition(() => navigateTab(nextTab));
-          void transition.finished.finally(() => {
-            delete document.documentElement.dataset.tabSwipeDirection;
-          });
-        } else {
-          // Fallback para navegadores sin View Transitions.
-          setSwipeTransition(true);
-          setSwipeOffset((direction === 'forward' ? -1 : 1) * width);
-          window.setTimeout(() => {
-            navigateTab(nextTab);
-            setSwipeOffset(0);
-            window.setTimeout(() => setSwipeTransition(false), 180);
-          }, 130);
-        }
-      });
-    }, 120);
+  }
+
+  function handleSwipeCancel() {
+    swipeStart.current = null;
+    if (swipeSession.current) finishSwipe(false);
+    swipeDelta.current = 0;
   }
 
   async function handleAuth(e: FormEvent) {
@@ -410,8 +455,8 @@ export default function Home() {
     <p className="fine">Acceso protegido · Recuperación disponible por correo electrónico.</p>
   </section></main>;
 
-  return <main className="app-shell"><aside className="sidebar"><Brand/><div className="workspace-label">WORKSPACE</div><nav className="mobile-nav" aria-label="Secciones de Mango Intelligence"><button className={`nav-item ${tab==='businesses'?'active':''}`} onClick={()=>navigateTab('businesses')}><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.7"/></svg></span> Negocios</button><button className={`nav-item ${tab==='files'?'active':''}`} onClick={()=>navigateTab('files')}><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12h6M9 16h6"/></svg></span> Archivos</button><button className={`nav-item map-nav-item ${tab==='map'?'active':''}`} onClick={()=>navigateTab('map')} aria-label="Mapa de comercios" title="Mapa de comercios"><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3.5 6 5.5-2.5 6 2.5L20.5 3v15l-5.5 2.5-6-2.5L3.5 21z"/><path d="M9 3.5v14M15 6v14"/></svg></span> Mapa</button><button className={`nav-item ${tab==='account'?'active':''}`} onClick={()=>navigateTab('account')}><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="m19.2 13.8 1.1 1.8-2 2-1.8-1.1a7.8 7.8 0 0 1-1.5.6l-.5 2.1h-2.9l-.5-2.1a7.8 7.8 0 0 1-1.5-.6l-1.8 1.1-2-2 1.1-1.8a7.8 7.8 0 0 1-.6-1.5l-2.1-.5V9l2.1-.5a7.8 7.8 0 0 1 .6-1.5L4.8 5.2l2-2 1.8 1.1a7.8 7.8 0 0 1 1.5-.6l.5-2.1h2.9l.5 2.1a7.8 7.8 0 0 1 1.5.6l1.8-1.1 2 2-1.1 1.8a7.8 7.8 0 0 1 .6 1.5l2.1.5v2.9l-2.1.5a7.8 7.8 0 0 1-.6 1.5z" transform="translate(0 1) scale(.92)"/></svg></span> Mi cuenta</button>{isGM&&<><button className={`nav-item ${tab==='users'?'active':''}`} onClick={()=>navigateTab('users')}><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5v-1.2a5.5 5.5 0 0 1 11 0v1.2zM16 5.2a3.2 3.2 0 0 1 0 6.2M17 14.2a4.5 4.5 0 0 1 3.5 4.4v.9"/></svg></span> Usuarios</button></>}</nav><div className="sidebar-bottom"><div className="avatar">{(profile?.display_name||user.email||'M').slice(0,1).toUpperCase()}</div><div className="account"><strong>{profile?.display_name||user.email}</strong><small>{isGM?'Administrador GM':'Usuario'}</small></div></div></aside>
-    <section className={`main-panel tab-swipe-surface ${tab==='map' ? 'map-main-panel' : ''}`} style={{ viewTransitionName: 'mango-tab', transform: swipeOffset ? `translate3d(${swipeOffset}px,0,0)` : 'translate3d(0,0,0)', transition: swipeTransition ? 'transform 170ms cubic-bezier(.22,.72,.25,1)' : 'none' }} onTouchStart={handleSwipeStart} onTouchMove={handleSwipeMove} onTouchEnd={handleSwipeEnd} onTouchCancel={()=>{ swipeStart.current=null; swipeDelta.current=0; delete document.documentElement.dataset.tabSwipeActive; delete document.documentElement.dataset.tabSwipeLeaving; setSwipeTransition(true); setSwipeOffset(0); window.setTimeout(()=>setSwipeTransition(false),180); }}><header className="topbar"><div><p className="eyebrow">MANGO INTELLIGENCE / {tab==='businesses'?'GESTIÓN':tab==='users'?'ADMINISTRACIÓN':tab==='activity'?'CONTROL':tab==='files'?'ARCHIVOS':tab==='map'?'MAPA':'CUENTA'}</p><h1>{tab==='businesses'?'Panel de negocios':tab==='users'?'Administración de usuarios':tab==='activity'?'Registro de actividad':tab==='files'?'Archivos privados':tab==='map'?'Mapa de comercios':'Mi cuenta'}</h1></div><div className="top-actions"><div className="history-controls"><button className="secondary small" onClick={()=>moveTabHistory(-1)} disabled={historyIndex===0} aria-label="Volver a la pestaña anterior" title="Pestaña anterior">← Anterior</button><button className="secondary small" onClick={()=>moveTabHistory(1)} disabled={historyIndex>=tabHistory.length-1} aria-label="Ir a la pestaña siguiente" title="Pestaña siguiente">Siguiente →</button></div><span className={`role-pill ${isGM?'gm':''}`}>{isGM?'GM ACCESS':'STANDARD'}</span><button className="secondary small" onClick={refresh} disabled={busy}>↻ Actualizar</button></div></header>
+  return <main className="app-shell" onTouchStart={handleSwipeStart} onTouchMove={handleSwipeMove} onTouchEnd={handleSwipeEnd} onTouchCancel={handleSwipeCancel}><aside className="sidebar"><Brand/><div className="workspace-label">WORKSPACE</div><nav className="mobile-nav" aria-label="Secciones de Mango Intelligence"><button className={`nav-item ${tab==='businesses'?'active':''}`} onClick={()=>navigateTab('businesses')}><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.7"/></svg></span> Negocios</button><button className={`nav-item ${tab==='files'?'active':''}`} onClick={()=>navigateTab('files')}><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12h6M9 16h6"/></svg></span> Archivos</button><button className={`nav-item map-nav-item ${tab==='map'?'active':''}`} onClick={()=>navigateTab('map')} aria-label="Mapa de comercios" title="Mapa de comercios"><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3.5 6 5.5-2.5 6 2.5L20.5 3v15l-5.5 2.5-6-2.5L3.5 21z"/><path d="M9 3.5v14M15 6v14"/></svg></span> Mapa</button><button className={`nav-item ${tab==='account'?'active':''}`} onClick={()=>navigateTab('account')}><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="m19.2 13.8 1.1 1.8-2 2-1.8-1.1a7.8 7.8 0 0 1-1.5.6l-.5 2.1h-2.9l-.5-2.1a7.8 7.8 0 0 1-1.5-.6l-1.8 1.1-2-2 1.1-1.8a7.8 7.8 0 0 1-.6-1.5l-2.1-.5V9l2.1-.5a7.8 7.8 0 0 1 .6-1.5L4.8 5.2l2-2 1.8 1.1a7.8 7.8 0 0 1 1.5-.6l.5-2.1h2.9l.5 2.1a7.8 7.8 0 0 1 1.5.6l1.8-1.1 2 2-1.1 1.8a7.8 7.8 0 0 1 .6 1.5l2.1.5v2.9l-2.1.5a7.8 7.8 0 0 1-.6 1.5z" transform="translate(0 1) scale(.92)"/></svg></span> Mi cuenta</button>{isGM&&<><button className={`nav-item ${tab==='users'?'active':''}`} onClick={()=>navigateTab('users')}><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5v-1.2a5.5 5.5 0 0 1 11 0v1.2zM16 5.2a3.2 3.2 0 0 1 0 6.2M17 14.2a4.5 4.5 0 0 1 3.5 4.4v.9"/></svg></span> Usuarios</button></>}</nav><div className="sidebar-bottom"><div className="avatar">{(profile?.display_name||user.email||'M').slice(0,1).toUpperCase()}</div><div className="account"><strong>{profile?.display_name||user.email}</strong><small>{isGM?'Administrador GM':'Usuario'}</small></div></div></aside>
+    <section className={`main-panel tab-swipe-surface ${tab==='map' ? 'map-main-panel' : ''}`} style={{ viewTransitionName: 'mango-tab' }}><header className="topbar"><div><p className="eyebrow">MANGO INTELLIGENCE / {tab==='businesses'?'GESTIÓN':tab==='users'?'ADMINISTRACIÓN':tab==='activity'?'CONTROL':tab==='files'?'ARCHIVOS':tab==='map'?'MAPA':'CUENTA'}</p><h1>{tab==='businesses'?'Panel de negocios':tab==='users'?'Administración de usuarios':tab==='activity'?'Registro de actividad':tab==='files'?'Archivos privados':tab==='map'?'Mapa de comercios':'Mi cuenta'}</h1></div><div className="top-actions"><div className="history-controls"><button className="secondary small" onClick={()=>moveTabHistory(-1)} disabled={historyIndex===0} aria-label="Volver a la pestaña anterior" title="Pestaña anterior">← Anterior</button><button className="secondary small" onClick={()=>moveTabHistory(1)} disabled={historyIndex>=tabHistory.length-1} aria-label="Ir a la pestaña siguiente" title="Pestaña siguiente">Siguiente →</button></div><span className={`role-pill ${isGM?'gm':''}`}>{isGM?'GM ACCESS':'STANDARD'}</span><button className="secondary small" onClick={refresh} disabled={busy}>↻ Actualizar</button></div></header>
       {error&&<p className="alert error">{error}</p>}{message&&<p className="alert success">{message}</p>}
       {tab==='map'&&<MapPanel businesses={activeBusinesses} onRefresh={refresh}/>}
        {tab==='businesses'&&<><div className="stats-grid"><div className="stat-card"><span>Comercios registrados</span><strong>{businesses.length}</strong><small>{isGM?'Base global':'Tus comercios'}</small></div><div className="stat-card"><span>Interesados en la app</span><strong>{interestedCount}</strong><small>Manifestaron interés</small></div><div className="stat-card"><span>Sin interés / pendiente</span><strong>{businesses.filter(b => !b.deleted_at && (b.interested_in_app === false || b.interested_in_app === null)).length}</strong><small>Seguimiento comercial</small></div></div><div className="category-stats"><div className="category-stats-heading"><p className="eyebrow">ESTADÍSTICAS POR RUBRO</p><span>Un comercio puede contar en hasta dos rubros</span></div><div className="category-count-grid">{categoryCounts.map(item=><button type="button" className={`category-count category-count-button ${selectedCategory===item.category?'selected':''}`} key={item.category} onClick={()=>{setSelectedCategory(current=>current===item.category?null:item.category);setSelectedBusinessId(null)}} aria-expanded={selectedCategory===item.category}><span>{item.category}</span><strong>{item.count}</strong><small>Ver comercios activos</small></button>)}</div></div>

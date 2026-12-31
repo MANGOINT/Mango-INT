@@ -220,27 +220,51 @@
   .mobile-nav .nav-item:active .nav-icon{width:34px!important;height:31px!important;transform:none!important;}
 }
 
-/* Navegación por gestos: el panel sigue al dedo sin interferir con el scroll vertical. */
+/* Navegación móvil: el panel anterior y el siguiente se mueven juntos bajo el dedo. */
 @media (max-width: 600px) {
-  .tab-swipe-surface {
-    touch-action: pan-y;
-    will-change: transform;
-    backface-visibility: hidden;
+  .app-shell { touch-action: pan-y; }
+  .tab-swipe-surface { backface-visibility: hidden; }
+  ::view-transition-group(mango-tab) {
+    animation: none !important;
+    overflow: visible;
   }
-}
+  ::view-transition-image-pair(mango-tab) {
+    isolation: isolate;
+    overflow: visible;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(mango-tab),
+  ::view-transition-new(mango-tab) {
+    width: 100%;
+    height: 100%;
+    opacity: 1 !important;
+    animation: none !important;
+    backface-visibility: hidden;
+    transition: transform var(--mango-swipe-transition, 0ms) linear;
+  }
+  html[data-tab-swipe-direction="forward"]::view-transition-old(mango-tab) {
+    transform: translate3d(var(--mango-swipe-old-x, 0px),0,0) !important;
+  }
+  html[data-tab-swipe-direction="forward"]::view-transition-new(mango-tab) {
+    transform: translate3d(var(--mango-swipe-new-x, 100vw),0,0) !important;
+  }
+  html[data-tab-swipe-direction="backward"]::view-transition-old(mango-tab) {
+    transform: translate3d(var(--mango-swipe-old-x, 0px),0,0) !important;
+  }
+  html[data-tab-swipe-direction="backward"]::view-transition-new(mango-tab) {
+    transform: translate3d(var(--mango-swipe-new-x, -100vw),0,0) !important;
+  }
 
-
-/* Sello Mango durante el arrastre: centrado en la pantalla, horizontal y sin mezclarse con la pestaña entrante. */
-@media (max-width: 600px) {
+  /* Marca horizontal centrada y siempre visible mientras dura el gesto. */
   html[data-tab-swipe-active]::before,
   html[data-tab-swipe-active]::after {
     position: fixed;
     left: 50%;
-    z-index: 2147483000;
+    z-index: 2147483647;
     pointer-events: none;
     user-select: none;
     opacity: 1;
-    transition: opacity 110ms ease-out;
+    transition: none;
   }
   html[data-tab-swipe-active]::before {
     content: "M";
@@ -250,11 +274,11 @@
     display: grid;
     place-items: center;
     transform: translate(-50%, -50%);
-    border: 2px solid rgba(255,145,54,.55);
+    border: 2px solid rgba(255,145,54,.72);
     border-radius: 50%;
-    background: rgba(238,119,35,.18);
-    box-shadow: 0 0 0 7px rgba(255,145,54,.07), 0 8px 28px rgba(0,0,0,.12);
-    color: rgba(255,151,67,.88);
+    background: rgba(238,119,35,.24);
+    box-shadow: 0 0 0 7px rgba(255,145,54,.09), 0 8px 28px rgba(0,0,0,.18);
+    color: #ff9b4b;
     font-size: 30px;
     line-height: 1;
     font-weight: 900;
@@ -266,36 +290,11 @@
     transform: translateX(-50%);
     width: max-content;
     max-width: 92vw;
-    color: rgba(255,145,54,.88);
+    color: #ff9b4b;
     font-size: 9px;
-    font-weight: 850;
+    font-weight: 900;
     letter-spacing: .18em;
     white-space: nowrap;
-    text-shadow: 0 1px 10px rgba(0,0,0,.2);
+    text-shadow: 0 1px 10px rgba(0,0,0,.35);
   }
-  html[data-tab-swipe-leaving]::before,
-  html[data-tab-swipe-leaving]::after {
-    opacity: 0;
-  }
-  ::view-transition-group(mango-tab) {
-    animation-duration: 260ms;
-    animation-timing-function: cubic-bezier(.22,.72,.2,1);
-  }
-  ::view-transition-image-pair(mango-tab) { isolation: isolate; mix-blend-mode: normal; }
-  ::view-transition-old(mango-tab),
-  ::view-transition-new(mango-tab) {
-    width: 100%;
-    height: 100%;
-    animation-duration: 260ms;
-    animation-timing-function: cubic-bezier(.22,.72,.2,1);
-    backface-visibility: hidden;
-  }
-  html[data-tab-swipe-direction="forward"]::view-transition-old(mango-tab) { animation-name: mango-tab-exit-left; }
-  html[data-tab-swipe-direction="forward"]::view-transition-new(mango-tab) { animation-name: mango-tab-enter-right; }
-  html[data-tab-swipe-direction="backward"]::view-transition-old(mango-tab) { animation-name: mango-tab-exit-right; }
-  html[data-tab-swipe-direction="backward"]::view-transition-new(mango-tab) { animation-name: mango-tab-enter-left; }
 }
-@keyframes mango-tab-exit-left { from { transform: translateX(0); } to { transform: translateX(-100%); } }
-@keyframes mango-tab-enter-right { from { transform: translateX(100%); } to { transform: translateX(0); } }
-@keyframes mango-tab-exit-right { from { transform: translateX(0); } to { transform: translateX(100%); } }
-@keyframes mango-tab-enter-left { from { transform: translateX(-100%); } to { transform: translateX(0); } }

@@ -257,7 +257,8 @@
     z-index: 10001;
     top: 50%;
     left: 50%;
-    transform: translate(-50%,-50%);
+    transform: translate3d(-50%,-50%,0) scale(.88);
+    opacity: .78;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -268,12 +269,8 @@
     white-space: nowrap;
     color: #ff9b4b;
     text-shadow: 0 2px 14px rgba(0,0,0,.45);
-    animation: mango-swipe-brand-pulse 300ms ease-out forwards;
-  }
-  @keyframes mango-swipe-brand-pulse {
-    0% { opacity: 0; scale: .97; }
-    18% { opacity: .62; scale: 1; }
-    100% { opacity: 0; scale: 1.02; }
+    transform-origin: center;
+    will-change: transform, opacity;
   }
   .mango-swipe-brand-mark {
     width: 42px;

@@ -208,3 +208,45 @@
  .panel,.stat-card,.category-stats,.business-create-card{border-radius:17px}
  .primary,.secondary{border-radius:13px}
 }
+
+
+/* Keep the mobile section navigation above map filters. The map filters stay
+   anchored to the map viewport, while the four primary destinations remain
+   visible and tappable at the bottom of the screen. */
+@media (max-width: 900px) {
+  .sidebar { z-index: 1000; }
+  .map-floating-categories { z-index: 40; }
+}
+
+
+/* Fluid gallery-like section changes; swipe movement itself follows the finger. */
+@keyframes mango-section-enter {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translate3d(20px, 0, 0) scale(.99);
+  }
+  55% {
+    opacity: .82;
+    filter: blur(1.5px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+.main-panel > :not(.topbar):not(.footer):not(.alert) {
+  animation: mango-section-enter 480ms cubic-bezier(.2, .78, .2, 1) both;
+  transform-origin: center center;
+  backface-visibility: hidden;
+}
+.main-panel.is-section-dragging {
+  will-change: transform, filter;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .main-panel > :not(.topbar):not(.footer):not(.alert) {
+    animation: none;
+  }
+}

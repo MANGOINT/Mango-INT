@@ -76,7 +76,9 @@ export default function Home() {
     nextTab: WorkspaceTab;
     direction: 'forward' | 'backward';
     width: number;
-    transition: { skipTransition?: () => void } | null;
+    clone: HTMLElement;
+    brand: HTMLElement;
+    shell: HTMLElement;
   } | null>(null);
 
   useEffect(() => {
@@ -162,13 +164,17 @@ export default function Home() {
 
 
 
-  function clearSwipeVisuals() {
+  function clearSwipeVisuals(session?: NonNullable<typeof swipeSession.current>) {
     const root = document.documentElement;
     delete root.dataset.tabSwipeActive;
-    delete root.dataset.tabSwipeDirection;
     root.style.removeProperty('--mango-swipe-old-x');
     root.style.removeProperty('--mango-swipe-new-x');
     root.style.removeProperty('--mango-swipe-transition');
+    if (session) {
+      session.clone.remove();
+      session.brand.remove();
+      session.shell.removeAttribute('data-mango-swipe-new');
+    }
   }
 
   function finishSwipe(commit: boolean) {
@@ -193,9 +199,8 @@ export default function Home() {
       } else {
         setTab(session.originalTab);
       }
-      session.transition?.skipTransition?.();
+      clearSwipeVisuals(session);
       swipeSession.current = null;
-      clearSwipeVisuals();
     }, 205);
   }
 
@@ -230,32 +235,56 @@ export default function Home() {
         return;
       }
 
+      const shell = e.currentTarget;
+      const currentPanel = shell.querySelector('.main-panel') as HTMLElement | null;
+      if (!currentPanel) {
+        swipeStart.current = null;
+        return;
+      }
+      const rect = currentPanel.getBoundingClientRect();
+      const clone = currentPanel.cloneNode(true) as HTMLElement;
+      clone.classList.add('mango-swipe-old-clone');
+      clone.style.position = 'fixed';
+      clone.style.top = rect.top + 'px';
+      clone.style.left = rect.left + 'px';
+      clone.style.width = rect.width + 'px';
+      clone.style.height = rect.height + 'px';
+      clone.style.margin = '0';
+      clone.style.overflow = 'hidden';
+      clone.style.pointerEvents = 'none';
+      clone.style.zIndex = '10000';
+      clone.style.viewTransitionName = 'none';
+      clone.removeAttribute('data-mango-swipe-new');
+      shell.appendChild(clone);
+
+      const brand = document.createElement('div');
+      brand.className = 'mango-swipe-brand';
+      const mark = document.createElement('span');
+      mark.className = 'mango-swipe-brand-mark';
+      mark.textContent = 'M';
+      const word = document.createElement('span');
+      word.className = 'mango-swipe-brand-word';
+      word.textContent = 'MANGO INTELLIGENCE';
+      brand.append(mark, word);
+      shell.appendChild(brand);
+
       start.horizontal = true;
       const nextTab = swipeTabs[nextIndex];
       const direction = dx < 0 ? 'forward' : 'backward';
-      const width = e.currentTarget.clientWidth || window.innerWidth || 390;
-      const viewTransitionDocument = document as Document & {
-        startViewTransition?: (callback: () => void) => { skipTransition?: () => void };
-      };
+      const width = rect.width || window.innerWidth || 390;
+      shell.setAttribute('data-mango-swipe-new', 'true');
       const root = document.documentElement;
       root.dataset.tabSwipeActive = 'true';
-      root.dataset.tabSwipeDirection = direction;
       root.style.setProperty('--mango-swipe-transition', '0ms');
       root.style.setProperty('--mango-swipe-old-x', '0px');
       root.style.setProperty('--mango-swipe-new-x', (direction === 'forward' ? width : -width) + 'px');
-
-      let transition: { skipTransition?: () => void } | null = null;
-      if (viewTransitionDocument.startViewTransition) {
-        transition = viewTransitionDocument.startViewTransition(() => setTab(nextTab));
-      } else {
-        setTab(nextTab);
-      }
-      swipeSession.current = { originalTab: tab, nextTab, direction, width, transition };
+      swipeSession.current = { originalTab: tab, nextTab, direction, width, clone, brand, shell };
+      setTab(nextTab);
     }
 
-    if (!swipeSession.current) return;
-    if (e.cancelable) e.preventDefault();
     const session = swipeSession.current;
+    if (!session) return;
+    if (e.cancelable) e.preventDefault();
     const offset = Math.max(-session.width, Math.min(session.width, dx));
     swipeDelta.current = offset;
     const root = document.documentElement;

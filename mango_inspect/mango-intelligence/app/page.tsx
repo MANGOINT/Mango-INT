@@ -305,10 +305,16 @@ export default function Home() {
     swipeStart.current = null;
     const session = swipeSession.current;
     if (!session) return;
-    const threshold = Math.max(48, session.width * 0.14);
-    const passedDistance = Math.abs(swipeDelta.current) >= threshold;
-    const expectedVelocitySign = session.direction === 'forward' ? -1 : 1;
-    const passedVelocity = !!start && Math.abs(start.velocity) >= 0.42 && Math.sign(start.velocity) === expectedVelocitySign;
+    const threshold = Math.max(56, session.width * 0.17);
+    const expectedDirection = session.direction === 'forward' ? -1 : 1;
+    const signedDistance = swipeDelta.current * expectedDirection;
+    const passedDistance = signedDistance >= threshold;
+    const passedVelocity = !!start
+      && Math.abs(start.velocity) >= 0.5
+      && Math.sign(start.velocity) === expectedDirection
+      && signedDistance > 12;
+    // Solo completar si el dedo terminó avanzando en el sentido de la pestaña destino.
+    // Evita que un gesto que vuelve hacia atrás provoque un salto brusco al soltar.
     finishSwipe(passedDistance || passedVelocity);
     swipeDelta.current = 0;
   }

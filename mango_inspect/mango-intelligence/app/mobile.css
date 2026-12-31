@@ -178,3 +178,17 @@
 .exit-button{color:var(--orange)!important;font-size:13px!important;font-weight:700;letter-spacing:.02em;white-space:nowrap;padding:7px 5px;border-radius:8px}.exit-button:hover{color:var(--orange2)!important;background:#f18b3714}
 
 .account-logout{display:flex;justify-content:flex-end;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}.account-logout-button{color:var(--orange2);border-color:#f18b3740}.account-logout-button:hover{background:#f18b3714}
+
+
+/* Mapa: acceso central destacado en la navegación inferior */
+@media(max-width:900px){
+  .mobile-nav .map-nav-item{min-width:58px;position:relative;color:var(--text)}
+  .mobile-nav .map-nav-item .nav-icon,
+  .mobile-nav .map-nav-item.active .nav-icon{
+    width:43px;height:43px;border-radius:50%;
+    color:#fff;background:linear-gradient(145deg,#ffb15f,#f07827);
+    box-shadow:0 5px 15px #e77b303d,inset 0 1px 0 #ffffff55;
+  }
+  .mobile-nav .map-nav-item .nav-icon svg{width:23px;height:23px;stroke:#fff}
+  .mobile-nav .map-nav-item.active{background:transparent;border-color:transparent;color:var(--orange2)}
+}

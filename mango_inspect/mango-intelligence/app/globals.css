@@ -815,3 +815,44 @@ html,body{background:var(--bg);color:var(--text)}
   .empty strong{color:#e8e5e8}
   .map-main-panel>.mango-map-screen{border-radius:18px;overflow:hidden}
 }
+
+
+/* Preferencia de accesibilidad: escala textos del contenido, sin alterar botones ni navegación. */
+:root { --mango-font-scale: 1; }
+.main-panel { font-size: calc(14px * var(--mango-font-scale)); }
+.main-panel .muted,
+.main-panel .business-info p,
+.main-panel .stack label,
+.main-panel .stack input,
+.main-panel .stack textarea,
+.main-panel .eyebrow,
+.main-panel .table-wrap td,
+.main-panel .table-wrap th,
+.main-panel .audit-detail,
+.main-panel .empty p,
+.main-panel .empty strong,
+.main-panel .panel-heading h2,
+.main-panel .topbar h1,
+.main-panel .business-info strong,
+.main-panel .font-scale-control,
+.main-panel .font-scale-control small {
+  font-size: calc(1em * var(--mango-font-scale));
+}
+.main-panel .primary,
+.main-panel .secondary,
+.main-panel button,
+.sidebar,
+.mobile-nav,
+.top-actions,
+.nav-item {
+  font-size: revert;
+}
+.interface-settings{margin-top:26px;padding:20px;border:1px solid var(--line);border-radius:15px;background:rgba(128,128,128,.045)}
+.interface-settings .panel-heading{align-items:center;margin-bottom:16px}
+.font-scale-value{color:var(--orange2);font:800 16px Manrope,sans-serif}
+.font-scale-control{display:flex;flex-direction:column;gap:10px;color:var(--text)}
+.font-scale-control>span:first-child{display:flex;flex-direction:column;gap:5px}
+.font-scale-control small{color:var(--muted);font-size:12px;line-height:1.5}
+.font-scale-control input[type="range"]{width:100%;accent-color:var(--orange);cursor:pointer}
+.font-scale-ends{display:flex;justify-content:space-between}
+.font-preview{margin-top:15px;padding:12px 14px;border-radius:10px;background:rgba(241,139,55,.09);border:1px solid rgba(241,139,55,.2);color:var(--text)}

@@ -572,3 +572,52 @@ html,body{background:var(--bg);color:var(--text)}
 :root[data-theme="light"] .eyebrow{color:#99470e}
 :root[data-theme="light"] .role-pill{background:#fff0df;color:#87400e;border:1px solid #f0d0b2}
 @media(prefers-reduced-motion:no-preference){.panel,.stat-card,.business-create-card,.primary,.secondary,.nav-item{transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease}.panel:hover,.stat-card:hover{border-color:color-mix(in srgb,var(--orange) 30%,var(--line))}.primary:hover{transform:translateY(-1px)}}
+
+
+/* Mango layered graphite + orange linework background — desktop and phone */
+:root:not([data-theme="light"]) body{
+  background-color:#111214;
+  background-image:
+    radial-gradient(ellipse at 14% 12%, rgba(238,126,43,.14) 0, transparent 34%),
+    radial-gradient(ellipse at 88% 72%, rgba(255,145,55,.09) 0, transparent 32%),
+    linear-gradient(132deg, transparent 0 34%, rgba(255,255,255,.025) 34.1% 34.25%, transparent 34.4% 100%),
+    linear-gradient(32deg, transparent 0 61%, rgba(255,139,48,.11) 61.08% 61.2%, transparent 61.3% 100%),
+    repeating-linear-gradient(118deg, transparent 0 94px, rgba(255,255,255,.018) 95px 96px, transparent 97px 190px),
+    linear-gradient(145deg,#191a1d 0%,#111214 48%,#1b1b1d 100%);
+  background-attachment:fixed;
+}
+:root:not([data-theme="light"]) .app-shell{
+  background:
+    linear-gradient(115deg,rgba(255,255,255,.018),transparent 38%),
+    radial-gradient(ellipse at 75% 10%,rgba(244,132,47,.045),transparent 42%);
+}
+:root:not([data-theme="light"]) .sidebar{
+  background:linear-gradient(160deg,rgba(35,35,37,.94),rgba(20,21,23,.96) 58%,rgba(28,25,23,.94));
+  border-right-color:rgba(255,164,91,.16);
+  box-shadow:8px 0 35px rgba(0,0,0,.18);
+}
+:root:not([data-theme="light"]) .stat-card,
+:root:not([data-theme="light"]) .panel{
+  background:linear-gradient(145deg,rgba(39,39,41,.94),rgba(25,26,28,.96));
+  border-color:rgba(255,255,255,.085);
+  box-shadow:0 12px 32px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.035);
+}
+:root:not([data-theme="light"]) .business-create-card{
+  background:linear-gradient(125deg,rgba(58,43,31,.88),rgba(31,30,29,.96) 58%,rgba(38,37,38,.94));
+  border:1px solid rgba(255,157,75,.22);
+}
+@media(max-width:900px){
+  :root:not([data-theme="light"]) body{
+    background-image:
+      radial-gradient(ellipse at 8% 10%,rgba(238,126,43,.16),transparent 42%),
+      radial-gradient(ellipse at 94% 66%,rgba(255,145,55,.10),transparent 36%),
+      linear-gradient(148deg,transparent 0 27%,rgba(255,255,255,.026) 27.1% 27.3%,transparent 27.4% 100%),
+      linear-gradient(38deg,transparent 0 72%,rgba(255,139,48,.10) 72.1% 72.3%,transparent 72.4% 100%),
+      repeating-linear-gradient(122deg,transparent 0 74px,rgba(255,255,255,.018) 75px 76px,transparent 77px 152px),
+      linear-gradient(150deg,#1b1c1f 0%,#111214 55%,#1c1a19 100%);
+  }
+  :root:not([data-theme="light"]) .sidebar{
+    background:linear-gradient(160deg,rgba(37,36,38,.94),rgba(20,21,23,.96));
+    border-bottom-color:rgba(255,164,91,.18);
+  }
+}

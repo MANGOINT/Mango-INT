@@ -192,3 +192,19 @@
   .mobile-nav .map-nav-item .nav-icon svg{width:23px;height:23px;stroke:#fff}
   .mobile-nav .map-nav-item.active{background:transparent;border-color:transparent;color:var(--orange2)}
 }
+
+
+/* Mango Theme Refresh — responsive glass navigation and touch targets */
+@media(max-width:600px){
+ :root:not([data-theme="light"]) .sidebar{background:rgba(24,22,29,.88);border-top:1px solid rgba(255,255,255,.12);box-shadow:0 -10px 35px rgba(0,0,0,.24)}
+ :root:not([data-theme="light"]) .mobile-nav .nav-item.active{background:rgba(255,150,56,.12);border-color:rgba(255,174,103,.25);color:#ffc078}
+ :root:not([data-theme="light"]) .mobile-nav .nav-item .nav-icon{background:rgba(255,150,56,.11);color:#ffc078}
+ :root:not([data-theme="light"]) .mobile-nav .nav-item.active .nav-icon{background:linear-gradient(145deg,#ffbd78,#ed812d);color:#25170d;box-shadow:0 5px 17px rgba(255,137,48,.25)}
+ :root[data-theme="light"] .sidebar{background:rgba(255,250,245,.92);border-top:1px solid #e3d8cd;box-shadow:0 -8px 24px rgba(80,55,30,.09)}
+ :root[data-theme="light"] .mobile-nav .nav-item.active{background:rgba(255,150,56,.1);border-color:rgba(217,110,29,.2);color:#99470e}
+ :root[data-theme="light"] .mobile-nav .nav-item .nav-icon{background:#fff0df;color:#a94d10}
+ :root[data-theme="light"] .mobile-nav .nav-item.active .nav-icon{background:linear-gradient(145deg,#ffbd78,#e87929);color:#fff}
+ .main-panel:not(.map-main-panel){padding-top:20px}
+ .panel,.stat-card,.category-stats,.business-create-card{border-radius:17px}
+ .primary,.secondary{border-radius:13px}
+}

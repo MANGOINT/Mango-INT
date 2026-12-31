@@ -17,12 +17,11 @@
   .mobile-nav {
     flex: 1 1 auto; min-width: 0; display: flex; flex-direction: row;
     align-items: stretch; justify-content: space-around; gap: 4px;
-    overflow-x: auto; overflow-y: hidden; padding: 0;
-    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    overflow: hidden; padding: 0; touch-action: pan-y;
   }
   .mobile-nav::-webkit-scrollbar { display: none; }
   .mobile-nav .nav-item {
-    flex: 1 0 auto; min-width: 62px; width: auto; min-height: 54px;
+    flex: 1 1 0; min-width: 0; width: auto; min-height: 54px;
     margin: 0; padding: 6px 8px; display: flex; flex-direction: column;
     justify-content: center; align-items: center; gap: 3px;
     border: 1px solid transparent; border-radius: 12px;
@@ -222,7 +221,8 @@
 
 /* Deslizamiento móvil real: una copia visual de la pestaña saliente y la nueva pestaña se mueven juntas. */
 @media (max-width: 600px) {
-  .app-shell { touch-action: pan-y; }
+  .app-shell { touch-action: pan-y; overscroll-behavior-x: none; }
+  .mobile-nav, .mobile-nav * { touch-action: pan-y; }
   .main-panel { backface-visibility: hidden; }
   .app-shell[data-mango-swipe-new="true"] .main-panel {
     transform: translate3d(var(--mango-swipe-new-x, 100vw),0,0);

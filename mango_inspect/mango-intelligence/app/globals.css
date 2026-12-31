@@ -395,3 +395,18 @@
 :root[data-theme="light"] .business-detail-card{background:#edf5eb;border-color:#b7d1b2}
 :root[data-theme="light"] .business-detail-grid strong{color:#263c28}
 :root[data-theme="light"] .active-label{color:#246432}
+
+
+/* Interactive Google Maps panel */
+.mango-map-panel{overflow:hidden}
+.map-intro{margin:-4px 0 18px}
+.google-map-canvas{width:100%;height:min(68vh,680px);min-height:420px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2)}
+.map-legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:16px}
+.map-legend span{display:inline-flex;align-items:center;gap:6px;color:var(--text);font-size:12px}
+.map-legend i{width:10px;height:10px;border-radius:50%;display:inline-block;box-shadow:0 0 0 2px color-mix(in srgb,currentColor 12%,transparent)}
+.map-address-note{margin:12px 0 0;color:var(--muted);font-size:12px}
+.map-setup-notice{padding:20px;border:1px solid color-mix(in srgb,var(--orange) 40%,var(--line));border-radius:13px;background:color-mix(in srgb,var(--orange) 7%,var(--panel))}
+.map-setup-notice strong{display:block;color:var(--text);font-size:16px;margin-bottom:8px}
+.map-setup-notice p{margin:0;color:var(--muted);line-height:1.6;font-size:13px}
+.map-setup-notice code{overflow-wrap:anywhere;color:var(--orange2)}
+@media(max-width:600px){.google-map-canvas{height:62vh;min-height:390px;border-radius:11px}.map-legend{gap:9px 12px}.map-legend span{font-size:11px}.map-setup-notice{padding:15px}}

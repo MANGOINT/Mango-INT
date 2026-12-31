@@ -226,7 +226,7 @@
   .main-panel { backface-visibility: hidden; }
   .app-shell[data-mango-swipe-new="true"] .main-panel {
     transform: translate3d(var(--mango-swipe-new-x, 100vw),0,0);
-    transition: transform var(--mango-swipe-transition, 0ms) cubic-bezier(.16,1,.3,1);
+    transition: transform var(--mango-swipe-transition, 0ms) cubic-bezier(.22,.72,.2,1);
     will-change: transform;
   }
   .mango-swipe-old-clone {
@@ -253,12 +253,12 @@
     white-space: nowrap;
     color: #ff9b4b;
     text-shadow: 0 2px 14px rgba(0,0,0,.45);
-    animation: mango-swipe-brand-pulse 480ms ease-out forwards;
+    animation: mango-swipe-brand-pulse 300ms ease-out forwards;
   }
   @keyframes mango-swipe-brand-pulse {
-    0% { opacity: 0; scale: .94; }
-    18% { opacity: .9; scale: 1; }
-    100% { opacity: 0; scale: 1.04; }
+    0% { opacity: 0; scale: .97; }
+    18% { opacity: .62; scale: 1; }
+    100% { opacity: 0; scale: 1.02; }
   }
   .mango-swipe-brand-mark {
     width: 42px;

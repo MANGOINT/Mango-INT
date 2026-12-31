@@ -190,6 +190,9 @@ export default function Home() {
       : (session.direction === 'forward' ? session.width : -session.width);
     root.style.setProperty('--mango-swipe-old-x', oldX + 'px');
     root.style.setProperty('--mango-swipe-new-x', newX + 'px');
+    session.brand.style.transition = 'transform 38ms linear, opacity 38ms linear';
+    session.brand.style.transform = `translate3d(-50%,-50%,0) scale(${commit ? 1.36 : 0.88})`;
+    session.brand.style.opacity = commit ? '1' : '0';
 
     window.setTimeout(() => {
       if (commit) {
@@ -298,6 +301,10 @@ export default function Home() {
       '--mango-swipe-new-x',
       (offset + (session.direction === 'forward' ? session.width : -session.width)) + 'px'
     );
+    const swipeProgress = Math.min(1, Math.abs(offset) / session.width);
+    const brandScale = 0.88 + swipeProgress * 0.48;
+    session.brand.style.transform = `translate3d(-50%,-50%,0) scale(${brandScale})`;
+    session.brand.style.opacity = String(0.78 + swipeProgress * 0.22);
   }
 
   function handleSwipeEnd() {

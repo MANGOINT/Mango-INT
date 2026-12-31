@@ -114,8 +114,9 @@ export default function Home() {
 
   useEffect(() => {
     const scale = fontScale / 100;
-    const selectors = '.main-panel h1, .main-panel h2, .main-panel h3, .main-panel p, .main-panel small, .main-panel label, .main-panel td, .main-panel th, .main-panel .muted, .main-panel .eyebrow, .main-panel .business-info strong, .main-panel .stat-card span, .main-panel .stat-card strong, .main-panel .category-count span, .main-panel .category-count strong, .main-panel .role-pill, .main-panel .audit-detail, .main-panel .footer';
+    const selectors = '.main-panel h1, .main-panel h2, .main-panel h3, .main-panel p, .main-panel small, .main-panel label, .main-panel td, .main-panel th, .main-panel span, .main-panel strong, .main-panel li, .main-panel .muted, .main-panel .eyebrow, .main-panel .audit-detail, .main-panel .footer';
     document.querySelectorAll<HTMLElement>(selectors).forEach(element => {
+      if (element.closest('button,.mobile-nav')) return;
       if (!element.dataset.mangoBaseFontSize) {
         element.dataset.mangoBaseFontSize = getComputedStyle(element).fontSize;
       }

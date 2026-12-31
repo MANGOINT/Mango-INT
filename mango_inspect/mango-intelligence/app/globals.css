@@ -872,3 +872,113 @@ html,body{background:var(--bg);color:var(--text)}
 .main-panel .topbar h1{font-size:calc(28px * var(--mango-font-scale))}
 .main-panel .font-scale-control{font-size:calc(14px * var(--mango-font-scale))}
 .main-panel .font-scale-control small{font-size:calc(12px * var(--mango-font-scale))}
+
+
+/* Mobile typography: sharper rendering, stronger weights and higher contrast in both themes. */
+@media (max-width: 900px) {
+  html, body, button, input, textarea, select {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-synthesis: none;
+  }
+  .main-panel {
+    color: #f7f7f2;
+    font-weight: 500;
+    letter-spacing: .005em;
+  }
+  .main-panel p,
+  .main-panel label,
+  .main-panel td,
+  .main-panel .business-info p,
+  .main-panel .muted,
+  .main-panel .empty p,
+  .main-panel .audit-detail {
+    font-weight: 500;
+    line-height: 1.58;
+  }
+  .main-panel .muted,
+  .main-panel .business-info p,
+  .main-panel .business-info small,
+  .main-panel .empty p,
+  .main-panel .audit-detail,
+  .main-panel .stat-card span,
+  .main-panel .stat-card small {
+    color: #c2c8bc;
+  }
+  .main-panel h1,
+  .main-panel h2,
+  .main-panel h3,
+  .main-panel strong,
+  .main-panel th {
+    font-weight: 750;
+    letter-spacing: -.012em;
+  }
+  .main-panel .topbar h1 { font-weight: 800; }
+  .main-panel .panel-heading h2 { font-weight: 750; }
+  .main-panel .eyebrow {
+    color: #ffb15f;
+    font-weight: 800;
+    letter-spacing: .13em;
+  }
+  .main-panel .stack label,
+  .main-panel .category-fieldset legend,
+  .main-panel .interest-fieldset legend {
+    color: #f0f1e9;
+    font-weight: 650;
+  }
+  .main-panel .stack input,
+  .main-panel .stack textarea,
+  .main-panel .search {
+    font-weight: 500;
+  }
+  :root[data-theme="light"] .main-panel {
+    color: #171c16;
+  }
+  :root[data-theme="light"] .main-panel p,
+  :root[data-theme="light"] .main-panel label,
+  :root[data-theme="light"] .main-panel td,
+  :root[data-theme="light"] .main-panel .business-info p,
+  :root[data-theme="light"] .main-panel .muted,
+  :root[data-theme="light"] .main-panel .empty p,
+  :root[data-theme="light"] .main-panel .audit-detail,
+  :root[data-theme="light"] .main-panel .stat-card span,
+  :root[data-theme="light"] .main-panel .stat-card small {
+    color: #343b32;
+    font-weight: 550;
+  }
+  :root[data-theme="light"] .main-panel h1,
+  :root[data-theme="light"] .main-panel h2,
+  :root[data-theme="light"] .main-panel h3,
+  :root[data-theme="light"] .main-panel strong,
+  :root[data-theme="light"] .main-panel th {
+    color: #171c16;
+  }
+  :root[data-theme="light"] .main-panel .eyebrow {
+    color: #98450c;
+  }
+  :root[data-theme="light"] .main-panel .stack label,
+  :root[data-theme="light"] .main-panel .category-fieldset legend,
+  :root[data-theme="light"] .main-panel .interest-fieldset legend {
+    color: #292f27;
+  }
+  :root[data-theme="light"] .main-panel .stack input,
+  :root[data-theme="light"] .main-panel .stack textarea,
+  :root[data-theme="light"] .main-panel .search {
+    color: #171c16;
+  }
+}
+@media (max-width: 520px) {
+  .main-panel .muted,
+  .main-panel .business-info p,
+  .main-panel .empty p,
+  .main-panel .audit-detail {
+    font-size: calc(14px * var(--mango-font-scale));
+  }
+  .main-panel .business-info strong { font-size: calc(16px * var(--mango-font-scale)); }
+  .main-panel .panel-heading h2 { font-size: calc(20px * var(--mango-font-scale)); }
+  .main-panel .topbar h1 { font-size: calc(29px * var(--mango-font-scale)); }
+  .main-panel .table-wrap td { font-size: calc(13px * var(--mango-font-scale)); }
+  .main-panel .table-wrap th { font-size: calc(11px * var(--mango-font-scale)); }
+  .main-panel .font-scale-control small { font-size: calc(13px * var(--mango-font-scale)); }
+}

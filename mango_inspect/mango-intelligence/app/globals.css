@@ -283,3 +283,9 @@
  .theme-option strong{font-size:10px}
  .theme-option small{font-size:8px}
 }
+
+
+/* Historial permanente y detalle de auditoría */
+.deleted-business-label{display:inline-flex;align-items:center;justify-content:center;padding:6px 10px;border:1px solid #e18a4548;border-radius:999px;color:var(--orange2);background:#e18a4512;font-size:11px;font-weight:700;white-space:nowrap}
+.business-row:has(.deleted-business-label){opacity:.78}
+.audit-detail{display:block;margin-top:5px;color:var(--muted);font-size:12px;line-height:1.45;white-space:normal}

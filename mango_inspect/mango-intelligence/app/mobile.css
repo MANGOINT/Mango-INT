@@ -208,3 +208,14 @@
  .panel,.stat-card,.category-stats,.business-create-card{border-radius:17px}
  .primary,.secondary{border-radius:13px}
 }
+
+
+/* Evita que los botones principales cambien de tamaño o se desplacen al tocarse. */
+@media(max-width:600px){
+  .mobile-nav .nav-item,
+  .mobile-nav .nav-item:active,
+  .mobile-nav .nav-item.active{transform:none!important;}
+  .mobile-nav .nav-item .nav-icon,
+  .mobile-nav .nav-item.active .nav-icon,
+  .mobile-nav .nav-item:active .nav-icon{width:34px!important;height:31px!important;transform:none!important;}
+}

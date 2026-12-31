@@ -91,6 +91,7 @@ export default function MapPanel({ businesses, onRefresh }: { businesses: Busine
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState('');
   const [geocoding, setGeocoding] = useState(false);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -119,7 +120,10 @@ export default function MapPanel({ businesses, onRefresh }: { businesses: Busine
     const layer = markerLayerRef.current;
     layer.clearLayers();
     const located: [number, number][] = [];
-    const withAddress = businesses.filter(b => b.address?.trim());
+    const filteredBusinesses = selectedCategories.length
+      ? businesses.filter(b => (b.categories || []).some(category => selectedCategories.includes(category)))
+      : businesses;
+    const withAddress = filteredBusinesses.filter(b => b.address?.trim());
     setGeocoding(withAddress.length > 0);
     const run = async () => {
       for (let index = 0; index < withAddress.length; index++) {
@@ -155,7 +159,7 @@ export default function MapPanel({ businesses, onRefresh }: { businesses: Busine
     };
     void run();
     return () => { cancelled = true; };
-  }, [businesses, mapReady]);
+  }, [businesses, mapReady, selectedCategories]);
 
   useEffect(() => {
     const channel = getSupabase().channel('mango-map-businesses')
@@ -166,26 +170,32 @@ export default function MapPanel({ businesses, onRefresh }: { businesses: Busine
 
   useEffect(() => () => { if (mapRef.current) mapRef.current.remove(); }, []);
 
-  const withoutAddress = businesses.filter(b => !b.address?.trim()).length;
+  const withoutAddress = businesses.filter(b => !b.address?.trim() && (!selectedCategories.length || (b.categories || []).some(category => selectedCategories.includes(category)))).length;
+  const toggleCategory = (category: string) => setSelectedCategories(current =>
+    current.includes(category) ? current.filter(item => item !== category) : [...current, category]
+  );
   return (
-    <section className="panel mango-map-panel">
-      <div className="panel-heading">
-        <div><p className="eyebrow">RED COMERCIAL MANGO</p><h2>Mapa de comercios interesados</h2></div>
-        <span className="count">{businesses.length} interesados</span>
+    <section className="mango-map-screen">
+      {mapError && <p className="alert error map-floating-error">{mapError}</p>}
+      <div className="map-floating-categories" aria-label="Filtrar comercios por categoría">
+        {Object.entries(CATEGORY_STYLE).map(([category, style]) => {
+          const selected = selectedCategories.includes(category);
+          return <button
+            type="button"
+            key={category}
+            className={`map-category-chip ${selected ? 'selected' : ''}`}
+            style={{ '--category-color': style.color } as React.CSSProperties}
+            aria-pressed={selected}
+            onClick={() => toggleCategory(category)}
+          ><i>{style.emoji}</i><span>{category}</span></button>;
+        })}
       </div>
-      <p className="muted map-intro">Se muestran únicamente los comercios interesados y no eliminados. Tocá un marcador para consultar su ficha.</p>
-      {mapError && <p className="alert error">{mapError}</p>}
       <div ref={mapElement} className="osm-map-canvas" role="application" aria-label="Mapa OpenStreetMap de comercios interesados" />
-      <div className="map-status" aria-live="polite">
-        {geocoding ? 'Ubicando comercios en el mapa…' : businesses.length === 0 ? 'Todavía no hay comercios interesados para mostrar.' : 'Mapa actualizado.'}
+      <div className="map-floating-status" aria-live="polite">
+        {geocoding ? 'Ubicando comercios…' : businesses.length === 0 ? 'Todavía no hay comercios interesados.' : selectedCategories.length ? `Filtro: ${selectedCategories.join(' · ')}` : `${businesses.length} comercios interesados`}
       </div>
-      <div className="map-legend">
-        {Object.entries(CATEGORY_STYLE).map(([category, style]) => (
-          <span key={category}><i style={{ background: style.color }} />{style.emoji} {category}</span>
-        ))}
-      </div>
-      {withoutAddress > 0 && <p className="map-address-note">{withoutAddress} comercio(s) interesado(s) no aparecen todavía porque no tienen una dirección cargada.</p>}
-      <p className="map-attribution-note">Mapa y datos cartográficos: OpenStreetMap. La búsqueda de direcciones utiliza Nominatim.</p>
+      {withoutAddress > 0 && <div className="map-floating-note">{withoutAddress} comercio(s) sin dirección cargada.</div>}
+      <div className="map-attribution-note">© OpenStreetMap contributors</div>
     </section>
   );
 }

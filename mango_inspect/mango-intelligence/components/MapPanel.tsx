@@ -7,6 +7,7 @@ type Business = {
   id: string; name: string; categories: string[]; address: string | null;
   representative_name: string | null; contact_phone: string | null; description: string | null;
 };
+type LeafletMap = any;
 
 const CATEGORY_STYLE: Record<string, { color: string; emoji: string }> = {
   'Educación': { color: '#3987e8', emoji: '🎓' },
@@ -18,15 +19,31 @@ const CATEGORY_STYLE: Record<string, { color: string; emoji: string }> = {
   'Otros': { color: '#89918a', emoji: '▣' },
 };
 
-function markerSvg(primary: string, secondary?: string) {
-  const second = secondary ? '<circle cx="37" cy="13" r="7" fill="' + secondary + '" stroke="white" stroke-width="2"/>' : '';
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="58" viewBox="0 0 48 58"><path d="M24 55S5 34 5 22a19 19 0 1 1 38 0C43 34 24 55 24 55Z" fill="' + primary + '" stroke="white" stroke-width="2.5"/><circle cx="24" cy="22" r="10" fill="white" fill-opacity=".96"/>' + second + '</svg>';
-  return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+function loadLeaflet(): Promise<void> {
+  const w = window as any;
+  if (w.L) return Promise.resolve();
+  if (w.__mangoLeafletPromise) return w.__mangoLeafletPromise;
+  w.__mangoLeafletPromise = new Promise<void>((resolve, reject) => {
+    if (!document.querySelector('link[data-mango-leaflet]')) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      link.dataset.mangoLeaflet = 'true';
+      document.head.appendChild(link);
+    }
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => { delete w.__mangoLeafletPromise; reject(new Error('No se pudo cargar Leaflet. Revisá tu conexión a internet.')); };
+    document.head.appendChild(script);
+  });
+  return w.__mangoLeafletPromise;
 }
 
-function infoContent(business: Business) {
+function popupContent(business: Business) {
   const root = document.createElement('div');
-  root.style.cssText = 'min-width:210px;max-width:270px;padding:4px 2px;color:#20251f;font:13px Arial,sans-serif';
+  root.style.cssText = 'min-width:210px;max-width:270px;color:#20251f;font:13px Arial,sans-serif';
   const title = document.createElement('strong');
   title.textContent = business.name;
   title.style.cssText = 'display:block;font-size:15px;margin-bottom:7px';
@@ -49,83 +66,95 @@ function infoContent(business: Business) {
   return root;
 }
 
+async function geocodeAddress(address: string): Promise<[number, number] | null> {
+  const cacheKey = 'mango.osm.geocode.' + address.trim().toLowerCase();
+  try {
+    const cached = window.localStorage.getItem(cacheKey);
+    if (cached) return JSON.parse(cached) as [number, number];
+  } catch { /* El caché local puede no estar disponible. */ }
+  const params = new URLSearchParams({ format: 'jsonv2', q: address, limit: '1', countrycodes: 'ar' });
+  const response = await fetch('https://nominatim.openstreetmap.org/search?' + params.toString(), {
+    headers: { Accept: 'application/json' },
+  });
+  if (!response.ok) throw new Error('El servicio de búsqueda de direcciones no está disponible temporalmente.');
+  const results = await response.json();
+  if (!results?.[0]) return null;
+  const point: [number, number] = [Number(results[0].lat), Number(results[0].lon)];
+  try { window.localStorage.setItem(cacheKey, JSON.stringify(point)); } catch { /* El caché local puede no estar disponible. */ }
+  return point;
+}
+
 export default function MapPanel({ businesses, onRefresh }: { businesses: Business[]; onRefresh: () => Promise<void> }) {
   const mapElement = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<any>(null);
-  const geocoderRef = useRef<any>(null);
-  const markersRef = useRef<Map<string, any>>(new Map());
-  const geocodingRef = useRef<Set<string>>(new Set());
-  const infoWindowRef = useRef<any>(null);
+  const mapRef = useRef<LeafletMap>(null);
+  const markerLayerRef = useRef<LeafletMap>(null);
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState('');
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const [geocoding, setGeocoding] = useState(false);
 
   useEffect(() => {
-    if (!apiKey || !mapElement.current) return;
     let cancelled = false;
-    const loadGoogleMaps = async () => {
-      try {
-        const w = window as any;
-        if (!w.google?.maps) {
-          if (!w.__mangoMapsPromise) {
-            w.__mangoMapsPromise = new Promise<void>((resolve, reject) => {
-              const script = document.createElement('script');
-              script.id = 'mango-google-maps';
-              script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(apiKey) + '&v=weekly';
-              script.async = true;
-              script.defer = true;
-              script.onload = () => resolve();
-              script.onerror = () => reject(new Error('No se pudo cargar Google Maps. Revisá la clave y las APIs habilitadas.'));
-              document.head.appendChild(script);
-            });
+    void loadLeaflet().then(() => {
+      if (cancelled || !mapElement.current || mapRef.current) return;
+      const L = (window as any).L;
+      const map = L.map(mapElement.current, { scrollWheelZoom: true }).setView([-31.4167, -64.1833], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors',
+      }).addTo(map);
+      markerLayerRef.current = L.layerGroup().addTo(map);
+      mapRef.current = map;
+      setMapReady(true);
+      window.setTimeout(() => map.invalidateSize(), 100);
+    }).catch(error => {
+      if (!cancelled) setMapError(error instanceof Error ? error.message : 'No se pudo iniciar el mapa.');
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (!mapReady || !mapRef.current || !markerLayerRef.current) return;
+    let cancelled = false;
+    const L = (window as any).L;
+    const layer = markerLayerRef.current;
+    layer.clearLayers();
+    const located: [number, number][] = [];
+    const withAddress = businesses.filter(b => b.address?.trim());
+    setGeocoding(withAddress.length > 0);
+    const run = async () => {
+      for (let index = 0; index < withAddress.length; index++) {
+        if (cancelled) return;
+        const business = withAddress[index];
+        try {
+          const point = await geocodeAddress(business.address!.trim());
+          if (cancelled) return;
+          if (point) {
+            const categories = business.categories || [];
+            const primary = CATEGORY_STYLE[categories[0]] || CATEGORY_STYLE['Otros'];
+            const secondary = categories[1] ? (CATEGORY_STYLE[categories[1]] || CATEGORY_STYLE['Otros']).color : undefined;
+            const marker = L.circleMarker(point, {
+              radius: 10, color: '#ffffff', weight: 2, fillColor: primary.color, fillOpacity: 1,
+            }).addTo(layer);
+            if (secondary) {
+              L.circleMarker(point, { radius: 4, color: '#ffffff', weight: 1, fillColor: secondary, fillOpacity: 1 }).addTo(layer);
+            }
+            marker.bindTooltip(primary.emoji + ' ' + business.name);
+            marker.bindPopup(popupContent(business));
+            located.push(point);
           }
-          await w.__mangoMapsPromise;
+        } catch (error) {
+          if (!cancelled) setMapError(error instanceof Error ? error.message : 'No se pudo buscar una dirección.');
         }
-        if (cancelled || !mapElement.current) return;
-        mapRef.current = new w.google.maps.Map(mapElement.current, {
-          center: { lat: -31.4167, lng: -64.1833 }, zoom: 12,
-          mapTypeControl: false, streetViewControl: false, fullscreenControl: true,
-          clickableIcons: false, gestureHandling: 'greedy',
-        });
-        geocoderRef.current = new w.google.maps.Geocoder();
-        infoWindowRef.current = new w.google.maps.InfoWindow();
-        setMapReady(true);
-      } catch (error) {
-        if (!cancelled) setMapError(error instanceof Error ? error.message : 'No se pudo iniciar Google Maps.');
+        if (index < withAddress.length - 1) await new Promise(resolve => window.setTimeout(resolve, 1100));
+      }
+      if (!cancelled) {
+        if (located.length === 1) mapRef.current.setView(located[0], 14);
+        else if (located.length > 1) mapRef.current.fitBounds(L.latLngBounds(located), { padding: [28, 28], maxZoom: 14 });
+        setGeocoding(false);
       }
     };
-    void loadGoogleMaps();
+    void run();
     return () => { cancelled = true; };
-  }, [apiKey]);
-
-  useEffect(() => {
-    if (!mapReady || !mapRef.current || !geocoderRef.current) return;
-    const currentIds = new Set(businesses.map(b => b.id));
-    markersRef.current.forEach((marker, id) => {
-      if (!currentIds.has(id)) { marker.setMap(null); markersRef.current.delete(id); }
-    });
-    businesses.forEach((business) => {
-      if (!business.address?.trim() || markersRef.current.has(business.id) || geocodingRef.current.has(business.id)) return;
-      geocodingRef.current.add(business.id);
-      geocoderRef.current.geocode({ address: business.address }, (results: any, status: string) => {
-        geocodingRef.current.delete(business.id);
-        if (status !== 'OK' || !results?.[0] || !mapRef.current) return;
-        const categories = business.categories || [];
-        const primary = CATEGORY_STYLE[categories[0]] || CATEGORY_STYLE['Otros'];
-        const secondary = categories[1] ? (CATEGORY_STYLE[categories[1]] || CATEGORY_STYLE['Otros']).color : undefined;
-        const marker = new (window as any).google.maps.Marker({
-          map: mapRef.current, position: results[0].geometry.location, title: business.name,
-          icon: { url: markerSvg(primary.color, secondary), scaledSize: new (window as any).google.maps.Size(42, 51), anchor: new (window as any).google.maps.Point(21, 50) },
-          label: { text: primary.emoji, fontSize: '14px' },
-        });
-        marker.addListener('click', () => {
-          infoWindowRef.current.setContent(infoContent(business));
-          infoWindowRef.current.open({ anchor: marker, map: mapRef.current });
-        });
-        markersRef.current.set(business.id, marker);
-        if (markersRef.current.size === 1) { mapRef.current.setCenter(results[0].geometry.location); mapRef.current.setZoom(13); }
-      });
-    });
   }, [businesses, mapReady]);
 
   useEffect(() => {
@@ -135,6 +164,8 @@ export default function MapPanel({ businesses, onRefresh }: { businesses: Busine
     return () => { void getSupabase().removeChannel(channel); };
   }, [onRefresh]);
 
+  useEffect(() => () => { if (mapRef.current) mapRef.current.remove(); }, []);
+
   const withoutAddress = businesses.filter(b => !b.address?.trim()).length;
   return (
     <section className="panel mango-map-panel">
@@ -143,23 +174,18 @@ export default function MapPanel({ businesses, onRefresh }: { businesses: Busine
         <span className="count">{businesses.length} interesados</span>
       </div>
       <p className="muted map-intro">Se muestran únicamente los comercios interesados y no eliminados. Tocá un marcador para consultar su ficha.</p>
-      {!apiKey ? (
-        <div className="map-setup-notice">
-          <strong>Falta conectar Google Maps</strong>
-          <p>La pantalla ya está preparada. Para activar el mapa, hay que agregar <code>NEXT_PUBLIC_GOOGLE_MAPS_API_KEY</code> en las variables de entorno de Vercel y habilitar Maps JavaScript API y Geocoding API en Google Cloud.</p>
-        </div>
-      ) : (
-        <>
-          {mapError && <p className="alert error">{mapError}</p>}
-          <div ref={mapElement} className="google-map-canvas" role="application" aria-label="Mapa interactivo de comercios interesados" />
-          <div className="map-legend">
-            {Object.entries(CATEGORY_STYLE).map(([category, style]) => (
-              <span key={category}><i style={{ background: style.color }} />{style.emoji} {category}</span>
-            ))}
-          </div>
-          {withoutAddress > 0 && <p className="map-address-note">{withoutAddress} comercio(s) interesado(s) no aparecen todavía porque no tienen una dirección cargada.</p>}
-        </>
-      )}
+      {mapError && <p className="alert error">{mapError}</p>}
+      <div ref={mapElement} className="osm-map-canvas" role="application" aria-label="Mapa OpenStreetMap de comercios interesados" />
+      <div className="map-status" aria-live="polite">
+        {geocoding ? 'Ubicando comercios en el mapa…' : businesses.length === 0 ? 'Todavía no hay comercios interesados para mostrar.' : 'Mapa actualizado.'}
+      </div>
+      <div className="map-legend">
+        {Object.entries(CATEGORY_STYLE).map(([category, style]) => (
+          <span key={category}><i style={{ background: style.color }} />{style.emoji} {category}</span>
+        ))}
+      </div>
+      {withoutAddress > 0 && <p className="map-address-note">{withoutAddress} comercio(s) interesado(s) no aparecen todavía porque no tienen una dirección cargada.</p>}
+      <p className="map-attribution-note">Mapa y datos cartográficos: OpenStreetMap. La búsqueda de direcciones utiliza Nominatim.</p>
     </section>
   );
 }

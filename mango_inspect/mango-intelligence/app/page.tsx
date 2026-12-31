@@ -127,7 +127,7 @@ export default function Home() {
     if ((p as Profile).role === 'gm') {
       const [{ data: u, error: ue }, { data: a, error: ae }] = await Promise.all([
         supabase().from('profiles').select('id,email,display_name,role').order('created_at', { ascending: false }),
-        supabase().from('audit_logs').select('*').order('created_at', { ascending: false }).limit(50)
+        supabase().from('audit_logs').select('*').order('created_at', { ascending: false }).limit(1000)
       ]);
       if (ue) throw ue; if (ae) throw ae;
       setUsers((u ?? []) as Profile[]); setAudit((a ?? []) as Audit[]);

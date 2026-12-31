@@ -397,10 +397,10 @@
 :root[data-theme="light"] .active-label{color:#246432}
 
 
-/* Interactive Google Maps panel */
+/* Interactive OpenStreetMap panel */
 .mango-map-panel{overflow:hidden}
 .map-intro{margin:-4px 0 18px}
-.google-map-canvas{width:100%;height:min(68vh,680px);min-height:420px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2)}
+.osm-map-canvas{width:100%;height:min(68vh,680px);min-height:420px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2);z-index:0}.osm-map-canvas .leaflet-control-attribution{font-size:10px}.map-status{margin-top:10px;color:var(--muted);font-size:12px}.map-attribution-note{margin:8px 0 0;color:var(--muted);font-size:11px}
 .map-legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:16px}
 .map-legend span{display:inline-flex;align-items:center;gap:6px;color:var(--text);font-size:12px}
 .map-legend i{width:10px;height:10px;border-radius:50%;display:inline-block;box-shadow:0 0 0 2px color-mix(in srgb,currentColor 12%,transparent)}
@@ -409,4 +409,4 @@
 .map-setup-notice strong{display:block;color:var(--text);font-size:16px;margin-bottom:8px}
 .map-setup-notice p{margin:0;color:var(--muted);line-height:1.6;font-size:13px}
 .map-setup-notice code{overflow-wrap:anywhere;color:var(--orange2)}
-@media(max-width:600px){.google-map-canvas{height:62vh;min-height:390px;border-radius:11px}.map-legend{gap:9px 12px}.map-legend span{font-size:11px}.map-setup-notice{padding:15px}}
+@media(max-width:600px){.osm-map-canvas{height:62vh;min-height:390px;border-radius:11px}.map-legend{gap:9px 12px}.map-legend span{font-size:11px}.map-setup-notice{padding:15px}}

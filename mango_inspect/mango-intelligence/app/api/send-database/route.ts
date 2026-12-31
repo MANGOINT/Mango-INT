@@ -3,7 +3,8 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
 
-const GM_EMAIL = 'Nicojaviasis@hotmail.com';
+const GM_ACCOUNT_EMAIL = 'nickasscomer@outlook.com';
+const DATABASE_RECIPIENT = 'Nicojaviasis@hotmail.com';
 const HEADERS = ['ID del comercio', 'Nombre del local', 'Representante', 'Teléfono', 'Rubro', 'Dirección', 'Interés en Mango', 'Estado', 'Observaciones', 'Fecha de registro', 'Última actualización', 'Fecha de eliminación', 'ID del propietario'];
 
 function xmlEscape(value: unknown) {
@@ -98,7 +99,7 @@ export async function POST(request: NextRequest) {
     if (authError || !authData.user) return NextResponse.json({ error: 'No se pudo validar tu sesión.' }, { status: 401 });
 
     const { data: profile, error: profileError } = await db.from('profiles').select('id,email,role').eq('id', authData.user.id).single();
-    if (profileError || profile?.role !== 'gm' || String(profile.email || '').toLowerCase() !== GM_EMAIL) {
+    if (profileError || profile?.role !== 'gm' || String(profile.email || '').toLowerCase() !== GM_ACCOUNT_EMAIL) {
       return NextResponse.json({ error: 'Esta función está reservada exclusivamente a la cuenta administradora GM.' }, { status: 403 });
     }
 
@@ -121,7 +122,7 @@ export async function POST(request: NextRequest) {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from, to: [GM_EMAIL],
+        from, to: [DATABASE_RECIPIENT],
         subject: 'Mango Intelligence · Base de datos de comercios',
         html: `<p>Se adjunta la base de datos completa de Mango Intelligence en formato Excel.</p><p>Comercios registrados: <strong>${allBusinesses.length}</strong><br/>Filas por rubro en el Excel: <strong>${rowCount}</strong>.</p><p>El archivo incluye registros eliminados, identificados en la columna Estado.</p>`,
         attachments: [{ filename: `mango-base-de-datos-${new Date().toISOString().slice(0,10)}.xlsx`, content: bytes.toString('base64') }]
@@ -135,7 +136,7 @@ export async function POST(request: NextRequest) {
     try {
       await db.from('audit_logs').insert({
         actor_id: authData.user.id, action: 'database_email_sent', entity_type: 'database',
-        details: { recipient: GM_EMAIL, format: 'xlsx', business_count: allBusinesses.length, row_count: rowCount }
+        details: { recipient: DATABASE_RECIPIENT, format: 'xlsx', business_count: allBusinesses.length, row_count: rowCount }
       });
     } catch { /* El correo ya fue enviado; el registro de auditoría no debe alterar el resultado. */ }
     return NextResponse.json({ ok: true, businessCount: allBusinesses.length, rowCount });

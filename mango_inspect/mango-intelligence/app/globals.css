@@ -289,3 +289,109 @@
 .deleted-business-label{display:inline-flex;align-items:center;justify-content:center;padding:6px 10px;border:1px solid #e18a4548;border-radius:999px;color:var(--orange2);background:#e18a4512;font-size:11px;font-weight:700;white-space:nowrap}
 .business-row:has(.deleted-business-label){opacity:.78}
 .audit-detail{display:block;margin-top:5px;color:var(--muted);font-size:12px;line-height:1.45;white-space:normal}
+
+
+/* Mango visual refinement: richer dark theme and stronger light-theme readability */
+:root:not([data-theme="light"]){
+  --bg:#0e100d;
+  --panel:#191c17;
+  --panel2:#22261e;
+  --line:#353b30;
+  --muted:#aab19f;
+  --text:#f7f5ee;
+  --orange:#ff9638;
+  --orange2:#ffc078;
+}
+:root:not([data-theme="light"]) .panel,
+:root:not([data-theme="light"]) .stat-card,
+:root:not([data-theme="light"]) .category-stats{
+  box-shadow:0 10px 30px #00000018;
+  border-color:#343a2f;
+}
+:root:not([data-theme="light"]) .primary{
+  background:linear-gradient(115deg,#ffb45f 0%,#ff9638 48%,#e87525 100%);
+  box-shadow:0 7px 22px #ff96383b,inset 0 1px 0 #ffffff35;
+}
+:root:not([data-theme="light"]) .nav-item.active,
+:root:not([data-theme="light"]) .category-count-button:hover,
+:root:not([data-theme="light"]) .category-count-button.selected{
+  background:linear-gradient(120deg,#3b2b1e,#30251b);
+  color:#ffc078;
+}
+:root:not([data-theme="light"]) .business-create-card{
+  background:radial-gradient(ellipse at 0% 0%,#49301c 0%,#242017 45%,#191c17 100%);
+  border-color:#62452c;
+  box-shadow:0 12px 34px #00000020,inset 0 1px 0 #ffffff0b;
+}
+:root:not([data-theme="light"]) .category-count{
+  background:linear-gradient(145deg,#292d24,#20231d);
+  border-color:#3b4234;
+}
+:root:not([data-theme="light"]) .business-icon{
+  background:linear-gradient(145deg,#3b3021,#2b281e);
+  color:#ffc078;
+  box-shadow:inset 0 0 0 1px #ffb15f18;
+}
+:root:not([data-theme="light"]) .secondary{
+  background:linear-gradient(145deg,#2b3027,#22261f);
+  color:#f0f1e9;
+  border-color:#424a3a;
+}
+:root:not([data-theme="light"]) .mobile-nav .nav-item.active{
+  background:color-mix(in srgb,var(--orange) 18%,var(--panel));
+  border-color:color-mix(in srgb,var(--orange) 42%,transparent);
+}
+:root[data-theme="light"]{
+  --bg:#f5f3ed;
+  --panel:#ffffff;
+  --panel2:#f0eee7;
+  --line:#d5d2c8;
+  --muted:#50574d;
+  --text:#20251f;
+  --orange:#df741f;
+  --orange2:#b95b12;
+}
+:root[data-theme="light"] .muted,
+:root[data-theme="light"] .stat-card span,
+:root[data-theme="light"] .stat-card small,
+:root[data-theme="light"] .category-stats-heading>span,
+:root[data-theme="light"] .category-fieldset legend span,
+:root[data-theme="light"] .category-fieldset>small,
+:root[data-theme="light"] .theme-option small,
+:root[data-theme="light"] .account small,
+:root[data-theme="light"] .business-info p,
+:root[data-theme="light"] .business-info small,
+:root[data-theme="light"] .active-business-item small,
+:root[data-theme="light"] .business-detail-grid small{
+  color:#50574d;
+}
+:root[data-theme="light"] .eyebrow{color:#a64e0d}
+:root[data-theme="light"] .fine{color:#555c52}
+:root[data-theme="light"] .footer{color:#555c52}
+:root[data-theme="light"] .workspace-label{color:#555c52}
+:root[data-theme="light"] .nav-item{color:#424a40}
+:root[data-theme="light"] .role-pill{color:#394238}
+:root[data-theme="light"] .business-tags span{color:#8f450c}
+:root[data-theme="light"] .category-count strong{color:#a64e0d}
+:root[data-theme="light"] .panel-heading h2,
+:root[data-theme="light"] .topbar h1,
+:root[data-theme="light"] .business-create-card h2,
+:root[data-theme="light"] .business-form-card h1{
+  color:#20251f;
+}
+:root[data-theme="light"] .search::placeholder,
+:root[data-theme="light"] input::placeholder,
+:root[data-theme="light"] textarea::placeholder{color:#62695f;opacity:1}
+:root[data-theme="light"] .secondary{color:#292f28;background:#e8e6de;border-color:#c9c6bb}
+:root[data-theme="light"] .primary{
+  background:linear-gradient(115deg,#f6a04d,#df741f);
+  color:#fff;
+  box-shadow:0 5px 16px #b95b1228;
+}
+:root[data-theme="light"] .business-create-card{
+  border-color:#dfb58f;
+  box-shadow:0 8px 24px #6c482014;
+}
+:root[data-theme="light"] .business-detail-card{background:#edf5eb;border-color:#b7d1b2}
+:root[data-theme="light"] .business-detail-grid strong{color:#263c28}
+:root[data-theme="light"] .active-label{color:#246432}

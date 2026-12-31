@@ -621,3 +621,13 @@ html,body{background:var(--bg);color:var(--text)}
     border-bottom-color:rgba(255,164,91,.18);
   }
 }
+
+
+/* Ajuste de mapa y navegación móvil: filtros separados del menú inferior. */
+@media(max-width:600px){
+  .map-main-panel>.mango-map-screen{height:calc(100dvh - 78px - env(safe-area-inset-bottom, 0px))!important;min-height:420px}
+  .map-floating-categories{top:auto!important;bottom:calc(86px + env(safe-area-inset-bottom, 0px))!important;left:8px;right:8px;padding:9px 4px 10px;z-index:500}
+  .map-floating-status{bottom:calc(150px + env(safe-area-inset-bottom, 0px))!important}
+  .map-floating-note{bottom:calc(194px + env(safe-area-inset-bottom, 0px))!important}
+  .map-floating-error{top:10px}
+}

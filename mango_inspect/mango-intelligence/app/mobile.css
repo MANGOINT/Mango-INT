@@ -219,12 +219,16 @@
 }
 
 
-/* Elegant gallery-like transition between Mango sections. */
+/* Fluid gallery-like section changes; swipe movement itself follows the finger. */
 @keyframes mango-section-enter {
   from {
     opacity: 0;
-    filter: blur(3px);
-    transform: translate3d(12px, 0, 0) scale(.992);
+    filter: blur(4px);
+    transform: translate3d(20px, 0, 0) scale(.99);
+  }
+  55% {
+    opacity: .82;
+    filter: blur(1.5px);
   }
   to {
     opacity: 1;
@@ -233,8 +237,13 @@
   }
 }
 .main-panel > :not(.topbar):not(.footer):not(.alert) {
-  animation: mango-section-enter 360ms cubic-bezier(.22, .72, .2, 1) both;
+  animation: mango-section-enter 480ms cubic-bezier(.2, .78, .2, 1) both;
   transform-origin: center center;
+  backface-visibility: hidden;
+}
+.main-panel.is-section-dragging {
+  will-change: transform, filter;
+  user-select: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .main-panel > :not(.topbar):not(.footer):not(.alert) {

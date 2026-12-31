@@ -233,20 +233,20 @@
 /* Transición simultánea: la pestaña entrante acompaña la salida de la anterior. */
 @media (max-width: 600px) {
   ::view-transition-group(mango-tab) {
-    animation-duration: 210ms;
-    animation-timing-function: cubic-bezier(.22,.72,.25,1);
+    animation-duration: 330ms;
+    animation-timing-function: cubic-bezier(.20,.68,.28,1);
   }
   html[data-tab-swipe-direction="forward"]::view-transition-old(mango-tab) {
-    animation: mango-tab-exit-left 210ms cubic-bezier(.22,.72,.25,1) both;
+    animation: mango-tab-exit-left 330ms cubic-bezier(.20,.68,.28,1) both;
   }
   html[data-tab-swipe-direction="forward"]::view-transition-new(mango-tab) {
-    animation: mango-tab-enter-right 210ms cubic-bezier(.22,.72,.25,1) both;
+    animation: mango-tab-enter-right 330ms cubic-bezier(.20,.68,.28,1) both;
   }
   html[data-tab-swipe-direction="backward"]::view-transition-old(mango-tab) {
-    animation: mango-tab-exit-right 210ms cubic-bezier(.22,.72,.25,1) both;
+    animation: mango-tab-exit-right 330ms cubic-bezier(.20,.68,.28,1) both;
   }
   html[data-tab-swipe-direction="backward"]::view-transition-new(mango-tab) {
-    animation: mango-tab-enter-left 210ms cubic-bezier(.22,.72,.25,1) both;
+    animation: mango-tab-enter-left 330ms cubic-bezier(.20,.68,.28,1) both;
   }
 }
 @keyframes mango-tab-exit-left { from { transform: translateX(0); } to { transform: translateX(-100%); } }

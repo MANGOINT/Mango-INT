@@ -217,6 +217,7 @@ export default function Home() {
           startViewTransition?: (callback: () => void) => { finished: Promise<void> };
         };
         if (viewTransitionDocument.startViewTransition) {
+          document.documentElement.dataset.tabSwipeDirection = direction;
           const transition = viewTransitionDocument.startViewTransition(() => navigateTab(nextTab));
           void transition.finished.finally(() => {
             delete document.documentElement.dataset.tabSwipeDirection;

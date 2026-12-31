@@ -230,100 +230,72 @@
 }
 
 
-/* Traspaso móvil sincronizado: ambas pestañas se desplazan juntas y salen por completo. */
+/* Sello Mango durante el arrastre: centrado en la pantalla, horizontal y sin mezclarse con la pestaña entrante. */
 @media (max-width: 600px) {
-  ::view-transition-group(mango-tab) {
-    animation-duration: 360ms;
-    animation-timing-function: cubic-bezier(.22,.72,.2,1);
-  }
-  ::view-transition-image-pair(mango-tab) {
-    isolation: isolate;
-    mix-blend-mode: normal;
-  }
-  ::view-transition-old(mango-tab),
-  ::view-transition-new(mango-tab) {
-    width: 100%;
-    height: 100%;
-    animation-duration: 360ms;
-    animation-timing-function: cubic-bezier(.22,.72,.2,1);
-    backface-visibility: hidden;
-  }
-  html[data-tab-swipe-direction="forward"]::view-transition-old(mango-tab) {
-    animation-name: mango-tab-exit-left;
-  }
-  html[data-tab-swipe-direction="forward"]::view-transition-new(mango-tab) {
-    animation-name: mango-tab-enter-right;
-  }
-  html[data-tab-swipe-direction="backward"]::view-transition-old(mango-tab) {
-    animation-name: mango-tab-exit-right;
-  }
-  html[data-tab-swipe-direction="backward"]::view-transition-new(mango-tab) {
-    animation-name: mango-tab-enter-left;
-  }
-
-  /* Sello de agua de Mango: centrado y flotante durante todo el cambio. */
-  html[data-tab-swipe-direction]::before {
-    content: "M";
+  html[data-tab-swipe-active]::before,
+  html[data-tab-swipe-active]::after {
     position: fixed;
-    z-index: 2147483000;
     left: 50%;
+    z-index: 2147483000;
+    pointer-events: none;
+    user-select: none;
+    opacity: 1;
+    transition: opacity 110ms ease-out;
+  }
+  html[data-tab-swipe-active]::before {
+    content: "M";
     top: 50%;
-    width: 62px;
-    height: 62px;
+    width: 58px;
+    height: 58px;
     display: grid;
     place-items: center;
     transform: translate(-50%, -50%);
-    border: 2px solid rgba(255,145,54,.48);
+    border: 2px solid rgba(255,145,54,.55);
     border-radius: 50%;
-    background: rgba(238,119,35,.20);
+    background: rgba(238,119,35,.18);
     box-shadow: 0 0 0 7px rgba(255,145,54,.07), 0 8px 28px rgba(0,0,0,.12);
-    color: rgba(255,151,67,.78);
-    font-size: 31px;
+    color: rgba(255,151,67,.88);
+    font-size: 30px;
     line-height: 1;
     font-weight: 900;
     letter-spacing: -.06em;
-    text-shadow: 0 0 16px rgba(255,132,35,.3);
-    pointer-events: none;
-    user-select: none;
-    animation: mango-watermark-in 360ms ease both;
   }
-  html[data-tab-swipe-direction]::after {
+  html[data-tab-swipe-active]::after {
     content: "MANGO INTELLIGENCE";
-    position: fixed;
-    z-index: 2147483000;
-    left: 50%;
-    top: calc(50% + 48px);
+    top: calc(50% + 43px);
     transform: translateX(-50%);
     width: max-content;
     max-width: 92vw;
-    color: rgba(255,145,54,.66);
+    color: rgba(255,145,54,.88);
     font-size: 9px;
     font-weight: 850;
     letter-spacing: .18em;
     white-space: nowrap;
     text-shadow: 0 1px 10px rgba(0,0,0,.2);
-    pointer-events: none;
-    user-select: none;
-    animation: mango-watermark-in 360ms ease both;
   }
+  html[data-tab-swipe-leaving]::before,
+  html[data-tab-swipe-leaving]::after {
+    opacity: 0;
+  }
+  ::view-transition-group(mango-tab) {
+    animation-duration: 260ms;
+    animation-timing-function: cubic-bezier(.22,.72,.2,1);
+  }
+  ::view-transition-image-pair(mango-tab) { isolation: isolate; mix-blend-mode: normal; }
+  ::view-transition-old(mango-tab),
+  ::view-transition-new(mango-tab) {
+    width: 100%;
+    height: 100%;
+    animation-duration: 260ms;
+    animation-timing-function: cubic-bezier(.22,.72,.2,1);
+    backface-visibility: hidden;
+  }
+  html[data-tab-swipe-direction="forward"]::view-transition-old(mango-tab) { animation-name: mango-tab-exit-left; }
+  html[data-tab-swipe-direction="forward"]::view-transition-new(mango-tab) { animation-name: mango-tab-enter-right; }
+  html[data-tab-swipe-direction="backward"]::view-transition-old(mango-tab) { animation-name: mango-tab-exit-right; }
+  html[data-tab-swipe-direction="backward"]::view-transition-new(mango-tab) { animation-name: mango-tab-enter-left; }
 }
-@keyframes mango-watermark-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@keyframes mango-tab-exit-left {
-  from { transform: translateX(0); }
-  to { transform: translateX(-100%); }
-}
-@keyframes mango-tab-enter-right {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
-}
-@keyframes mango-tab-exit-right {
-  from { transform: translateX(0); }
-  to { transform: translateX(100%); }
-}
-@keyframes mango-tab-enter-left {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(0); }
-}
+@keyframes mango-tab-exit-left { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@keyframes mango-tab-enter-right { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes mango-tab-exit-right { from { transform: translateX(0); } to { transform: translateX(100%); } }
+@keyframes mango-tab-enter-left { from { transform: translateX(-100%); } to { transform: translateX(0); } }

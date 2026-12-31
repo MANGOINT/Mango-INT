@@ -219,3 +219,12 @@
   .mobile-nav .nav-item.active .nav-icon,
   .mobile-nav .nav-item:active .nav-icon{width:34px!important;height:31px!important;transform:none!important;}
 }
+
+/* Navegación por gestos: el panel sigue al dedo sin interferir con el scroll vertical. */
+@media (max-width: 600px) {
+  .tab-swipe-surface {
+    touch-action: pan-y;
+    will-change: transform;
+    backface-visibility: hidden;
+  }
+}

@@ -856,3 +856,19 @@ html,body{background:var(--bg);color:var(--text)}
 .font-scale-control input[type="range"]{width:100%;accent-color:var(--orange);cursor:pointer}
 .font-scale-ends{display:flex;justify-content:space-between}
 .font-preview{margin-top:15px;padding:12px 14px;border-radius:10px;background:rgba(241,139,55,.09);border:1px solid rgba(241,139,55,.2);color:var(--text)}
+
+/* Mantiene la escala uniforme sin acumularla en elementos de texto anidados. */
+.main-panel .muted{font-size:calc(13px * var(--mango-font-scale))}
+.main-panel .business-info p{font-size:calc(12px * var(--mango-font-scale))}
+.main-panel .stack label{font-size:calc(12px * var(--mango-font-scale))}
+.main-panel .stack input,.main-panel .stack textarea{font-size:calc(13px * var(--mango-font-scale))}
+.main-panel .eyebrow{font-size:calc(10px * var(--mango-font-scale))}
+.main-panel .table-wrap td{font-size:calc(12px * var(--mango-font-scale))}
+.main-panel .table-wrap th{font-size:calc(10px * var(--mango-font-scale))}
+.main-panel .audit-detail{font-size:calc(11px * var(--mango-font-scale))}
+.main-panel .empty p{font-size:calc(13px * var(--mango-font-scale))}
+.main-panel .empty strong,.main-panel .business-info strong{font-size:calc(14px * var(--mango-font-scale))}
+.main-panel .panel-heading h2{font-size:calc(18px * var(--mango-font-scale))}
+.main-panel .topbar h1{font-size:calc(28px * var(--mango-font-scale))}
+.main-panel .font-scale-control{font-size:calc(14px * var(--mango-font-scale))}
+.main-panel .font-scale-control small{font-size:calc(12px * var(--mango-font-scale))}

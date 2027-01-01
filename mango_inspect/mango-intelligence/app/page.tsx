@@ -222,6 +222,9 @@ export default function Home() {
   function handleSwipeStart(e: PointerEvent<HTMLElement>) {
     if (e.pointerType === 'mouse' || swipeSession.current) return;
     const target = e.target as HTMLElement;
+    // Los contenedores con desplazamiento horizontal deben conservar el gesto para sí mismos.
+    const horizontalScroller = target.closest('.table-wrap, .category-count-grid, .map-floating-categories, [data-horizontal-scroll]') as HTMLElement | null;
+    if (horizontalScroller && horizontalScroller.scrollWidth > horizontalScroller.clientWidth + 4) return;
     const navButton = target.closest('.mobile-nav .nav-item') as HTMLElement | null;
     if (navButton) {
       navPointerActive.current = true;

@@ -982,3 +982,67 @@ html,body{background:var(--bg);color:var(--text)}
   .main-panel .table-wrap th { font-size: calc(11px * var(--mango-font-scale)); }
   .main-panel .font-scale-control small { font-size: calc(13px * var(--mango-font-scale)); }
 }
+
+
+/* MANGO DARK THEME — brighter graphite background, still unmistakably dark */
+:root:not([data-theme="light"]) {
+  --bg: #1b1c22;
+  --panel: #252630;
+  --panel2: #30313c;
+  --line: #41424e;
+  --muted: #c0bfca;
+  --text: #f8f7fb;
+}
+:root:not([data-theme="light"]) html,
+:root:not([data-theme="light"]) body,
+html:has(:root:not([data-theme="light"])),
+body:has(:root:not([data-theme="light"])) {
+  background-color: #1b1c22;
+}
+:root:not([data-theme="light"]) .auth-shell,
+:root:not([data-theme="light"]) .business-page {
+  background:
+    radial-gradient(ellipse at 13% 0%, rgba(130, 68, 43, .38) 0%, transparent 42%),
+    radial-gradient(ellipse at 88% 4%, rgba(91, 57, 112, .30) 0%, transparent 39%),
+    radial-gradient(ellipse at 50% 100%, rgba(61, 65, 80, .28) 0%, transparent 55%),
+    linear-gradient(155deg, #24232b 0%, #1b1c22 55%, #222129 100%);
+}
+:root:not([data-theme="light"]) .sidebar {
+  background: linear-gradient(180deg, rgba(39, 37, 46, .97), rgba(29, 30, 37, .97));
+  border-color: rgba(255,255,255,.13);
+}
+:root:not([data-theme="light"]) .topbar {
+  background: linear-gradient(110deg, rgba(49, 46, 53, .91), rgba(37, 38, 46, .86));
+  border-color: rgba(255,255,255,.12);
+}
+:root:not([data-theme="light"]) .stat-card,
+:root:not([data-theme="light"]) .panel,
+:root:not([data-theme="light"]) .category-stats,
+:root:not([data-theme="light"]) .auth-card,
+:root:not([data-theme="light"]) .business-form-card {
+  background: linear-gradient(145deg, rgba(48, 47, 57, .96), rgba(36, 37, 46, .97));
+  border-color: rgba(255,255,255,.13);
+}
+:root:not([data-theme="light"]) .business-create-card {
+  background:
+    radial-gradient(ellipse at 88% 15%, rgba(255,155,70,.22), transparent 42%),
+    linear-gradient(110deg, rgba(59,47,41,.98), rgba(39,39,47,.98) 68%, rgba(46,39,43,.98));
+  border-color: rgba(255,174,103,.28);
+}
+:root:not([data-theme="light"]) .category-count,
+:root:not([data-theme="light"]) .business-icon {
+  background: linear-gradient(145deg, #3a3540, #2d2d37);
+  border-color: rgba(255,255,255,.12);
+}
+:root:not([data-theme="light"]) .stack input,
+:root:not([data-theme="light"]) .stack textarea,
+:root:not([data-theme="light"]) .search {
+  background: rgba(25,26,33,.78);
+  border-color: rgba(255,255,255,.16);
+}
+@media (max-width: 600px) {
+  :root:not([data-theme="light"]) .sidebar {
+    background: rgba(38,37,45,.94);
+    border-top-color: rgba(255,255,255,.15);
+  }
+}

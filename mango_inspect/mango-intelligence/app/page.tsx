@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation';
 import { getSupabase } from '@/lib/supabase';
 import MapPanel from '@/components/MapPanel';
 import QuestionnairesPanel from '@/components/QuestionnairesPanel';
-import './questionnaires.css';
 import type { User } from '@supabase/supabase-js';
 
 type Profile = { id: string; email: string; display_name: string | null; role: 'standard' | 'gm' };

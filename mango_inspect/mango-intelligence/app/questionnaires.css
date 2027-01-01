@@ -39,3 +39,10 @@
 .public-questionnaire-byline,.public-questionnaire-success p{color:var(--muted);font-size:13px}.public-questionnaire-submit{width:100%;margin-top:22px}
 .public-questionnaire-footer{text-align:center;color:var(--muted);font-size:10px;line-height:1.5;margin:14px 0 0}
 @media(max-width:600px){.questionnaire-fields{grid-template-columns:1fr}.questionnaire-card{padding:15px}.questionnaire-card-head{gap:8px}.questionnaire-card-head h3{font-size:16px}.questionnaire-response-row{grid-template-columns:27px minmax(0,1fr) auto 10px;gap:8px}.questionnaire-response-row time{font-size:9px}.questionnaire-permissions{display:grid;gap:11px}.questionnaire-save-row{position:sticky;bottom:0;padding:12px 0;background:var(--panel)}}
+
+
+.mango-toggle{display:flex;align-items:center;gap:11px;margin-top:15px;padding:12px 0;border-top:1px solid var(--line);color:var(--text);cursor:pointer}
+.mango-toggle input{width:17px;height:17px;accent-color:var(--orange)}
+.mango-toggle span{display:grid;gap:3px}
+.mango-toggle strong{font-size:12px}.mango-toggle small{font-size:10px;color:var(--muted)}
+:root[data-reduce-motion="true"] *, :root[data-reduce-motion="true"] *::before, :root[data-reduce-motion="true"] *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}

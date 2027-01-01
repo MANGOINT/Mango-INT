@@ -108,7 +108,7 @@ begin
    if jsonb_typeof(answer)<>'string' or not exists(select 1 from jsonb_array_elements(item->'options') opt where opt->>'value'=answer#>>'{}') then raise exception 'Seleccioná una opción válida.'; end if;
   end if;
  end loop;
- if exists(select 1 from jsonb_object_keys(p_answers) as keys(question_id) where not exists(select 1 from jsonb_array_elements(q.questions) item where item->>'id'=keys.question_id)) then raise exception 'El cuestionario cambió. Actualizá la página e intentá nuevamente.'; end if;
+ if exists(select 1 from jsonb_object_keys(p_answers) as keys(question_id) where not exists(select 1 from jsonb_array_elements(q.questions) as q_items(question_item) where q_items.question_item->>'id'=keys.question_id)) then raise exception 'El cuestionario cambió. Actualizá la página e intentá nuevamente.'; end if;
  insert into public.questionnaire_responses(questionnaire_id,owner_id,respondent_user_id,respondent_name,answers,question_snapshot,questionnaire_title,questionnaire_display_name)
  values(q.id,q.owner_id,case when auth.uid()=q.owner_id then auth.uid() else null end,btrim(p_respondent_name),p_answers,q.questions,q.title,q.display_name)
  returning id into response_id;

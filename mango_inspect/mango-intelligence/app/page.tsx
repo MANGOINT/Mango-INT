@@ -355,7 +355,7 @@ export default function Home() {
     swipeStart.current = null;
     const session = swipeSession.current;
     if (!session) return;
-    const threshold = Math.max(56, session.width * 0.17);
+    const threshold = Math.max(44, session.width * 0.12);
     const expectedDirection = session.direction === 'forward' ? -1 : 1;
     const signedDistance = swipeDelta.current * expectedDirection;
     const passedDistance = signedDistance >= threshold;

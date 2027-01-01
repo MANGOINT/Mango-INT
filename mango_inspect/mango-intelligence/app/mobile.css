@@ -221,7 +221,7 @@
 
 /* Deslizamiento móvil real: una copia visual de la pestaña saliente y la nueva pestaña se mueven juntas. */
 @media (max-width: 600px) {
-  .app-shell { touch-action: pan-y; overscroll-behavior-x: none; }
+  .app-shell { touch-action: auto; overscroll-behavior-x: none; }
   .mobile-nav, .mobile-nav * { touch-action: pan-y; }
   .main-panel {
     backface-visibility: hidden;

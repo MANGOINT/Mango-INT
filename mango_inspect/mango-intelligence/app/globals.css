@@ -1017,3 +1017,14 @@ html,body{background:var(--bg);color:var(--text)}
   position:relative;
   z-index:1;
 }
+
+
+/* Cuestionarios integrados en la página de Negocios */
+.questionnaires-hub-card{margin:0 0 24px;padding:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--orange) 9%,var(--panel)),var(--panel) 68%);border:1px solid color-mix(in srgb,var(--orange) 30%,var(--line));border-radius:16px;box-shadow:0 12px 34px #00000012}
+.questionnaires-hub-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 17px;padding:0 2px 15px;border-bottom:1px solid var(--line)}
+.questionnaires-hub-heading .eyebrow{margin-bottom:6px}
+.questionnaires-hub-heading h2{font:700 19px Manrope;margin:0 0 4px}
+.questionnaires-hub-heading .muted{margin:0}
+.questionnaires-hub-icon{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--orange) 15%,var(--panel2));color:var(--orange2);font-size:23px}
+.questionnaires-hub-card>.questionnaire-section-heading{margin-top:0}
+@media(max-width:700px){.questionnaires-hub-card{padding:15px;margin-bottom:18px;border-radius:14px}.questionnaires-hub-heading h2{font-size:18px}}

@@ -1008,3 +1008,12 @@ html,body{background:var(--bg);color:var(--text)}
       linear-gradient(150deg, color-mix(in srgb, var(--bg) 88%, #24242c) 0%, var(--bg) 55%, color-mix(in srgb, var(--bg) 90%, #24242c) 100%) !important;
   }
 }
+
+
+/* Mapa: leve jerarquía visual sin alterar la navegación. */
+.nav-item.map-nav-item{
+  transform:scale(1.04);
+  transform-origin:center;
+  position:relative;
+  z-index:1;
+}

@@ -1338,12 +1338,6 @@ html,body{background:var(--bg);color:var(--text)}
   border-color:rgba(153,119,79,.25);
   color:var(--text);
 }
-:root[data-theme="light"] .category-option.selected,
-:root[data-theme="light"] .category-count-button.selected,
-:root[data-theme="light"] .category-count-button:hover{
-  /* Las categorías conservan sus propios colores e identidad. */
-  background:var(--category-color, #f7dfc5);
-}
 :root[data-theme="light"] .business-page,
 :root[data-theme="light"] .auth-shell{
   background-color:var(--bg);

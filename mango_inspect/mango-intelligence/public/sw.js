@@ -1,8 +1,8 @@
-const CACHE = 'mango-intelligence-v4';
+const CACHE = 'mango-intelligence-v5';
 const APP_SHELL = '/';
 const STATIC_PREFIX = '/_next/static/';
 
-self.addEventListener('install', event => {
+self.addEventListener('message', event => {\n  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();\n});\n\nself.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     try { await cache.add(APP_SHELL); } catch { /* La primera instalación requiere conexión. */ }

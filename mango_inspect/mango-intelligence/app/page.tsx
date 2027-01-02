@@ -297,8 +297,11 @@ export default function Home() {
   function handleAppPointerDown(e: PointerEvent<HTMLElement>) {
     const target = (e.target as HTMLElement).closest('[data-dismiss-icon]') as HTMLElement | null;
     if (target && e.button === 0 && target.dataset.dismissIcon) {
+      // En escritorio, el puntero debe conservar el click nativo del botón.
+      // En táctil permitimos arrastrar, pero no capturamos el puntero en app-shell:
+      // esa captura cambiaba el destino del click y dejaba inaccesibles Mango y Soporte.
+      if (e.pointerType === 'mouse') return;
       floatingDragRef.current = { id: target.dataset.dismissIcon, startX: e.clientX, startY: e.clientY, element: target, moved: false };
-      try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* Captura táctil no disponible. */ }
       return;
     }
     handleSwipeStart(e);
@@ -873,7 +876,7 @@ export default function Home() {
     ? ['businesses', 'files', 'map', 'account', 'users']
     : ['businesses', 'files', 'map', 'account'];
 
-  if (entrySplash || welcomeScreen) return <main className="mango-login-splash" aria-label={tr('Bienvenido a Mango Intelligence','Welcome to Mango Intelligence')}><div className="mango-login-splash-aura"/><section className="mango-login-splash-content"><Brand/><p>{tr("BIENVENIDO A MANGO", "WELCOME TO MANGO")}</p></section></main>;
+  if (entrySplash || welcomeScreen) return <main className="mango-login-splash" aria-label={tr('Bienvenido a Mango Intelligence','Welcome to Mango Intelligence')}><div className="mango-login-splash-aura"/><section className="mango-login-splash-content"><Brand/><p>{tr("BIENVENIDO A MANGO", "WELCOME TO MANGO")}</p></section><small className="mango-splash-version">{tr("Versión","Version")} {APP_VERSION}</small></main>;
     if (loading) return <main className="center"><div className="loader"/><p>{tr("Cargando Mango Intelligence…", "Loading Mango Intelligence…")}</p></main>;
   if (recoveryMode) return <main className="auth-shell"><section className="auth-card"><Brand/><p className="eyebrow">{tr("ACCOUNT RECOVERY", "ACCOUNT RECOVERY")}</p><h1>{tr("Crear contraseña nueva", "Create a new password")}</h1><p className="muted">{tr("Ingresá y confirmá tu nueva contraseña para recuperar el acceso.", "Enter and confirm your new password to recover access.")}</p><form onSubmit={saveRecoveredPassword} className="stack"><label>{tr("Nueva contraseña", "New password")}<input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={8} autoComplete="new-password" placeholder={tr("Mínimo 8 caracteres","At least 8 characters")} required/></label><label>{tr("Repetir contraseña", "Repeat password")}<input type="password" value={newPasswordRepeat} onChange={e=>setNewPasswordRepeat(e.target.value)} minLength={8} autoComplete="new-password" required/></label><button className="primary" disabled={busy}>{busy?tr('Guardando…','Saving…'):tr("ACTUALIZAR CONTRASEÑA","UPDATE PASSWORD")}</button></form>{error&&<p className="alert error">{tr(error)}</p>}{message&&<p className="alert success">{tr(message)}</p>}</section></main>;
 

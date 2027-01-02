@@ -1681,3 +1681,31 @@ button{ -webkit-tap-highlight-color:transparent; }
 .settings-help-arrow{font-size:28px;line-height:1;color:var(--orange2)}
 .settings-help-card:active{filter:brightness(.97)}
 :root[data-theme="light"] .settings-help-card{background:#ffdfc5;border-color:#efbd91;color:#98470e}
+
+
+/* Corrección estricta: el control Brillo es una etiqueta <label> y heredaba
+   dimensiones distintas. Fijar la misma caja exterior en ambos controles. */
+.account-settings-panel .language-choice-group,
+.account-settings-panel label.brightness-setting-control{
+  box-sizing:border-box!important;
+  display:flex!important;
+  width:100%!important;
+  height:112px!important;
+  min-height:112px!important;
+  max-height:112px!important;
+  flex:0 0 112px!important;
+  margin:0!important;
+  padding:14px 16px!important;
+  align-self:stretch!important;
+  overflow:hidden;
+}
+@media(max-width:520px){
+  .account-settings-panel .language-choice-group,
+  .account-settings-panel label.brightness-setting-control{
+    height:108px!important;
+    min-height:108px!important;
+    max-height:108px!important;
+    flex-basis:108px!important;
+    padding:12px 13px!important;
+  }
+}

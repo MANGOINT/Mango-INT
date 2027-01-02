@@ -175,8 +175,8 @@ export default function Home() {
       if (!alive) return;
       if (event === 'PASSWORD_RECOVERY') { setRecoveryMode(true); setTab('account'); setError(''); setMessage('Elegí una contraseña nueva para tu cuenta.'); }
       setUser(session?.user ?? null);
-      if (session?.user) setTimeout(() => { if (alive) void loadWorkspace(session.user.id); }, 0);
-      else { setProfile(null); setBusinesses([]); setUsers([]); setAudit([]); }
+      // El inicio de sesión ya carga el espacio desde handleAuth; evitar una segunda carga duplicada.
+      if (!session?.user) { setProfile(null); setBusinesses([]); setUsers([]); setAudit([]); }
     });
     return () => { alive = false; subscription.unsubscribe(); };
   }, []);
@@ -184,25 +184,40 @@ export default function Home() {
   async function loadWorkspace(uid: string) {
     const { data: p, error: pe } = await supabase().from('profiles').select('id,email,display_name,role').eq('id', uid).single();
     if (pe) throw pe;
-    setProfile(p as Profile);
-    const folder = (p as Profile).role === 'gm' ? `GM/${uid}/datos` : `USUARIO/${(p as Profile).email.toLowerCase()}/${uid}/datos`;
-    const { data: stored, error: fileError } = await supabase().storage.from('mango-user-files').list(folder, { limit: 100, sortBy: { column: 'created_at', order: 'desc' } });
-    if (fileError) throw fileError;
-    setFiles((stored ?? []).filter((f: any) => f.name && !f.name.startsWith('.')).map((f: any) => ({ ...f, name: f.name })) as StoredFile[]);
-    const { data: b, error: be } = await supabase().from('businesses').select('*').order('updated_at', { ascending: false });
-    if (be) throw be;
-    setBusinesses((b ?? []) as Business[]);
-    const { data: passwordEvents, error: passwordEventsError } = await supabase().from('password_change_history').select('id,user_id,source,changed_at').eq('user_id', uid).order('changed_at', { ascending: false }).limit(30);
-    if (passwordEventsError) throw passwordEventsError;
-    setPasswordHistory((passwordEvents ?? []) as PasswordChange[]);
-    if ((p as Profile).role === 'gm') {
-      const [{ data: u, error: ue }, { data: a, error: ae }] = await Promise.all([
-        supabase().from('profiles').select('id,email,display_name,role').order('created_at', { ascending: false }),
-        supabase().from('audit_logs').select('*').order('created_at', { ascending: false }).limit(1000)
-      ]);
-      if (ue) throw ue; if (ae) throw ae;
-      setUsers((u ?? []) as Profile[]); setAudit((a ?? []) as Audit[]);
-    } else { setUsers([]); setAudit([]); }
+    const currentProfile = p as Profile;
+    setProfile(currentProfile);
+    const folder = currentProfile.role === 'gm' ? `GM/${uid}/datos` : `USUARIO/${currentProfile.email.toLowerCase()}/${uid}/datos`;
+
+    // Cargar los recursos independientes en paralelo para evitar esperas de red acumuladas.
+    const [fileResult, businessResult, passwordResult, adminResult] = await Promise.all([
+      supabase().storage.from('mango-user-files').list(folder, { limit: 100, sortBy: { column: 'created_at', order: 'desc' } }),
+      supabase().from('businesses').select('*').order('updated_at', { ascending: false }),
+      supabase().from('password_change_history').select('id,user_id,source,changed_at').eq('user_id', uid).order('changed_at', { ascending: false }).limit(30),
+      currentProfile.role === 'gm'
+        ? Promise.all([
+            supabase().from('profiles').select('id,email,display_name,role').order('created_at', { ascending: false }),
+            supabase().from('audit_logs').select('*').order('created_at', { ascending: false }).limit(1000)
+          ])
+        : Promise.resolve(null)
+    ]);
+
+    if (fileResult.error) throw fileResult.error;
+    if (businessResult.error) throw businessResult.error;
+    if (passwordResult.error) throw passwordResult.error;
+    setFiles((fileResult.data ?? []).filter((file: any) => file.name && !file.name.startsWith('.')).map((file: any) => ({ ...file, name: file.name })) as StoredFile[]);
+    setBusinesses((businessResult.data ?? []) as Business[]);
+    setPasswordHistory((passwordResult.data ?? []) as PasswordChange[]);
+
+    if (adminResult) {
+      const [{ data: adminUsers, error: usersError }, { data: auditRows, error: auditError }] = adminResult;
+      if (usersError) throw usersError;
+      if (auditError) throw auditError;
+      setUsers((adminUsers ?? []) as Profile[]);
+      setAudit((auditRows ?? []) as Audit[]);
+    } else {
+      setUsers([]);
+      setAudit([]);
+    }
   }
 
   function navigateTab(next: WorkspaceTab) {

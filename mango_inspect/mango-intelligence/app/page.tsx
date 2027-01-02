@@ -353,6 +353,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [updateAvailable, setUpdateAvailable] = useState(false);
+  const [updateStatus, setUpdateStatus] = useState<'updating' | 'finished' | null>(null);
   const [welcomeScreen, setWelcomeScreen] = useState(false);
   const welcomeSessionRef = useRef<string | null>(null);
   const [message, setMessage] = useState('');
@@ -369,6 +370,16 @@ export default function Home() {
   const english = language === 'en';
   const tr = (es: string, en?: string) => translateAppText(language, es, en);
   useEffect(() => { document.documentElement.lang = language; }, [language]);
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem('mango.update-finished') === 'true') {
+        window.sessionStorage.removeItem('mango.update-finished');
+        setUpdateStatus('finished');
+        const timer = window.setTimeout(() => setUpdateStatus(null), 1300);
+        return () => window.clearTimeout(timer);
+      }
+    } catch { /* El almacenamiento de sesión puede estar deshabilitado. */ }
+  }, []);
   useEffect(() => {
     let active = true;
     const checkForUpdates = async () => {
@@ -958,6 +969,25 @@ export default function Home() {
   async function downloadFile(name: string) { if (!user || !profile) return; const folder = profile.role === 'gm' ? `GM/${user.id}/datos` : `USUARIO/${profile.email.toLowerCase()}/${user.id}/datos`; const { data, error: e } = await supabase().storage.from('mango-user-files').createSignedUrl(`${folder}/${name}`, 60); if (e) { setError(errText(e)); return; } if (data?.signedUrl) window.open(data.signedUrl, '_blank', 'noopener,noreferrer'); }
   async function removeFile(name: string) { if (!user || !profile || !window.confirm(tr('¿Eliminar este archivo?','Delete this file?'))) return; const folder = profile.role === 'gm' ? `GM/${user.id}/datos` : `USUARIO/${profile.email.toLowerCase()}/${user.id}/datos`; const { error: e } = await supabase().storage.from('mango-user-files').remove([`${folder}/${name}`]); if (e) { setError(errText(e)); return; } const { error: auditError } = await supabase().from('audit_logs').insert({ actor_id: user.id, action: 'file_delete', entity_type: 'file', entity_id: `${folder}/${name}`, details: { file_name: name } }); if (auditError) { setError(errText(auditError)); return; } await loadWorkspace(user.id); setMessage('Archivo eliminado.'); }
   async function refresh() { if (user) { setBusy(true); try { await loadWorkspace(user.id); } catch (e) { setError(errText(e)); } finally { setBusy(false); } } }
+  async function performAppUpdate() {
+    if (updateStatus === 'updating') return;
+    setError('');
+    setUpdateStatus('updating');
+    try {
+      try { window.sessionStorage.setItem('mango.update-finished', 'true'); } catch { /* El reinicio sigue siendo posible sin almacenamiento de sesión. */ }
+      if ('serviceWorker' in navigator) {
+        const registration = await navigator.serviceWorker.getRegistration();
+        if (registration) await registration.update().catch(() => undefined);
+      }
+      await fetch('/api/version', { cache: 'no-store' }).catch(() => undefined);
+      await new Promise(resolve => window.setTimeout(resolve, 900));
+      window.location.reload();
+    } catch (e) {
+      try { window.sessionStorage.removeItem('mango.update-finished'); } catch { /* Ignorar */ }
+      setUpdateStatus(null);
+      setError(errText(e));
+    }
+  }
   async function sendDatabaseExcel() {
     if (!user || !isGM) return;
     setBusy(true); setError(''); setMessage('');
@@ -985,6 +1015,7 @@ export default function Home() {
     ? ['businesses', 'files', 'map', 'account', 'users']
     : ['businesses', 'files', 'map', 'account'];
 
+  if (updateStatus) return <main className="mango-login-splash" aria-live="polite" aria-label={updateStatus === 'updating' ? tr('Actualización en proceso','Update in progress') : tr('Finalizado','Finished')}><div className="mango-login-splash-aura"/><section className="mango-login-splash-content"><Brand/><p>{updateStatus === 'updating' ? tr('Actualización en proceso','Update in progress') : tr('Finalizado','Finished')}</p></section><small className="mango-splash-version">{tr("Versión","Version")} {APP_VERSION}</small></main>;
   if (welcomeScreen) return <main className="mango-login-splash" aria-label={tr('Bienvenido a Mango Intelligence','Welcome to Mango Intelligence')}><div className="mango-login-splash-aura"/><section className="mango-login-splash-content"><Brand/><p>{tr("BIENVENIDO A MANGO", "WELCOME TO MANGO")}</p></section><small className="mango-splash-version">{tr("Versión","Version")} {APP_VERSION}</small></main>;
     if (loading) return <main className="center"><div className="loader"/><p>{tr("Cargando Mango Intelligence…", "Loading Mango Intelligence…")}</p></main>;
   if (recoveryMode) return <main className="auth-shell"><section className="auth-card"><Brand/><p className="eyebrow">{tr("ACCOUNT RECOVERY", "ACCOUNT RECOVERY")}</p><h1>{tr("Crear contraseña nueva", "Create a new password")}</h1><p className="muted">{tr("Ingresá y confirmá tu nueva contraseña para recuperar el acceso.", "Enter and confirm your new password to recover access.")}</p><form onSubmit={saveRecoveredPassword} className="stack"><label>{tr("Nueva contraseña", "New password")}<input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={8} autoComplete="new-password" placeholder={tr("Mínimo 8 caracteres","At least 8 characters")} required/></label><label>{tr("Repetir contraseña", "Repeat password")}<input type="password" value={newPasswordRepeat} onChange={e=>setNewPasswordRepeat(e.target.value)} minLength={8} autoComplete="new-password" required/></label><button className="primary" disabled={busy}>{busy?tr('Guardando…','Saving…'):tr("ACTUALIZAR CONTRASEÑA","UPDATE PASSWORD")}</button></form>{error&&<p className="alert error">{tr(error)}</p>}{message&&<p className="alert success">{tr(message)}</p>}</section></main>;
@@ -1004,7 +1035,7 @@ export default function Home() {
 
   return <main className="app-shell" onPointerDown={handleAppPointerDown} onPointerMove={handleAppPointerMove} onPointerUp={handleAppPointerUp} onPointerCancel={handleAppPointerCancel}><aside className="sidebar"><Brand/><div className="workspace-label">{tr("WORKSPACE", "WORKSPACE")}</div><nav className="mobile-nav" aria-label="Secciones de Mango Intelligence"><button className={`nav-item ${tab==='businesses'?'active':''}`} data-tab="businesses" onClick={()=>{if(navPointerMoved.current){navPointerMoved.current=false;return;}navigateTab('businesses')}}><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.7"/></svg></span> {tr('Negocios','Businesses')}</button><button className={`nav-item ${tab==='files'?'active':''}`} data-tab="files" onClick={()=>{if(navPointerMoved.current){navPointerMoved.current=false;return;}navigateTab('files')}}><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12h6M9 16h6"/></svg></span> {tr('Archivos','Files')}</button><button className={`nav-item map-nav-item ${tab==='map'?'active':''}`} data-tab="map" onClick={()=>{if(navPointerMoved.current){navPointerMoved.current=false;return;}navigateTab('map')}} aria-label={tr("Mapa de comercios","Business map")} title={tr("Mapa de comercios","Business map")}><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3.5 6 5.5-2.5 6 2.5L20.5 3v15l-5.5 2.5-6-2.5L3.5 21z"/><path d="M9 3.5v14M15 6v14"/></svg></span> {tr('Mapa','Map')}</button><button className={`nav-item ${tab==='account'?'active':''}`} data-tab="account" onClick={()=>{if(navPointerMoved.current){navPointerMoved.current=false;return;}navigateTab('account')}}><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="m19.2 13.8 1.1 1.8-2 2-1.8-1.1a7.8 7.8 0 0 1-1.5.6l-.5 2.1h-2.9l-.5-2.1a7.8 7.8 0 0 1-1.5-.6l-1.8 1.1-2-2 1.1-1.8a7.8 7.8 0 0 1-.6-1.5l-2.1-.5V9l2.1-.5a7.8 7.8 0 0 1 .6-1.5L4.8 5.2l2-2 1.8 1.1a7.8 7.8 0 0 1 1.5-.6l.5-2.1h2.9l.5 2.1a7.8 7.8 0 0 1 1.5.6l1.8-1.1 2 2-1.1 1.8a7.8 7.8 0 0 1 .6 1.5l2.1.5v2.9l-2.1.5a7.8 7.8 0 0 1-.6 1.5z" transform="translate(0 1) scale(.92)"/></svg></span> {tr('Configuración','Settings')}</button>{isGM&&<><button className={`nav-item ${tab==='users'?'active':''}`} data-tab="users" onClick={()=>{if(navPointerMoved.current){navPointerMoved.current=false;return;}navigateTab('users')}}><span className="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5v-1.2a5.5 5.5 0 0 1 11 0v1.2zM16 5.2a3.2 3.2 0 0 1 0 6.2M17 14.2a4.5 4.5 0 0 1 3.5 4.4v.9"/></svg></span> {tr('Usuarios','Users')}</button></>}</nav><div className="sidebar-bottom"><div className="avatar">{(profile?.display_name||user.email||'M').slice(0,1).toUpperCase()}</div><div className="account"><strong>{profile?.display_name||user.email}</strong><small>{isGM?tr('Administrador GM','GM Administrator'):tr('Usuario','User')}</small></div></div></aside>
     {isGM && !hiddenFloatingIcons.includes('support') && <SupportEnvelope userId={user.id} language={language}/>}
-    {floatingDrag && <div className={'floating-dismiss-zone' + (floatingDrag.active ? ' active' : '')} aria-hidden="true"><span>×</span></div>}<section className={`main-panel tab-swipe-surface ${tab==='map' ? 'map-main-panel' : ''}`} style={{ viewTransitionName: 'mango-tab', zoom: fontScale / 100 }}><header className="topbar"><div><p className="eyebrow">MANGO INTELLIGENCE / {tab==='businesses'?tr("GESTIÓN","BUSINESS"):tab==='users'?tr("ADMINISTRACIÓN","ADMINISTRATION"):tab==='activity'?tr("CONTROL","CONTROL"):tab==='files'?tr("ARCHIVOS","FILES"):tab==='map'?tr("MAPA","MAP"):tr("CUENTA","ACCOUNT")}</p><h1>{tab==='businesses'?tr("Panel de negocios","Business dashboard"):tab==='users'?tr("Administración de usuarios","User administration"):tab==='activity'?tr("Registro de actividad","Activity log"):tab==='files'?tr("Archivos privados","Private files"):tab==='map'?tr("Mapa de comercios","Business map"):tr("Mi cuenta","My account")}</h1></div><div className="top-actions"><div className="history-controls"><button className="secondary small" onClick={()=>moveTabHistory(-1)} disabled={historyIndex===0} aria-label={tr("Volver a la pestaña anterior","Go to previous tab")} title={tr("Pestaña anterior","Previous tab")}>{tr("← Anterior", "← Previous")}</button><button className="secondary small" onClick={()=>moveTabHistory(1)} disabled={historyIndex>=tabHistory.length-1} aria-label={tr("Ir a la pestaña siguiente","Go to next tab")} title={tr("Pestaña siguiente","Next tab")}>{tr("Siguiente →", "Next →")}</button></div><span className={`role-pill ${isGM?'gm':''}`}>{isGM?'GM ACCESS':'STANDARD'}</span><button className={updateAvailable ? "secondary small update-available" : "secondary small"} onClick={()=>updateAvailable ? window.location.reload() : void refresh()} disabled={busy}>{tr("Actualizar", "Refresh")}</button></div></header>
+    {floatingDrag && <div className={'floating-dismiss-zone' + (floatingDrag.active ? ' active' : '')} aria-hidden="true"><span>×</span></div>}<section className={`main-panel tab-swipe-surface ${tab==='map' ? 'map-main-panel' : ''}`} style={{ viewTransitionName: 'mango-tab', zoom: fontScale / 100 }}><header className="topbar"><div><p className="eyebrow">MANGO INTELLIGENCE / {tab==='businesses'?tr("GESTIÓN","BUSINESS"):tab==='users'?tr("ADMINISTRACIÓN","ADMINISTRATION"):tab==='activity'?tr("CONTROL","CONTROL"):tab==='files'?tr("ARCHIVOS","FILES"):tab==='map'?tr("MAPA","MAP"):tr("CUENTA","ACCOUNT")}</p><h1>{tab==='businesses'?tr("Panel de negocios","Business dashboard"):tab==='users'?tr("Administración de usuarios","User administration"):tab==='activity'?tr("Registro de actividad","Activity log"):tab==='files'?tr("Archivos privados","Private files"):tab==='map'?tr("Mapa de comercios","Business map"):tr("Mi cuenta","My account")}</h1></div><div className="top-actions"><div className="history-controls"><button className="secondary small" onClick={()=>moveTabHistory(-1)} disabled={historyIndex===0} aria-label={tr("Volver a la pestaña anterior","Go to previous tab")} title={tr("Pestaña anterior","Previous tab")}>{tr("← Anterior", "← Previous")}</button><button className="secondary small" onClick={()=>moveTabHistory(1)} disabled={historyIndex>=tabHistory.length-1} aria-label={tr("Ir a la pestaña siguiente","Go to next tab")} title={tr("Pestaña siguiente","Next tab")}>{tr("Siguiente →", "Next →")}</button></div><span className={`role-pill ${isGM?'gm':''}`}>{isGM?'GM ACCESS':'STANDARD'}</span><button className={updateAvailable ? "secondary small update-available" : "secondary small"} onClick={()=>void performAppUpdate()} disabled={updateStatus === 'updating' || busy}>{tr("Actualizar", "Refresh")}</button></div></header>
       {error&&<p className="alert error" >{tr(error)}</p>}{message&&<p className="alert success">{tr(message)}</p>}
       {tab==='map'&&<MapPanel businesses={activeBusinesses} onRefresh={refresh} userId={user.id} isGM={isGM} language={language}/>}
       

@@ -9,6 +9,14 @@ Mango Intelligence está preparada como aplicación web progresiva (PWA). En iPh
 En Vercel configurar estas variables de entorno para Production, Preview y Development:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+ 
+Para habilitar la opción de recibir por correo una copia de cada respuesta de cuestionario, configurar también en Vercel (Production, Preview y Development):
+- `SUPABASE_SERVICE_ROLE_KEY` (o `SUPABASE_SECRET_KEY`): clave secreta de servidor, nunca exponerla al navegador.
+- `RESEND_API_KEY`: clave API de Resend.
+- `MANGO_MAIL_FROM`: remitente verificado en Resend, usando el nombre y la dirección aprobados para Mango.
+
+No anteponer `NEXT_PUBLIC_` a ninguna de estas claves secretas. Sin estas tres variables, las respuestas se guardan en el Historial de formularios, pero no se envía el correo.
+
 
 No incluir nunca una clave `service_role` o `sb_secret` en el frontend.
 

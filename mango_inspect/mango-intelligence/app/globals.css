@@ -1401,3 +1401,170 @@ html,body{background:var(--bg);color:var(--text)}
 
 /* Keep touch gestures available for the two dismissible floating shortcuts. */
 .gm-support-envelope,.mango-assistant-launcher{touch-action:none!important;-webkit-user-select:none;user-select:none}
+
+
+/* Main controls: larger, rounded iOS-inspired touch targets. */
+.primary,.secondary,.business-tool-card,.category-count-button,.category-option,.active-business-item,.create-business-button,.account-logout-button{
+  min-height:50px;
+  border-radius:18px;
+  font-weight:750;
+}
+.primary{
+  padding:16px 23px;
+  font-size:14px;
+  border-radius:19px;
+  box-shadow:0 8px 22px rgba(226,111,32,.22),inset 0 1px 0 rgba(255,255,255,.3);
+}
+.secondary{padding:14px 20px;border-radius:18px}
+.business-tool-card{
+  min-height:88px;
+  padding:18px 20px;
+  border-radius:22px;
+  box-shadow:0 7px 20px rgba(202,104,37,.09);
+}
+.category-count-button{min-height:104px;padding:18px;border-radius:21px}
+.category-option,.active-business-item{padding:14px 17px;border-radius:17px}
+.nav-item{min-height:50px;border-radius:17px;padding:14px 16px;font-weight:700}
+.primary:hover,.secondary:hover,.business-tool-card:hover,.category-count-button:hover{transform:none}
+.primary:active,.secondary:active,.business-tool-card:active,.category-count-button:active,.nav-item:active{transform:none!important;filter:brightness(.98)}
+button{ -webkit-tap-highlight-color:transparent; }
+
+/* Light theme: orange-family palette throughout, with warm contrast for legibility. */
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#fff7ef;
+  --panel:#ffead8;
+  --panel2:#ffdfc2;
+  --line:#f0bd91;
+  --muted:#a65a20;
+  --text:#98470e;
+  --orange:#ed812d;
+  --orange2:#c9651d;
+  --green:#c9651d;
+  --red:#c9651d;
+}
+:root[data-theme="light"] body,
+:root[data-theme="light"] .app-shell{
+  background-color:#fff7ef;
+  color:#98470e;
+}
+:root[data-theme="light"] .sidebar{
+  background:linear-gradient(180deg,#fff0e2,#ffe4ce);
+  border-color:#efbd91;
+}
+:root[data-theme="light"] .panel,
+:root[data-theme="light"] .stat-card,
+:root[data-theme="light"] .category-stats,
+:root[data-theme="light"] .business-create-card,
+:root[data-theme="light"] .business-form-card,
+:root[data-theme="light"] .auth-card,
+:root[data-theme="light"] .business-detail-card{
+  background:#ffead8;
+  color:#98470e;
+  border-color:#efbd91;
+  box-shadow:0 7px 22px rgba(198,94,28,.09);
+}
+:root[data-theme="light"] .topbar h1,
+:root[data-theme="light"] .panel-heading h2,
+:root[data-theme="light"] .main-panel h1,
+:root[data-theme="light"] .main-panel h2,
+:root[data-theme="light"] .main-panel h3,
+:root[data-theme="light"] .main-panel strong,
+:root[data-theme="light"] .main-panel label,
+:root[data-theme="light"] .main-panel td,
+:root[data-theme="light"] .main-panel th,
+:root[data-theme="light"] .business-info p,
+:root[data-theme="light"] .business-info small,
+:root[data-theme="light"] .muted,
+:root[data-theme="light"] .empty,
+:root[data-theme="light"] .footer,
+:root[data-theme="light"] .workspace-label,
+:root[data-theme="light"] .account small{
+  color:#a65317;
+}
+:root[data-theme="light"] .nav-item{color:#b45a19}
+:root[data-theme="light"] .nav-item.active{
+  background:linear-gradient(135deg,#ffbd83,#f28a3c);
+  color:#873b09;
+  box-shadow:0 5px 16px rgba(219,105,31,.18);
+}
+:root[data-theme="light"] .secondary,
+:root[data-theme="light"] .category-count,
+:root[data-theme="light"] .category-option:not(.selected),
+:root[data-theme="light"] .active-business-item,
+:root[data-theme="light"] .search,
+:root[data-theme="light"] input,
+:root[data-theme="light"] textarea,
+:root[data-theme="light"] select,
+:root[data-theme="light"] .interface-settings,
+:root[data-theme="light"] .password-history,
+:root[data-theme="light"] .support-area,
+:root[data-theme="light"] .count,
+:root[data-theme="light"] .role-pill{
+  background:rgba(255,190,137,.28);
+  border-color:#edbd93;
+  color:#98470e;
+}
+:root[data-theme="light"] .secondary{background:#ffdbbd;color:#98470e;border-color:#eeb488}
+:root[data-theme="light"] .primary,
+:root[data-theme="light"] .category-option.selected,
+:root[data-theme="light"] .category-count-button.selected{
+  background:linear-gradient(120deg,#ffb16f,#ed812d);
+  color:#873b09;
+  border-color:#e77c30;
+}
+:root[data-theme="light"] .business-icon,
+:root[data-theme="light"] .plus,
+:root[data-theme="light"] .avatar,
+:root[data-theme="light"] .business-tool-icon,
+:root[data-theme="light"] .business-tool-arrow,
+:root[data-theme="light"] .theme-preview{
+  background:#ffd6b2;
+  color:#a34b10;
+}
+:root[data-theme="light"] .business-tags span,
+:root[data-theme="light"] .business-tags .interest-yes,
+:root[data-theme="light"] .business-tags .interest-no,
+:root[data-theme="light"] .business-tags .interest-pending,
+:root[data-theme="light"] .active-label,
+:root[data-theme="light"] .role-pill.gm{
+  background:#ffdbbd;
+  color:#a34b10;
+  border-color:#efbd91;
+}
+:root[data-theme="light"] .stack label,
+:root[data-theme="light"] .auth-card h1,
+:root[data-theme="light"] .business-form-card h1,
+:root[data-theme="light"] .eyebrow,
+:root[data-theme="light"] .fine,
+:root[data-theme="light"] .mono,
+:root[data-theme="light"] .icon-button{color:#a65317}
+:root[data-theme="light"] .stack input,
+:root[data-theme="light"] .stack textarea,
+:root[data-theme="light"] .search,
+:root[data-theme="light"] input,
+:root[data-theme="light"] textarea,
+:root[data-theme="light"] select{
+  background:#fff8f1;
+  color:#98470e;
+  border-color:#edbd93;
+}
+:root[data-theme="light"] input::placeholder,
+:root[data-theme="light"] textarea::placeholder{color:#c17b49}
+:root[data-theme="light"] .auth-shell,
+:root[data-theme="light"] .business-page{
+  background:linear-gradient(145deg,#fff7ef,#ffe8d5);
+}
+:root[data-theme="light"] .business-row,
+:root[data-theme="light"] .table-wrap td,
+:root[data-theme="light"] .table-wrap th,
+:root[data-theme="light"] .sidebar-bottom,
+:root[data-theme="light"] .fine{border-color:#efc29e}
+:root[data-theme="light"] .error,
+:root[data-theme="light"] .success{background:#ffe0c7;color:#98470e;border-color:#eeb488}
+:root[data-theme="light"] .business-detail-grid strong,
+:root[data-theme="light"] .business-detail-grid small,
+:root[data-theme="light"] .active-label{color:#a65317}
+:root[data-theme="light"] .mango-assistant-chat{background:#ffead8;color:#98470e;border-color:#efbd91}
+:root[data-theme="light"] .mango-assistant-messages p{background:#ffdbbd;color:#98470e}
+:root[data-theme="light"] .mango-assistant-chat header button{color:#a65317}

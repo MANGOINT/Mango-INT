@@ -1094,3 +1094,40 @@ html,body{background:var(--bg);color:var(--text)}
 :root[data-range-dragging="true"] .app-shell {
   touch-action: none !important;
 }
+
+
+/* Transición de bienvenida después de autenticar: acompaña la carga sin bloquearla. */
+.mango-login-splash{
+  position:fixed;inset:0;z-index:20000;display:grid;place-items:center;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(238,126,43,.12),transparent 34%),
+    radial-gradient(ellipse at 50% 55%,rgba(255,255,255,.035),transparent 55%),
+    #09090d;
+  animation:mango-splash-reveal .34s ease-out both;
+}
+.mango-login-splash-aura{
+  position:absolute;width:min(72vw,420px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,rgba(245,145,65,.16) 0%,rgba(245,145,65,.055) 36%,transparent 70%);
+  filter:blur(15px);animation:mango-splash-aura 1.15s ease-in-out infinite;
+}
+.mango-login-splash-content{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;
+  animation:mango-splash-brand 1.25s cubic-bezier(.2,.72,.2,1) both;
+}
+.mango-login-splash-content .brand{
+  transform:scale(1.28);transform-origin:center;
+  filter:drop-shadow(0 0 12px rgba(255,157,77,.25));
+  animation:mango-splash-pulse 1.05s ease-in-out infinite;
+}
+.mango-login-splash-content>p{
+  margin:18px 0 0;color:rgba(244,188,137,.66);font-size:9px;font-weight:750;
+  letter-spacing:.32em;text-indent:.32em;
+}
+@keyframes mango-splash-reveal{from{opacity:0}to{opacity:1}}
+@keyframes mango-splash-aura{0%,100%{opacity:.42;transform:scale(.88)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes mango-splash-pulse{0%,100%{filter:drop-shadow(0 0 8px rgba(255,157,77,.2));transform:scale(1.25)}50%{filter:drop-shadow(0 0 22px rgba(255,157,77,.62));transform:scale(1.32)}}
+@keyframes mango-splash-brand{0%{opacity:0;transform:translateY(9px) scale(.94);filter:blur(7px)}22%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}78%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}100%{opacity:0;transform:translateY(-5px) scale(1.035);filter:blur(5px)}}
+@media(prefers-reduced-motion:reduce){
+  .mango-login-splash,.mango-login-splash-aura,.mango-login-splash-content,.mango-login-splash-content .brand{animation:none!important}
+  .mango-login-splash-content{opacity:1}
+}

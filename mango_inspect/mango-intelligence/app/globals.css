@@ -1139,3 +1139,55 @@ html,body{background:var(--bg);color:var(--text)}
 }
 
 .map-location-controls{position:absolute;top:12px;right:12px;z-index:600;display:flex;align-items:center;gap:9px;max-width:calc(100% - 24px);padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel) 92%,transparent);box-shadow:0 6px 20px #0002;backdrop-filter:blur(10px)}.map-location-button{padding:8px 11px;border:0;border-radius:9px;background:linear-gradient(115deg,#ffc078,#ed8736);color:#39200f;font-size:11px;font-weight:800;white-space:nowrap}.map-location-controls>span{font-size:10px;color:var(--text)}.map-location-status{position:absolute;z-index:600;right:12px;top:66px;max-width:calc(100% - 24px);padding:7px 10px;border-radius:9px;background:color-mix(in srgb,var(--panel) 92%,transparent);color:var(--muted);font-size:10px;box-shadow:0 4px 14px #0002}@media(max-width:600px){.map-location-controls{top:10px;left:10px;right:10px;max-width:none;justify-content:space-between;gap:6px;padding:7px}.map-location-button{font-size:10px;padding:8px}.map-location-controls>span{font-size:9px}.map-location-status{top:60px;left:10px;right:10px;max-width:none}}
+
+
+/* Mango dark theme: preserve rich color; subtle warm ambient depth, no white screen wash. */
+:root:not([data-theme="light"]) {
+  --bg: #15120f;
+  --panel: #201a16;
+  --panel2: #2a211a;
+  --line: #493528;
+  --muted: #b5a496;
+  --text: #f5eee7;
+}
+:root:not([data-theme="light"]) body {
+  background-color: var(--bg) !important;
+  background-image:
+    radial-gradient(ellipse at 12% 8%, rgba(201, 104, 39, .16), transparent 42%),
+    radial-gradient(ellipse at 88% 78%, rgba(122, 54, 37, .13), transparent 40%),
+    linear-gradient(145deg, #1c1713 0%, #15120f 58%, #1b1512 100%) !important;
+  background-attachment: fixed;
+}
+/* Remove the previous white overlay that washed out the palette. */
+:root:not([data-theme="light"]) body::after {
+  content: none !important;
+  display: none !important;
+}
+:root:not([data-theme="light"]) .app-shell {
+  background: transparent;
+}
+:root:not([data-theme="light"]) .sidebar {
+  background: rgba(27, 22, 18, .94);
+  border-color: rgba(218, 139, 83, .16);
+}
+:root:not([data-theme="light"]) .stat-card,
+:root:not([data-theme="light"]) .panel,
+:root:not([data-theme="light"]) .category-stats,
+:root:not([data-theme="light"]) .interface-settings,
+:root:not([data-theme="light"]) .password-history {
+  background: linear-gradient(145deg, rgba(43, 31, 23, .96), rgba(29, 24, 20, .97)) !important;
+  border-color: rgba(222, 142, 83, .22);
+  box-shadow: 0 9px 26px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 206, 157, .035);
+}
+:root:not([data-theme="light"]) .business-create-card,
+:root:not([data-theme="light"]) .questionnaires-hub-card {
+  background: linear-gradient(125deg, rgba(73, 43, 25, .92), rgba(32, 25, 21, .97) 72%);
+  border-color: rgba(239, 151, 81, .34);
+}
+:root:not([data-theme="light"]) .nav-item.active {
+  background: linear-gradient(110deg, rgba(196, 105, 43, .24), rgba(111, 61, 35, .24));
+  color: #ffc184;
+}
+:root:not([data-theme="light"]) .brand-mark {
+  box-shadow: 0 3px 12px rgba(225, 119, 47, .16);
+}

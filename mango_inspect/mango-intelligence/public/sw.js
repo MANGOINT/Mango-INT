@@ -1,4 +1,4 @@
-const CACHE = 'mango-intelligence-v5';
+const CACHE = 'mango-intelligence-v6';
 const APP_SHELL = '/';
 const STATIC_PREFIX = '/_next/static/';
 

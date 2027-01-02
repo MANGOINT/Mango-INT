@@ -132,14 +132,19 @@ export default function Home() {
       return '#' + a.map((part, index) => Math.round(parseInt(part, 16) + (parseInt(b[index], 16) - parseInt(part, 16)) * amount).toString(16).padStart(2, '0')).join('');
     };
     if (theme === 'dark') {
-      const amount = Math.max(0, Math.min(1, darkBrightness / 100)) * 0.72;
-      root.style.setProperty('--bg', mix('#101014', '#292932', amount));
-      root.style.setProperty('--panel', mix('#19191f', '#33333d', amount));
-      root.style.setProperty('--panel2', mix('#22222a', '#40404b', amount));
+      const level = Math.max(0, Math.min(100, darkBrightness)) / 100;
+      const amount = level * 0.96;
+      root.style.setProperty('--bg', mix('#09090d', '#555563', amount));
+      root.style.setProperty('--panel', mix('#14141a', '#62626e', amount));
+      root.style.setProperty('--panel2', mix('#1c1c24', '#70707c', amount));
+      root.style.setProperty('--mango-brightness-overlay', String(level * 0.20));
+      root.style.setProperty('--mango-brightness-glow', String(level));
     } else {
       root.style.removeProperty('--bg');
       root.style.removeProperty('--panel');
       root.style.removeProperty('--panel2');
+      root.style.removeProperty('--mango-brightness-overlay');
+      root.style.removeProperty('--mango-brightness-glow');
     }
     try { window.localStorage.setItem('mango.dark-brightness', String(darkBrightness)); } catch { /* Preferencia no persistible. */ }
   }, [theme, darkBrightness]);

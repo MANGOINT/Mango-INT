@@ -29,6 +29,7 @@ export default function QuestionnairesPanel({userId,displayName,isGM}:{userId:st
   finally{setLoading(false);}
  },[userId,isGM]);
  useEffect(()=>{void load();},[load]);
+ useEffect(()=>{const filter=isGM?undefined:`owner_id=eq.${userId}`;const channel=db().channel('mango-questionnaire-responses-'+userId).on('postgres_changes',{event:'INSERT',schema:'public',table:'questionnaire_responses',...(filter?{filter}:{})},()=>{void load();}).subscribe();return()=>{void db().removeChannel(channel);};},[load,userId,isGM]);
  useEffect(()=>{const refreshOnReturn=()=>{if(document.visibilityState==='visible')void load();};window.addEventListener('focus',refreshOnReturn);document.addEventListener('visibilitychange',refreshOnReturn);return()=>{window.removeEventListener('focus',refreshOnReturn);document.removeEventListener('visibilitychange',refreshOnReturn);};},[load]);
  const active=useMemo(()=>forms.filter(f=>!f.archived_at&&f.owner_id===userId),[forms,userId]);
  const myResponses=useMemo(()=>responses.filter(r=>r.owner_id===userId),[responses,userId]);

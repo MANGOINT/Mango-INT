@@ -37,7 +37,7 @@ function loadLeaflet(): Promise<void> {
     script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
     script.async = true;
     script.onload = () => resolve();
-    script.onerror = () => { delete w.__mangoLeafletPromise; reject(new Error('No se pudo cargar Leaflet. Revisá tu conexión a internet.')); };
+    script.onerror = () => { delete w.__mangoLeafletPromise; reject(new Error(tr("No se pudo cargar Leaflet. Revisá tu conexión a internet.", "Could not load Leaflet. Check your internet connection."))); };
     document.head.appendChild(script);
   });
   return w.__mangoLeafletPromise;
@@ -51,11 +51,11 @@ function popupContent(business: Business) {
   title.style.cssText = 'display:block;font-size:15px;margin-bottom:7px';
   root.appendChild(title);
   const rows = [
-    ['Rubro', (business.categories || []).join(' · ') || 'No informado'],
-    ['Dirección', business.address || 'No informada'],
-    ['Representante', business.representative_name || 'No informado'],
-    ['Teléfono', business.contact_phone || 'No informado'],
-    ['Observaciones', business.description || 'Sin observaciones'],
+    [tr("Rubro", "Category"), (business.categories || []).join(' · ') || tr("No informado", "Not provided")],
+    [tr("Dirección", "Address"), business.address || tr("No informada", "Not provided")],
+    [tr("Representante", "Representative"), business.representative_name || tr("No informado", "Not provided")],
+    [tr("Teléfono", "Phone"), business.contact_phone || tr("No informado", "Not provided")],
+    [tr("Observaciones", "Notes"), business.description || tr("Sin observaciones", "No notes")],
   ];
   rows.forEach(([label, value]) => {
     const line = document.createElement('div');
@@ -86,7 +86,10 @@ async function geocodeAddress(address: string): Promise<[number, number] | null>
   return point;
 }
 
-export default function MapPanel({ businesses, onRefresh, userId, isGM }: { businesses: Business[]; onRefresh: () => Promise<void>; userId:string; isGM:boolean }) {
+export default function MapPanel({ businesses, onRefresh, userId, isGM, language }: { businesses: Business[]; onRefresh: () => Promise<void>; userId:string; isGM:boolean; language:'es'|'en' }) {
+  const english=language==='en';
+  const words:Record<string,string>={"Rubro":"Category","Dirección":"Address","Representante":"Representative","Teléfono":"Phone","Observaciones":"Notes","No informado":"Not provided","No informada":"Not provided","Sin observaciones":"No notes","No se pudo cargar Leaflet. Revisá tu conexión a internet.":"Could not load Leaflet. Check your internet connection.","No se pudo iniciar el mapa.":"Could not start the map.","No se pudieron cargar las ubicaciones compartidas.":"Could not load shared locations.","No se pudo actualizar tu ubicación.":"Could not update your location.","Tu ubicación está compartida mientras usás el mapa.":"Your location is shared while you use the map.","Este dispositivo no permite compartir ubicación.":"This device does not support location sharing.","Solicitando permiso de ubicación…":"Requesting location permission…","Permiso de ubicación denegado. Podés habilitarlo desde los ajustes del dispositivo.":"Location permission denied. You can enable it in your device settings.","No se pudo obtener tu ubicación. Intentá nuevamente.":"Could not get your location. Please try again.","Dejaste de compartir tu ubicación.":"You stopped sharing your location.","Filtrar comercios por categoría":"Filter businesses by category","Dejar de compartir ubicación":"Stop sharing location","Compartir mi ubicación":"Share my location","usuario(s) activos en el mapa":"active user(s) on the map","Ubicación activa":"Location active","Tu ubicación no está compartida":"Your location is not shared","Ubicando comercios…":"Locating businesses…","Todavía no hay comercios interesados.":"There are no interested businesses yet.","comercios interesados":"interested businesses","comercio(s) sin dirección cargada.":"business(es) without an address."};
+  const tr=(es:string,en?:string)=>english?(en||words[es]||es):es;
   const mapElement = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap>(null);
   const markerLayerRef = useRef<LeafletMap>(null);
@@ -119,7 +122,7 @@ export default function MapPanel({ businesses, onRefresh, userId, isGM }: { busi
       setMapReady(true);
       window.setTimeout(() => map.invalidateSize(), 100);
     }).catch(error => {
-      if (!cancelled) setMapError(error instanceof Error ? error.message : 'No se pudo iniciar el mapa.');
+      if (!cancelled) setMapError(error instanceof Error ? error.message : tr("No se pudo iniciar el mapa.", "Could not start the map."));
     });
     return () => { cancelled = true; };
   }, []);
@@ -172,13 +175,13 @@ export default function MapPanel({ businesses, onRefresh, userId, isGM }: { busi
     return () => { cancelled = true; };
   }, [businesses, mapReady, selectedCategories]);
 
-  useEffect(()=>{if(!mapReady)return;let alive=true;const loadUserLocations=async()=>{const cutoff=new Date(Date.now()-10*60*1000).toISOString();const {data,error}=await getSupabase().from('user_locations').select('user_id,latitude,longitude,accuracy_meters,updated_at').gte('updated_at',cutoff);if(!alive)return;if(error){setLocationStatus('No se pudieron cargar las ubicaciones compartidas.');return;}const rows=(data||[]) as UserLocation[];setUserLocations(rows);if(rows.length){const {data:profiles}=await getSupabase().from('profiles').select('id,display_name,email').in('id',rows.map(x=>x.user_id));if(alive)setUserProfiles((profiles||[]) as UserProfile[]);}else setUserProfiles([]);};void loadUserLocations();const channel=getSupabase().channel('mango-map-user-locations').on('postgres_changes',{event:'*',schema:'public',table:'user_locations'},()=>{void loadUserLocations();}).subscribe();return()=>{alive=false;void getSupabase().removeChannel(channel);};},[mapReady,isGM,userId]);
+  useEffect(()=>{if(!mapReady)return;let alive=true;const loadUserLocations=async()=>{const cutoff=new Date(Date.now()-10*60*1000).toISOString();const {data,error}=await getSupabase().from('user_locations').select('user_id,latitude,longitude,accuracy_meters,updated_at').gte('updated_at',cutoff);if(!alive)return;if(error){setLocationStatus(tr("No se pudieron cargar las ubicaciones compartidas.", "Could not load shared locations."));return;}const rows=(data||[]) as UserLocation[];setUserLocations(rows);if(rows.length){const {data:profiles}=await getSupabase().from('profiles').select('id,display_name,email').in('id',rows.map(x=>x.user_id));if(alive)setUserProfiles((profiles||[]) as UserProfile[]);}else setUserProfiles([]);};void loadUserLocations();const channel=getSupabase().channel('mango-map-user-locations').on('postgres_changes',{event:'*',schema:'public',table:'user_locations'},()=>{void loadUserLocations();}).subscribe();return()=>{alive=false;void getSupabase().removeChannel(channel);};},[mapReady,isGM,userId]);
 
   useEffect(()=>{if(!mapReady||!mapRef.current||!userLayerRef.current)return;const L=(window as any).L;const layer=userLayerRef.current;layer.clearLayers();const points:[number,number][]=[];userLocations.forEach(loc=>{const profile=userProfiles.find(p=>p.id===loc.user_id);const label=profile?.display_name||profile?.email||'Usuario activo';const marker=L.circleMarker([loc.latitude,loc.longitude],{radius:9,color:'#ffffff',weight:2,fillColor:'#45b985',fillOpacity:1}).addTo(layer);marker.bindTooltip('● '+label);const popup=document.createElement('div');popup.style.cssText='font:13px Arial,sans-serif;color:#20251f';const strong=document.createElement('strong');strong.textContent=label;const detail=document.createElement('p');detail.textContent='Ubicación compartida · '+new Date(loc.updated_at).toLocaleTimeString('es-AR');popup.append(strong,detail);marker.bindPopup(popup);points.push([loc.latitude,loc.longitude]);});if(points.length===1)mapRef.current.setView(points[0],14);else if(points.length>1)mapRef.current.fitBounds(L.latLngBounds(points),{padding:[32,32],maxZoom:14});},[mapReady,userLocations,userProfiles]);
 
-  const saveCurrentLocation=(position:GeolocationPosition)=>{const value={latitude:position.coords.latitude,longitude:position.coords.longitude,accuracy_meters:position.coords.accuracy||null};lastPositionRef.current=value;void getSupabase().from('user_locations').upsert({user_id:userId,...value,updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(({error})=>{if(error)setLocationStatus('No se pudo actualizar tu ubicación.');else setLocationStatus('Tu ubicación está compartida mientras usás el mapa.');});};
-  const startLocationSharing=()=>{if(!navigator.geolocation){setLocationStatus('Este dispositivo no permite compartir ubicación.');return;}setLocationStatus('Solicitando permiso de ubicación…');navigator.geolocation.getCurrentPosition(position=>{saveCurrentLocation(position);setLocationSharing(true);if(watchRef.current!==null)navigator.geolocation.clearWatch(watchRef.current);watchRef.current=navigator.geolocation.watchPosition(saveCurrentLocation,error=>setLocationStatus(error.message||'No se pudo actualizar la ubicación.'),{enableHighAccuracy:true,maximumAge:15000,timeout:20000});if(intervalRef.current!==null)window.clearInterval(intervalRef.current);intervalRef.current=window.setInterval(()=>{if(lastPositionRef.current)void getSupabase().from('user_locations').upsert({user_id:userId,...lastPositionRef.current,updated_at:new Date().toISOString()},{onConflict:'user_id'});},60000);},error=>setLocationStatus(error.code===1?'Permiso de ubicación denegado. Podés habilitarlo desde los ajustes del dispositivo.':'No se pudo obtener tu ubicación. Intentá nuevamente.'),{enableHighAccuracy:true,maximumAge:10000,timeout:20000});};
-  const stopLocationSharing=()=>{if(watchRef.current!==null&&navigator.geolocation)navigator.geolocation.clearWatch(watchRef.current);watchRef.current=null;if(intervalRef.current!==null)window.clearInterval(intervalRef.current);intervalRef.current=null;lastPositionRef.current=null;setLocationSharing(false);setLocationStatus('Dejaste de compartir tu ubicación.');void getSupabase().from('user_locations').delete().eq('user_id',userId);};
+  const saveCurrentLocation=(position:GeolocationPosition)=>{const value={latitude:position.coords.latitude,longitude:position.coords.longitude,accuracy_meters:position.coords.accuracy||null};lastPositionRef.current=value;void getSupabase().from('user_locations').upsert({user_id:userId,...value,updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(({error})=>{if(error)setLocationStatus(tr("No se pudo actualizar tu ubicación.", "Could not update your location."));else setLocationStatus(tr("Tu ubicación está compartida mientras usás el mapa.", "Your location is shared while you use the map."));});};
+  const startLocationSharing=()=>{if(!navigator.geolocation){setLocationStatus(tr("Este dispositivo no permite compartir ubicación.", "This device does not support location sharing."));return;}setLocationStatus(tr("Solicitando permiso de ubicación…", "Requesting location permission…"));navigator.geolocation.getCurrentPosition(position=>{saveCurrentLocation(position);setLocationSharing(true);if(watchRef.current!==null)navigator.geolocation.clearWatch(watchRef.current);watchRef.current=navigator.geolocation.watchPosition(saveCurrentLocation,error=>setLocationStatus(error.message||'No se pudo actualizar la ubicación.'),{enableHighAccuracy:true,maximumAge:15000,timeout:20000});if(intervalRef.current!==null)window.clearInterval(intervalRef.current);intervalRef.current=window.setInterval(()=>{if(lastPositionRef.current)void getSupabase().from('user_locations').upsert({user_id:userId,...lastPositionRef.current,updated_at:new Date().toISOString()},{onConflict:'user_id'});},60000);},error=>setLocationStatus(error.code===1?tr("Permiso de ubicación denegado. Podés habilitarlo desde los ajustes del dispositivo.", "Location permission denied. You can enable it in your device settings."):tr("No se pudo obtener tu ubicación. Intentá nuevamente.", "Could not get your location. Please try again.")),{enableHighAccuracy:true,maximumAge:10000,timeout:20000});};
+  const stopLocationSharing=()=>{if(watchRef.current!==null&&navigator.geolocation)navigator.geolocation.clearWatch(watchRef.current);watchRef.current=null;if(intervalRef.current!==null)window.clearInterval(intervalRef.current);intervalRef.current=null;lastPositionRef.current=null;setLocationSharing(false);setLocationStatus(tr("Dejaste de compartir tu ubicación.", "You stopped sharing your location."));void getSupabase().from('user_locations').delete().eq('user_id',userId);};
   useEffect(()=>()=>{if(watchRef.current!==null&&navigator.geolocation)navigator.geolocation.clearWatch(watchRef.current);if(intervalRef.current!==null)window.clearInterval(intervalRef.current);void getSupabase().from('user_locations').delete().eq('user_id',userId);},[userId]);
 
   useEffect(() => {
@@ -207,14 +210,14 @@ export default function MapPanel({ businesses, onRefresh, userId, isGM }: { busi
             style={{ '--category-color': style.color } as React.CSSProperties}
             aria-pressed={selected}
             onClick={() => toggleCategory(category)}
-          ><i>{style.emoji}</i><span>{category}</span></button>;
+          ><i>{style.emoji}</i><span>{tr(category, ({'Educación':'Education','Gastronomía':'Food & dining','Indumentaria':'Clothing','Salud':'Health','Cosméticos':'Cosmetics','Deporte':'Sports','Otros':'Other'} as Record<string,string>)[category])}</span></button>;
         })}
       </div>
       <div ref={mapElement} className="osm-map-canvas" role="application" aria-label="Mapa OpenStreetMap de comercios interesados" />
-      <div className="map-location-controls"><button type="button" className="map-location-button" onClick={locationSharing?stopLocationSharing:startLocationSharing}>{locationSharing?'Dejar de compartir ubicación':'Compartir mi ubicación'}</button><span>{isGM?`${userLocations.length} usuario(s) activos en el mapa`:locationSharing?'Ubicación activa':'Tu ubicación no está compartida'}</span></div>
+      <div className="map-location-controls"><button type="button" className="map-location-button" onClick={locationSharing?stopLocationSharing:startLocationSharing}>{locationSharing?tr("Dejar de compartir ubicación", "Stop sharing location"):tr("Compartir mi ubicación", "Share my location")}</button><span>{isGM?`${userLocations.length} usuario(s) activos en el mapa`:locationSharing?tr("Ubicación activa", "Location active"):tr("Tu ubicación no está compartida", "Your location is not shared")}</span></div>
       {locationStatus&&<div className="map-location-status" aria-live="polite">{locationStatus}</div>}
       <div className="map-floating-status" aria-live="polite">
-        {geocoding ? 'Ubicando comercios…' : businesses.length === 0 ? 'Todavía no hay comercios interesados.' : selectedCategories.length ? `Filtro: ${selectedCategories.join(' · ')}` : `${businesses.length} comercios interesados`}
+        {geocoding ? tr("Ubicando comercios…", "Locating businesses…") : businesses.length === 0 ? tr("Todavía no hay comercios interesados.", "There are no interested businesses yet.") : selectedCategories.length ? `Filtro: ${selectedCategories.join(' · ')}` : `${businesses.length} comercios interesados`}
       </div>
       {withoutAddress > 0 && <div className="map-floating-note">{withoutAddress} comercio(s) sin dirección cargada.</div>}
       <div className="map-attribution-note">© OpenStreetMap contributors</div>

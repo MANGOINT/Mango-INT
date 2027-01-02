@@ -188,6 +188,105 @@ const APP_UI_EN: Record<string,string> = {
   "Entrá en Archivos para subir, descargar o eliminar documentos guardados en tu espacio.": "Open Files to upload, download, or delete documents in your workspace.",
   "Desde Mi cuenta podés cambiar tu contraseña. Si no podés ingresar, usá Olvidé mi contraseña en la pantalla de acceso.": "You can change your password in My Account. If you cannot sign in, use Forgot password on the sign-in screen.",
   "Puedo responder únicamente consultas básicas sobre cómo usar Mango: Negocios, Cuestionarios, Mapa, Archivos, Mi cuenta y configuración.": "I can answer basic questions about using Mango: Businesses, Questionnaires, Map, Files, My Account, and settings."
+  "Bienvenido a Mango Intelligence": "Welcome to Mango Intelligence",
+  "BIENVENIDO A MANGO": "WELCOME TO MANGO",
+  "Versión": "Version",
+  "ACCOUNT RECOVERY": "ACCOUNT RECOVERY",
+  "Guardando…": "Saving…",
+  "INTELLIGENCE PLATFORM": "INTELLIGENCE PLATFORM",
+  "Bienvenido de nuevo": "Welcome back",
+  "nombre@empresa.com": "name@company.com",
+  "Enviando…": "Sending…",
+  "Nombre y apellido": "Full name",
+  "Procesando…": "Processing…",
+  "Ingresar": "Sign in",
+  "Crear una cuenta": "Create an account",
+  "Volver a ingresar": "Back to sign in",
+  "WORKSPACE": "WORKSPACE",
+  "Negocios": "Businesses",
+  "Archivos": "Files",
+  "Mapa de comercios": "Business map",
+  "Mapa": "Map",
+  "Usuarios": "Users",
+  "Administrador GM": "GM Administrator",
+  "Usuario": "User",
+  "CONTROL": "CONTROL",
+  "ARCHIVOS": "FILES",
+  "MAPA": "MAP",
+  "CUENTA": "ACCOUNT",
+  "Registro de actividad": "Activity log",
+  "← Anterior": "← Previous",
+  "Siguiente →": "Next →",
+  "Actualizar": "Refresh",
+  "Cuestionarios": "Questionnaires",
+  "Agregar un negocio": "Add a business",
+  "Comercios registrados": "Registered businesses",
+  "Base global": "Global database",
+  "Interesados en la app": "Interested in the app",
+  "Seguimiento comercial": "Business follow-up",
+  "Activo": "Active",
+  "Cerrar": "Close",
+  "Representante": "Representative",
+  "No informado": "Not provided",
+  "Rubros": "Categories",
+  "No informada": "Not provided",
+  "Fecha de registro": "Registration date",
+  "Observaciones": "Notes",
+  "Sin observaciones": "No notes",
+  "Sin resultados": "No results",
+  "Guardar": "Save",
+  "Cancelar": "Cancel",
+  "Representante sin cargar": "Representative not provided",
+  "Interesado en la app": "Interested in the app",
+  "No interesado": "Not interested",
+  "Sí": "Yes",
+  "No": "No",
+  "Eliminado": "Deleted",
+  "Editar nombre": "Edit name",
+  "ACCESS CONTROL": "ACCESS CONTROL",
+  "Correo": "Email",
+  "Rol": "Role",
+  "ID": "ID",
+  "PRIVATE STORAGE": "PRIVATE STORAGE",
+  "Descargar": "Download",
+  "Eliminar": "Delete",
+  "CONTROL Y SEGURIDAD": "CONTROL & SECURITY",
+  "Sin actividad registrada": "No activity recorded",
+  "Fecha": "Date",
+  "Entidad": "Entity",
+  "Actor": "Actor",
+  "Sistema": "System",
+  "AYUDA": "HELP",
+  "Abrí el chat con Mango para resolver tus dudas.": "Open the Mango chat to get help.",
+  "PREFERENCIAS DE APARIENCIA": "APPEARANCE PREFERENCES",
+  "Idioma": "Language",
+  "Tono": "Tone",
+  "Oscuro": "Dark",
+  "Fondo oscuro": "Dark background",
+  "Claro": "Light",
+  "Fondo claro": "Light background",
+  "ACCESIBILIDAD": "ACCESSIBILITY",
+  "Aumento de fuente": "Font size",
+  "Vista previa: Mango Intelligence": "Preview: Mango Intelligence",
+  "Brillo": "Brightness",
+  "Reducir animaciones": "Reduce animations",
+  "Menos movimiento en transiciones y elementos de la interfaz.": "Less motion in transitions and interface elements.",
+  "SECURITY HISTORY": "SECURITY HISTORY",
+  "Fecha y hora": "Date and time",
+  "Motivo": "Reason",
+  "Abrir consultas de soporte": "Open support requests",
+  "pendientes": "pending",
+  "Abrir historial de soporte": "Open support history",
+  "Soporte": "Support",
+  "ASISTENCIA": "ASSISTANCE",
+  "← Volver": "← Back",
+  "Cerrada": "Closed",
+  "Abierta": "Open",
+  "y estoy para ayudarte.": "and I'm here to help.",
+  "MangoBot · Ayuda con la app": "MangoBot · App help",
+  "Colaborar con Mango": "Contribute to Mango",
+  "Ahora no": "Not now",
+  "Quiero colaborar": "I want to contribute",
 };
 function translateAppText(language: 'es'|'en', es: string, en?: string) { return language === 'en' ? (en ?? APP_UI_EN[es] ?? es) : es; }
 
@@ -256,7 +355,6 @@ export default function Home() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [welcomeScreen, setWelcomeScreen] = useState(false);
   const welcomeSessionRef = useRef<string | null>(null);
-  const [entrySplash, setEntrySplash] = useState(true);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
@@ -441,7 +539,7 @@ export default function Home() {
             const welcomeStartedAt = Date.now();
             setWelcomeScreen(true);
             await loadWorkspace(current.id);
-            await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 2000 - (Date.now() - welcomeStartedAt))));
+            await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 1700 - (Date.now() - welcomeStartedAt))));
             if (alive) setWelcomeScreen(false);
           } else {
             await loadWorkspace(current.id);
@@ -757,7 +855,7 @@ export default function Home() {
         setWelcomeScreen(true);
         setUser(activeUser);
         await loadWorkspace(activeUser.id);
-        await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 2000 - (Date.now() - welcomeStartedAt))));
+        await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 1700 - (Date.now() - welcomeStartedAt))));
         setPassword('');
         setMessage('¡Registro exitoso! Tu sesión ya está iniciada. Bienvenido a Mango Intelligence.');
       } else {
@@ -772,7 +870,7 @@ export default function Home() {
         setWelcomeScreen(true);
         setUser(data.user);
         await loadWorkspace(data.user.id);
-        await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 2000 - (Date.now() - welcomeStartedAt))));
+        await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 1700 - (Date.now() - welcomeStartedAt))));
         setPassword('');
         setMessage('Sesión iniciada correctamente.');
       }

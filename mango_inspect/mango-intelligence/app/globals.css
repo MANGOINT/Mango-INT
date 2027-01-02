@@ -1294,3 +1294,60 @@ html,body{background:var(--bg);color:var(--text)}
 .language-selector .theme-option.selected{padding:13px 14px}
 .language-selector .theme-option>span:last-child{align-items:center}
 .language-selector .theme-option strong{font-size:13px}
+
+/* Modo claro: superficies principales uniformes, controles secundarios translúcidos y fondo más sutil. */
+:root[data-theme="light"]{
+  --bg:#faf8f3;
+  --panel:#f1e2d0;
+  --panel2:#e8d8c5;
+  --line:#d9c9b6;
+  --muted:#505044;
+  --text:#29271f;
+}
+:root[data-theme="light"] body{
+  background-color:var(--bg);
+  background-image:repeating-linear-gradient(135deg,rgba(111,91,64,.018) 0,rgba(111,91,64,.018) 1px,transparent 1px,transparent 34px);
+}
+:root[data-theme="light"] .app-shell{
+  background-color:transparent;
+  background-image:repeating-linear-gradient(45deg,rgba(111,91,64,.014) 0,rgba(111,91,64,.014) 1px,transparent 1px,transparent 42px);
+}
+:root[data-theme="light"] .sidebar{background:#eee7dc;border-color:#d9cdbd}
+:root[data-theme="light"] .stat-card,
+:root[data-theme="light"] .panel,
+:root[data-theme="light"] .category-stats,
+:root[data-theme="light"] .business-create-card,
+:root[data-theme="light"] .business-form-card,
+:root[data-theme="light"] .auth-card{
+  background:var(--panel);
+  border-color:var(--line);
+  box-shadow:0 7px 22px rgba(83,62,36,.055);
+}
+:root[data-theme="light"] .category-count,
+:root[data-theme="light"] .category-option:not(.selected),
+:root[data-theme="light"] .active-business-item,
+:root[data-theme="light"] .search,
+:root[data-theme="light"] input,
+:root[data-theme="light"] textarea,
+:root[data-theme="light"] select,
+:root[data-theme="light"] .secondary,
+:root[data-theme="light"] .interface-settings,
+:root[data-theme="light"] .password-history,
+:root[data-theme="light"] .support-area{
+  background:rgba(255,255,255,.43);
+  border-color:rgba(153,119,79,.25);
+  color:var(--text);
+}
+:root[data-theme="light"] .category-option.selected,
+:root[data-theme="light"] .category-count-button.selected,
+:root[data-theme="light"] .category-count-button:hover{
+  /* Las categorías conservan sus propios colores e identidad. */
+  background:var(--category-color, #f7dfc5);
+}
+:root[data-theme="light"] .business-page,
+:root[data-theme="light"] .auth-shell{
+  background-color:var(--bg);
+  background-image:repeating-linear-gradient(135deg,rgba(111,91,64,.018) 0,rgba(111,91,64,.018) 1px,transparent 1px,transparent 34px);
+}
+:root[data-theme="light"] .business-detail-card{background:rgba(226,239,220,.82);border-color:#bfd2b7}
+:root[data-theme="light"] .secondary{background:rgba(255,255,255,.48);color:#343329}

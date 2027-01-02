@@ -20,7 +20,8 @@ function auditActionLabel(action: string, language: 'es'|'en' = 'es') {
     : { create: 'Comercio creado', update: 'Comercio actualizado', delete: 'Comercio eliminado', password_change: 'Contraseña modificada', file_upload: 'Archivo cargado', file_delete: 'Archivo eliminado' };
   return (labels as Record<string,string>)[action] ?? action;
 }
-function auditDescription(item: Audit, language: 'es'|'en' = 'es') {\n  const english = language === 'en';
+function auditDescription(item: Audit, language: 'es'|'en' = 'es') {
+  const english = language === 'en';
   const before = item.details?.before && typeof item.details.before === 'object' ? item.details.before as Record<string,unknown> : null;
   const after = item.details?.after && typeof item.details.after === 'object' ? item.details.after as Record<string,unknown> : null;
   if (item.action === 'create') return english ? 'A new business was registered.' : 'Se registró un nuevo comercio.';

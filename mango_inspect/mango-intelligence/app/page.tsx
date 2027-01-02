@@ -187,7 +187,7 @@ const APP_UI_EN: Record<string,string> = {
   "En Mi cuenta, dentro de Configuración de interfaz, usá Aumento de fuente para ajustar el tamaño de los textos.": "In My Account, under Interface Settings, use Font Size to adjust text size.",
   "Entrá en Archivos para subir, descargar o eliminar documentos guardados en tu espacio.": "Open Files to upload, download, or delete documents in your workspace.",
   "Desde Mi cuenta podés cambiar tu contraseña. Si no podés ingresar, usá Olvidé mi contraseña en la pantalla de acceso.": "You can change your password in My Account. If you cannot sign in, use Forgot password on the sign-in screen.",
-  "Puedo responder únicamente consultas básicas sobre cómo usar Mango: Negocios, Cuestionarios, Mapa, Archivos, Mi cuenta y configuración.": "I can answer basic questions about using Mango: Businesses, Questionnaires, Map, Files, My Account, and settings."
+  "Puedo responder únicamente consultas básicas sobre cómo usar Mango: Negocios, Cuestionarios, Mapa, Archivos, Mi cuenta y configuración.": "I can answer basic questions about using Mango: Businesses, Questionnaires, Map, Files, My Account, and settings.",
   "Bienvenido a Mango Intelligence": "Welcome to Mango Intelligence",
   "BIENVENIDO A MANGO": "WELCOME TO MANGO",
   "Versión": "Version",

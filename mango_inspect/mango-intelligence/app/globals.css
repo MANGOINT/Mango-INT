@@ -1345,3 +1345,11 @@ html,body{background:var(--bg);color:var(--text)}
 }
 :root[data-theme="light"] .business-detail-card{background:rgba(226,239,220,.82);border-color:#bfd2b7}
 :root[data-theme="light"] .secondary{background:rgba(255,255,255,.48);color:#343329}
+
+
+/* El acceso a soporte queda fijo en la esquina inferior derecha, sobre Mango. */
+.gm-support-envelope{top:auto;bottom:94px;right:22px;left:auto;cursor:pointer;touch-action:manipulation}
+.gm-support-envelope:active{cursor:pointer}
+@media(max-width:520px){
+  .gm-support-envelope{top:auto;bottom:88px;right:14px;left:auto;width:54px;height:54px}
+}

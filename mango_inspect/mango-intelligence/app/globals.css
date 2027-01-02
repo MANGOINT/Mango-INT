@@ -1407,3 +1407,131 @@ html,body{background:var(--bg);color:var(--text)}
   :root[data-theme="light"] .panel,
   :root[data-theme="light"] .category-stats {box-shadow:0 9px 22px rgba(87,59,37,.09) !important;}
 }
+
+
+/* Tema claro: bloques principales de color pleno, subopciones translúcidas y líneas ambientales suaves. */
+:root[data-theme="light"] body {
+  background-color: #e8e0d6 !important;
+  background-image:
+    radial-gradient(ellipse at 12% 8%, rgba(226,145,82,.17), transparent 43%),
+    radial-gradient(ellipse at 86% 26%, rgba(139,119,151,.11), transparent 42%),
+    radial-gradient(ellipse at 55% 92%, rgba(116,148,119,.10), transparent 46%),
+    linear-gradient(118deg, transparent 0 36%, rgba(115,87,65,.025) 36.1%, transparent 36.5% 100%),
+    linear-gradient(32deg, transparent 0 68%, rgba(255,255,255,.12) 68.1%, transparent 68.5% 100%),
+    linear-gradient(145deg, #eee6dc 0%, #e5dbd0 56%, #ece4da 100%) !important;
+  background-attachment: fixed !important;
+}
+:root[data-theme="light"] .app-shell {
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(220,145,91,.07), transparent 44%),
+    radial-gradient(ellipse at 88% 76%, rgba(127,142,133,.06), transparent 46%) !important;
+}
+:root[data-theme="light"] .stat-card,
+:root[data-theme="light"] .panel,
+:root[data-theme="light"] .category-stats,
+:root[data-theme="light"] .interface-settings,
+:root[data-theme="light"] .password-history,
+:root[data-theme="light"] .questionnaires-hub-card {
+  background: #d68b58 !important;
+  border: 1px solid #bd7548 !important;
+  color: #302219 !important;
+  box-shadow: 0 12px 26px rgba(91,55,32,.13), inset 0 1px 0 rgba(255,255,255,.16) !important;
+}
+:root[data-theme="light"] .stat-card:nth-child(2) {
+  background: #788f7a !important;
+  border-color: #637b66 !important;
+}
+:root[data-theme="light"] .stat-card:nth-child(3) {
+  background: #88758f !important;
+  border-color: #74617b !important;
+}
+:root[data-theme="light"] .category-stats {
+  background: #c49a5e !important;
+  border-color: #aa824c !important;
+}
+:root[data-theme="light"] .interface-settings,
+:root[data-theme="light"] .password-history {
+  background: #718b91 !important;
+  border-color: #5c777d !important;
+}
+:root[data-theme="light"] .questionnaires-hub-card {
+  background: #bd795f !important;
+  border-color: #a5634d !important;
+}
+:root[data-theme="light"] .business-create-card {
+  background: #6e8874 !important;
+  border: 1px solid #58725e !important;
+  color: #17271c !important;
+  box-shadow: 0 12px 26px rgba(46,75,51,.14) !important;
+}
+:root[data-theme="light"] .business-create-card h2,
+:root[data-theme="light"] .business-create-card .muted,
+:root[data-theme="light"] .questionnaires-hub-card h2,
+:root[data-theme="light"] .questionnaires-hub-card .muted,
+:root[data-theme="light"] .stat-card span,
+:root[data-theme="light"] .stat-card small,
+:root[data-theme="light"] .stat-card strong,
+:root[data-theme="light"] .panel,
+:root[data-theme="light"] .panel strong,
+:root[data-theme="light"] .panel .muted,
+:root[data-theme="light"] .panel .eyebrow,
+:root[data-theme="light"] .category-stats,
+:root[data-theme="light"] .category-stats strong,
+:root[data-theme="light"] .category-stats span,
+:root[data-theme="light"] .interface-settings,
+:root[data-theme="light"] .interface-settings strong,
+:root[data-theme="light"] .interface-settings .muted,
+:root[data-theme="light"] .password-history,
+:root[data-theme="light"] .password-history strong {
+  color: #2d241e !important;
+}
+:root[data-theme="light"] .panel-heading h2,
+:root[data-theme="light"] .questionnaires-hub-heading h2 {
+  color: #2d241e !important;
+}
+/* Elementos interiores: vidrio translúcido para indicar interacción y jerarquía. */
+:root[data-theme="light"] .category-count,
+:root[data-theme="light"] .active-business-item,
+:root[data-theme="light"] .theme-option,
+:root[data-theme="light"] .business-detail-card,
+:root[data-theme="light"] .category-option,
+:root[data-theme="light"] .font-preview,
+:root[data-theme="light"] .business-icon,
+:root[data-theme="light"] .plus,
+:root[data-theme="light"] .count,
+:root[data-theme="light"] .search,
+:root[data-theme="light"] .stack input,
+:root[data-theme="light"] .stack textarea,
+:root[data-theme="light"] .secondary {
+  background: rgba(255, 249, 240, .43) !important;
+  border: 1px solid rgba(100, 72, 49, .20) !important;
+  color: #30271f !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.34) !important;
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+:root[data-theme="light"] .category-option.selected,
+:root[data-theme="light"] .category-count-button.selected,
+:root[data-theme="light"] .active-business-item.selected,
+:root[data-theme="light"] .nav-item.active {
+  background: rgba(255, 232, 207, .72) !important;
+  border-color: rgba(157, 83, 34, .55) !important;
+  color: #713b17 !important;
+}
+:root[data-theme="light"] .business-row,
+:root[data-theme="light"] .questionnaires-hub-heading {
+  border-color: rgba(82, 60, 43, .20) !important;
+}
+:root[data-theme="light"] .topbar {
+  background: rgba(231, 215, 198, .66) !important;
+  border-color: rgba(125, 91, 65, .22) !important;
+  box-shadow: 0 9px 24px rgba(91,62,38,.07) !important;
+}
+:root[data-theme="light"] .sidebar {
+  background: rgba(222, 208, 192, .82) !important;
+}
+:root[data-theme="light"] .panel:before,
+:root[data-theme="light"] .stat-card:before,
+:root[data-theme="light"] .category-stats:before {
+  content: none !important;
+}

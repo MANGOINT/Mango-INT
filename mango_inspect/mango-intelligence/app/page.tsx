@@ -1020,17 +1020,18 @@ export default function Home() {
           if (registration.waiting) registration.waiting.postMessage({ type: 'SKIP_WAITING' });
           const installing = registration.installing;
           if (installing && installing.state !== 'activated' && installing.state !== 'redundant') {
+            const worker = installing;
             await new Promise<void>(resolve => {
               const timeout = window.setTimeout(finish, 10000);
               function finish() {
                 window.clearTimeout(timeout);
-                installing.removeEventListener('statechange', onStateChange);
+                worker.removeEventListener('statechange', onStateChange);
                 resolve();
               }
               function onStateChange() {
-                if (installing.state === 'activated' || installing.state === 'redundant') finish();
+                if (worker.state === 'activated' || worker.state === 'redundant') finish();
               }
-              installing.addEventListener('statechange', onStateChange);
+              worker.addEventListener('statechange', onStateChange);
               onStateChange();
             });
           }

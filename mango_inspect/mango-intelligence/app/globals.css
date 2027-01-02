@@ -414,7 +414,7 @@
 
 /* Mapa inmersivo: pantalla completa y filtros flotantes desplazables */
 .main-panel.map-main-panel{padding:0;min-width:0;overflow:hidden}
-.map-main-panel>.topbar,.map-main-panel>.footer{display:none}
+.map-main-panel>.topbar{display:none}
 .map-main-panel>.mango-map-screen{position:relative;width:100%;height:calc(100dvh - 34px);min-height:480px;overflow:hidden;background:var(--panel2);border:0;border-radius:0}
 .mango-map-screen .osm-map-canvas{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;border-radius:0;z-index:0}
 .map-floating-categories{position:absolute;z-index:500;top:16px;left:16px;right:16px;display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding:5px 4px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain}
@@ -1393,3 +1393,8 @@ html,body{background:var(--bg);color:var(--text)}
 .mango-assistant-chat form input{min-width:0;flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text)}
 .mango-assistant-chat form button{width:38px;border:0;border-radius:10px;background:var(--orange);color:#21150d;font-size:20px}
 @media(max-width:520px){.mango-assistant{right:14px;bottom:14px}.mango-assistant-launcher{width:58px;height:58px}}
+
+/* App update indicator */
+.update-available{background:#7f2525!important;border-color:#e05252!important;color:#fff!important;box-shadow:0 0 0 1px rgba(224,82,82,.22),0 4px 16px rgba(224,82,82,.22)!important}
+.update-available:hover{background:#a52e2e!important;filter:brightness(1.08)}
+.footer span:last-child{white-space:nowrap}

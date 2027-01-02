@@ -1757,3 +1757,11 @@ button{ -webkit-tap-highlight-color:transparent; }
     flex-basis:108px!important;padding:12px 13px!important;
   }
 }
+
+
+/* Estado de conexión compacto, alineado al borde superior del espacio de trabajo. */
+.mango-connection-indicator{position:fixed;z-index:1200;top:max(5px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:3px 8px;border:1px solid transparent;border-radius:999px;font-size:10px;line-height:1.2;font-weight:650;letter-spacing:.025em;white-space:nowrap;pointer-events:none;transition:opacity .22s ease,transform .22s ease}
+.mango-connection-indicator.online{color:#258b50;background:color-mix(in srgb,#28b463 10%,var(--panel));border-color:color-mix(in srgb,#28b463 20%,transparent)}
+.mango-connection-indicator.offline{color:#d28b42;background:color-mix(in srgb,#d28b42 12%,var(--panel));border-color:color-mix(in srgb,#d28b42 24%,transparent)}
+.mango-connection-indicator.is-hidden{opacity:0;transform:translate(-50%,-5px)}
+.mango-connection-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 5px}

@@ -491,7 +491,7 @@ export default function Home() {
         setWelcomeScreen(true);
         setUser(activeUser);
         await loadWorkspace(activeUser.id);
-        await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 1300 - (Date.now() - welcomeStartedAt))));
+        await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 1500 - (Date.now() - welcomeStartedAt))));
         setPassword('');
         setMessage('¡Registro exitoso! Tu sesión ya está iniciada. Bienvenido a Mango Intelligence.');
       } else {
@@ -505,7 +505,7 @@ export default function Home() {
         setWelcomeScreen(true);
         setUser(data.user);
         await loadWorkspace(data.user.id);
-        await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 1300 - (Date.now() - welcomeStartedAt))));
+        await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 1500 - (Date.now() - welcomeStartedAt))));
         setPassword('');
         setMessage('Sesión iniciada correctamente.');
       }

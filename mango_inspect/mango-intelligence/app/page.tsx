@@ -661,9 +661,6 @@ type SupportThread = { id: string; user_id: string; topic: 'Soporte' | 'Colabora
 function SupportEnvelope({ userId }: { userId: string }) {
   const [open, setOpen] = useState(false);
   const [openCount, setOpenCount] = useState(0);
-  const [position, setPosition] = useState<{left:number;top:number}|null>(null);
-  const drag = useRef<{x:number;y:number;left:number;top:number}|null>(null);
-  const moved = useRef(false);
   useEffect(() => {
     let active = true;
     const load = async () => {
@@ -677,36 +674,9 @@ function SupportEnvelope({ userId }: { userId: string }) {
       .subscribe();
     return () => { active=false; void supabase().removeChannel(channel); };
   },[userId]);
-  const startDrag = (e: PointerEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const rect=e.currentTarget.getBoundingClientRect();
-    drag.current={x:e.clientX,y:e.clientY,left:rect.left,top:rect.top};
-    moved.current=false;
-    document.documentElement.dataset.rangeDragging='true';
-    try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
-    setPosition({left:rect.left,top:rect.top});
-  };
-  const moveDrag = (e: PointerEvent<HTMLButtonElement>) => {
-    if(!drag.current) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const dx=e.clientX-drag.current.x, dy=e.clientY-drag.current.y;
-    if(Math.abs(dx)>3 || Math.abs(dy)>3) moved.current=true;
-    if(!moved.current) return;
-    setPosition({left:Math.max(8,Math.min(window.innerWidth-58,drag.current.left+dx)),top:Math.max(8,Math.min(window.innerHeight-58,drag.current.top+dy))});
-  };
-  const endDrag = (e: PointerEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    drag.current=null;
-    delete document.documentElement.dataset.rangeDragging;
-  };
   return <>
     <button type="button" className="gm-support-envelope" aria-label={openCount ? `Abrir consultas de soporte, ${openCount} pendientes` : 'Abrir historial de soporte'}
-      style={position ? {left:position.left,top:position.top,right:'auto'} : undefined}
-      onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}
-      onClick={e=>{e.stopPropagation();if(moved.current){moved.current=false;return;}setOpen(v=>!v);}}>
+      onClick={e=>{e.stopPropagation();setOpen(v=>!v);}}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>
       {openCount>0 && <span className="gm-support-envelope-count">{openCount>99?'99+':openCount}</span>}
     </button>

@@ -1028,3 +1028,73 @@ html,body{background:var(--bg);color:var(--text)}
 .questionnaires-hub-icon{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--orange) 15%,var(--panel2));color:var(--orange2);font-size:23px}
 .questionnaires-hub-card>.questionnaire-section-heading{margin-top:0}
 @media(max-width:700px){.questionnaires-hub-card{padding:15px;margin-bottom:18px;border-radius:14px}.questionnaires-hub-heading h2{font-size:18px}}
+
+
+/* Mango light theme refinement: warm depth without changing the dark theme. */
+:root[data-theme="light"] {
+  --bg: #f5f0e8;
+  --panel: #fff8ef;
+  --panel2: #f8eee2;
+  --line: #ead9c7;
+  --muted: #6e675e;
+  --text: #29251f;
+}
+:root[data-theme="light"] body {
+  background:
+    radial-gradient(ellipse at 12% 4%, rgba(242, 166, 99, .15), transparent 38%),
+    radial-gradient(ellipse at 88% 24%, rgba(218, 157, 104, .11), transparent 34%),
+    radial-gradient(ellipse at 48% 100%, rgba(236, 194, 150, .13), transparent 42%),
+    linear-gradient(145deg, #f7f2eb 0%, #f1e9de 52%, #f7f1e9 100%);
+  background-attachment: fixed;
+}
+:root[data-theme="light"] .main-panel {
+  background:
+    radial-gradient(ellipse at 78% 2%, rgba(239, 174, 117, .09), transparent 38%),
+    radial-gradient(ellipse at 4% 54%, rgba(232, 190, 150, .08), transparent 42%);
+}
+:root[data-theme="light"] .stat-card,
+:root[data-theme="light"] .panel,
+:root[data-theme="light"] .category-stats,
+:root[data-theme="light"] .interface-settings,
+:root[data-theme="light"] .password-history {
+  background: linear-gradient(145deg, #fffaf3 0%, #fff2e5 100%);
+  border-color: #ead6c1;
+  box-shadow: 0 8px 24px rgba(116, 77, 42, .045), inset 0 1px 0 rgba(255,255,255,.8);
+}
+:root[data-theme="light"] .category-count,
+:root[data-theme="light"] .active-business-item,
+:root[data-theme="light"] .theme-option {
+  background: linear-gradient(145deg, #fff8ef 0%, #f9eddf 100%);
+  border-color: #ead8c5;
+}
+:root[data-theme="light"] .search,
+:root[data-theme="light"] .stack input,
+:root[data-theme="light"] .stack textarea {
+  background: #fffaf4;
+  border-color: #e7d5c3;
+}
+:root[data-theme="light"] .interface-settings {
+  margin-top: 30px;
+}
+:root[data-theme="light"] .font-preview {
+  background: linear-gradient(110deg, #fff0df, #fff7ed);
+  border-color: #edc49f;
+}
+.font-preview + .font-scale-control {
+  margin-top: 20px;
+}
+.font-scale-control input[type="range"] {
+  min-height: 28px;
+  accent-color: var(--orange);
+  touch-action: pan-y;
+}
+.font-scale-control input[type="range"]:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+.font-scale-control input[type="range"]:not(:disabled) {
+  cursor: grab;
+}
+.font-scale-control input[type="range"]:not(:disabled):active {
+  cursor: grabbing;
+}

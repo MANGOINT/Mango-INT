@@ -1059,7 +1059,8 @@ html,body{background:var(--bg);color:var(--text)}
   cursor: grab;
   accent-color: var(--orange);
 }
-.interface-settings .range-hit-area:has(input[type="range"]:active) {
+.interface-settings .range-hit-area:has(input[type="range"]:active),
+.interface-settings .range-hit-area[data-range-active="true"] {
   transform: translateY(-7px);
   background: color-mix(in srgb, var(--orange) 12%, transparent);
   box-shadow: 0 9px 22px color-mix(in srgb, var(--orange) 20%, transparent);
@@ -1071,14 +1072,16 @@ html,body{background:var(--bg);color:var(--text)}
 .interface-settings .range-hit-area input[type="range"]::-webkit-slider-thumb {
   transition: transform .16s ease, box-shadow .16s ease;
 }
-.interface-settings .range-hit-area input[type="range"]:active::-webkit-slider-thumb {
+.interface-settings .range-hit-area input[type="range"]:active::-webkit-slider-thumb,
+.interface-settings .range-hit-area[data-range-active="true"] input[type="range"]::-webkit-slider-thumb {
   transform: scale(1.28) translateY(-2px);
   box-shadow: 0 5px 12px color-mix(in srgb, var(--orange) 48%, transparent);
 }
 .interface-settings .range-hit-area input[type="range"]::-moz-range-thumb {
   transition: transform .16s ease, box-shadow .16s ease;
 }
-.interface-settings .range-hit-area input[type="range"]:active::-moz-range-thumb {
+.interface-settings .range-hit-area input[type="range"]:active::-moz-range-thumb,
+.interface-settings .range-hit-area[data-range-active="true"] input[type="range"]::-moz-range-thumb {
   transform: scale(1.28) translateY(-2px);
   box-shadow: 0 5px 12px color-mix(in srgb, var(--orange) 48%, transparent);
 }

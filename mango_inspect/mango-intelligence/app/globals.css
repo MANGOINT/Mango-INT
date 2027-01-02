@@ -1662,3 +1662,22 @@ button{ -webkit-tap-highlight-color:transparent; }
     padding:12px 13px;
   }
 }
+
+
+/* Slightly raise the GM support envelope for cleaner spacing above the assistant. */
+.gm-support-envelope{bottom:106px!important}
+@media(max-width:520px){.gm-support-envelope{bottom:100px!important}}
+
+/* Compact, tappable Help entry in Settings, opening the existing Mango assistant. */
+.settings-help-card{
+  width:100%;min-height:76px;display:flex;align-items:center;gap:13px;padding:14px 17px;
+  border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--orange) 13%,var(--panel2));
+  color:var(--text);text-align:left;cursor:pointer;box-shadow:0 5px 16px rgba(0,0,0,.08);
+}
+.settings-help-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:var(--orange);color:#21150d;font-size:22px;font-weight:850}
+.settings-help-card>span:nth-child(2){display:grid;gap:4px;min-width:0;flex:1}
+.settings-help-card strong{font-size:14px;letter-spacing:.06em}
+.settings-help-card small{font-size:12px;line-height:1.35;color:var(--muted)}
+.settings-help-arrow{font-size:28px;line-height:1;color:var(--orange2)}
+.settings-help-card:active{filter:brightness(.97)}
+:root[data-theme="light"] .settings-help-card{background:#ffdfc5;border-color:#efbd91;color:#98470e}

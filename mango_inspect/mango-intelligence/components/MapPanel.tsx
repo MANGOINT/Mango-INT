@@ -53,7 +53,7 @@ function popupContent(business: Business, language: 'es'|'en') {
   title.style.cssText = 'display:block;font-size:15px;margin-bottom:7px';
   root.appendChild(title);
   const rows = [
-    [tr("Rubro", "Category"), ((business.categories || []).map(category=>tr(category, ({'Educación':'Education','Gastronomía':'Food & dining','Indumentaria':'Clothing','Salud':'Health','Cosméticos':'Cosmetics','Deporte':'Sports','Otros':'Other'} as Record<string,string>)[category])).join(' · ') || tr("No informado", "Not provided")],
+    [tr("Rubro", "Category"), ((business.categories || []).map(category=>tr(category, ({'Educación':'Education','Gastronomía':'Food & dining','Indumentaria':'Clothing','Salud':'Health','Cosméticos':'Cosmetics','Deporte':'Sports','Otros':'Other'} as Record<string,string>)[category])).join(' · ') || tr("No informado", "Not provided"))],
     [tr("Dirección", "Address"), business.address || tr("No informada", "Not provided")],
     [tr("Representante", "Representative"), business.representative_name || tr("No informado", "Not provided")],
     [tr("Teléfono", "Phone"), business.contact_phone || tr("No informado", "Not provided")],

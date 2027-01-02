@@ -1108,16 +1108,16 @@ html,body{background:var(--bg);color:var(--text)}
 .mango-login-splash-aura{
   position:absolute;width:min(72vw,420px);aspect-ratio:1;border-radius:50%;
   background:radial-gradient(circle,rgba(245,145,65,.16) 0%,rgba(245,145,65,.055) 36%,transparent 70%);
-  filter:blur(15px);animation:mango-splash-aura .65s ease-in-out infinite;
+  filter:blur(15px);animation:mango-splash-aura 1s ease-in-out infinite;
 }
 .mango-login-splash-content{
   position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;
-  animation:mango-splash-brand .65s cubic-bezier(.2,.72,.2,1) both;
+  animation:mango-splash-brand 1s cubic-bezier(.2,.72,.2,1) both;
 }
 .mango-login-splash-content .brand{
   transform:scale(1.28);transform-origin:center;
   filter:drop-shadow(0 0 12px rgba(255,157,77,.25));
-  animation:mango-splash-pulse .65s ease-in-out infinite;
+  animation:mango-splash-pulse 1s ease-in-out infinite;
 }
 .mango-login-splash-content>p{
   margin:18px 0 0;color:rgba(244,188,137,.66);font-size:9px;font-weight:750;

@@ -646,7 +646,6 @@ type SupportThread = { id: string; user_id: string; topic: 'Soporte' | 'Colabora
 function SupportPanel({ userId, isGM }: { userId: string; isGM: boolean }) {
   const [mode, setMode] = useState<'menu' | 'bot' | 'collab' | 'chat'>('menu');
   const [threads, setThreads] = useState<SupportThread[]>([]);
-  const [profiles, setProfiles] = useState<Record<string,string>>({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [lines, setLines] = useState<SupportLine[]>([]);
   const [draft, setDraft] = useState('');
@@ -670,7 +669,7 @@ function SupportPanel({ userId, isGM }: { userId: string; isGM: boolean }) {
         const { data: people } = await supabase().from('profiles').select('id,display_name,email').in('id', ids);
         const names: Record<string,string> = {};
         for (const person of people ?? []) names[person.id] = person.display_name || person.email || 'Usuario';
-        if (active) { setProfiles(names); setThreads(rows.map(row => ({...row,userLabel:names[row.user_id] || 'Usuario'}))); }
+        if (active) setThreads(rows.map(row => ({...row,userLabel:names[row.user_id] || 'Usuario'})));
       } else if (active) setThreads(rows);
     };
     void load();
@@ -705,6 +704,7 @@ function SupportPanel({ userId, isGM }: { userId: string; isGM: boolean }) {
     const { data, error } = await supabase().from('support_conversations')
       .insert({user_id:userId,topic}).select('id').single();
     if (error || !data?.id) { setNotice('No se pudo iniciar la solicitud. Intentá nuevamente.'); setWorking(false); return; }
+    setThreads(current => [{id:data.id,user_id:userId,topic,status:'open',created_at:new Date().toISOString()},...current]);
     const { error: messageError } = await supabase().from('support_messages')
       .insert({conversation_id:data.id,sender_id:userId,body:firstMessage});
     if (messageError) setNotice('La solicitud se creó, pero no se pudo enviar el primer mensaje.');

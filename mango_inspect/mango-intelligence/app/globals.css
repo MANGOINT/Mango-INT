@@ -1353,3 +1353,43 @@ html,body{background:var(--bg);color:var(--text)}
 @media(max-width:520px){
   .gm-support-envelope{top:auto;bottom:88px;right:14px;left:auto;width:54px;height:54px}
 }
+
+
+/* Arrastre de accesos flotantes: cruz central como zona de descarte. */
+.floating-dismiss-zone{
+  position:fixed;left:50%;top:50%;z-index:30000;width:76px;height:76px;
+  display:grid;place-items:center;transform:translate(-50%,-50%);
+  border:2px solid rgba(255,255,255,.72);border-radius:50%;
+  background:rgba(40,40,48,.78);color:#fff;
+  box-shadow:0 8px 32px rgba(0,0,0,.38),0 0 0 12px rgba(255,255,255,.07);
+  pointer-events:none;transition:background .14s,border-color .14s,box-shadow .14s,transform .14s;
+}
+.floating-dismiss-zone span{font-size:48px;font-weight:300;line-height:1;transform:translateY(-2px)}
+.floating-dismiss-zone.active{
+  background:rgba(220,35,45,.94);border-color:#ff656d;
+  box-shadow:0 0 0 15px rgba(235,45,55,.18),0 0 34px rgba(255,45,55,.65);
+  transform:translate(-50%,-50%) scale(1.12);
+}
+.mango-assistant{position:fixed;right:22px;bottom:20px;z-index:11999}
+.mango-assistant-launcher{
+  width:62px;height:62px;display:grid;place-items:center;border:1px solid rgba(255,177,95,.55);
+  border-radius:50%;background:rgba(239,133,48,.28);color:var(--orange2);
+  box-shadow:0 8px 26px rgba(0,0,0,.25);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+}
+.mango-assistant-chat{
+  position:absolute;right:0;bottom:76px;width:min(340px,calc(100vw - 28px));max-height:min(520px,72vh);
+  display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:18px;
+  background:var(--panel);color:var(--text);box-shadow:0 18px 55px rgba(0,0,0,.34);
+}
+.mango-assistant-chat header{display:flex;align-items:center;gap:10px;padding:13px;border-bottom:1px solid var(--line)}
+.mango-assistant-chat header>span:nth-child(2){display:grid;gap:3px;flex:1}
+.mango-assistant-chat header small{font-size:11px;color:var(--muted)}
+.mango-assistant-chat header button{border:0;background:transparent;color:var(--text);font-size:22px}
+.mango-assistant-messages{display:flex;flex-direction:column;gap:8px;overflow:auto;padding:12px}
+.mango-assistant-messages p{max-width:88%;margin:0;padding:9px 11px;border-radius:12px;background:var(--panel2);font-size:13px;line-height:1.45}
+.mango-assistant-messages p.user{align-self:flex-end;background:color-mix(in srgb,var(--orange) 20%,var(--panel2))}
+.mango-assistant-chat form{display:flex;gap:7px;padding:10px;border-top:1px solid var(--line)}
+.mango-assistant-chat form input{min-width:0;flex:1;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text)}
+.mango-assistant-chat form button{width:38px;border:0;border-radius:10px;background:var(--orange);color:#21150d;font-size:20px}
+@media(max-width:520px){.mango-assistant{right:14px;bottom:14px}.mango-assistant-launcher{width:58px;height:58px}}

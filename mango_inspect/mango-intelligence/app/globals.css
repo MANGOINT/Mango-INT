@@ -1098,3 +1098,42 @@ html,body{background:var(--bg);color:var(--text)}
 .font-scale-control input[type="range"]:not(:disabled):active {
   cursor: grabbing;
 }
+
+
+/* Ajustes solicitados: contornos cálidos en claro y brillo real en todo el tema oscuro. */
+:root[data-theme="light"] .app-shell *,
+:root[data-theme="light"] .app-shell *::before,
+:root[data-theme="light"] .app-shell *::after {
+  border-color: color-mix(in srgb, #e98538 34%, #ead9c7);
+}
+:root[data-theme="light"] .app-shell .secondary,
+:root[data-theme="light"] .app-shell .row-actions button,
+:root[data-theme="light"] .app-shell .table-wrap,
+:root[data-theme="light"] .app-shell .business-row,
+:root[data-theme="light"] .app-shell .footer {
+  border-color: #e6b98f;
+}
+:root:not([data-theme="light"]) body {
+  position: relative;
+}
+:root:not([data-theme="light"]) body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: rgba(255, 255, 255, var(--mango-brightness-overlay, 0));
+  transition: background-color .12s linear;
+}
+:root:not([data-theme="light"]) .app-shell {
+  position: relative;
+  z-index: 1;
+}
+:root:not([data-theme="light"]) .stat-card,
+:root:not([data-theme="light"]) .panel,
+:root:not([data-theme="light"]) .category-stats,
+:root:not([data-theme="light"]) .interface-settings,
+:root:not([data-theme="light"]) .password-history {
+  background-color: color-mix(in srgb, #19191f calc(100% - var(--mango-brightness-glow, 0) * 28%), #77717a calc(var(--mango-brightness-glow, 0) * 28%));
+  transition: background-color .12s linear;
+}

@@ -678,25 +678,30 @@ function SupportEnvelope({ userId }: { userId: string }) {
     return () => { active=false; void supabase().removeChannel(channel); };
   },[userId]);
   const startDrag = (e: PointerEvent<HTMLButtonElement>) => {
+    e.preventDefault();
     e.stopPropagation();
     const rect=e.currentTarget.getBoundingClientRect();
     drag.current={x:e.clientX,y:e.clientY,left:rect.left,top:rect.top};
     moved.current=false;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    document.documentElement.dataset.rangeDragging='true';
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
     setPosition({left:rect.left,top:rect.top});
   };
   const moveDrag = (e: PointerEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
     if(!drag.current) return;
+    e.preventDefault();
+    e.stopPropagation();
     const dx=e.clientX-drag.current.x, dy=e.clientY-drag.current.y;
     if(Math.abs(dx)>3 || Math.abs(dy)>3) moved.current=true;
     if(!moved.current) return;
-    setPosition({
-      left:Math.max(8,Math.min(window.innerWidth-58,drag.current.left+dx)),
-      top:Math.max(8,Math.min(window.innerHeight-58,drag.current.top+dy))
-    });
+    setPosition({left:Math.max(8,Math.min(window.innerWidth-58,drag.current.left+dx)),top:Math.max(8,Math.min(window.innerHeight-58,drag.current.top+dy))});
   };
-  const endDrag = (e: PointerEvent<HTMLButtonElement>) => { e.stopPropagation(); drag.current=null; };
+  const endDrag = (e: PointerEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    drag.current=null;
+    delete document.documentElement.dataset.rangeDragging;
+  };
   return <>
     <button type="button" className="gm-support-envelope" aria-label={openCount ? `Abrir consultas de soporte, ${openCount} pendientes` : 'Abrir historial de soporte'}
       style={position ? {left:position.left,top:position.top,right:'auto'} : undefined}

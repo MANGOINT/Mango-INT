@@ -7,6 +7,8 @@ type Business = {
   id: string; name: string; categories: string[]; address: string | null;
   representative_name: string | null; contact_phone: string | null; description: string | null;
 };
+type UserLocation={user_id:string;latitude:number;longitude:number;accuracy_meters:number|null;updated_at:string};
+type UserProfile={id:string;display_name:string|null;email:string};
 type LeafletMap = any;
 
 const CATEGORY_STYLE: Record<string, { color: string; emoji: string }> = {
@@ -84,14 +86,22 @@ async function geocodeAddress(address: string): Promise<[number, number] | null>
   return point;
 }
 
-export default function MapPanel({ businesses, onRefresh }: { businesses: Business[]; onRefresh: () => Promise<void> }) {
+export default function MapPanel({ businesses, onRefresh, userId, isGM }: { businesses: Business[]; onRefresh: () => Promise<void>; userId:string; isGM:boolean }) {
   const mapElement = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap>(null);
   const markerLayerRef = useRef<LeafletMap>(null);
+  const userLayerRef = useRef<LeafletMap>(null);
+  const watchRef = useRef<number|null>(null);
+  const intervalRef = useRef<number|null>(null);
+  const lastPositionRef = useRef<{latitude:number;longitude:number;accuracy_meters:number|null}|null>(null);
   const [mapReady, setMapReady] = useState(false);
   const [mapError, setMapError] = useState('');
   const [geocoding, setGeocoding] = useState(false);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [userLocations,setUserLocations]=useState<UserLocation[]>([]);
+  const [userProfiles,setUserProfiles]=useState<UserProfile[]>([]);
+  const [locationSharing,setLocationSharing]=useState(false);
+  const [locationStatus,setLocationStatus]=useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -104,6 +114,7 @@ export default function MapPanel({ businesses, onRefresh }: { businesses: Busine
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors',
       }).addTo(map);
       markerLayerRef.current = L.layerGroup().addTo(map);
+      userLayerRef.current = L.layerGroup().addTo(map);
       mapRef.current = map;
       setMapReady(true);
       window.setTimeout(() => map.invalidateSize(), 100);
@@ -161,6 +172,15 @@ export default function MapPanel({ businesses, onRefresh }: { businesses: Busine
     return () => { cancelled = true; };
   }, [businesses, mapReady, selectedCategories]);
 
+  useEffect(()=>{if(!mapReady)return;let alive=true;const loadUserLocations=async()=>{const cutoff=new Date(Date.now()-10*60*1000).toISOString();const {data,error}=await getSupabase().from('user_locations').select('user_id,latitude,longitude,accuracy_meters,updated_at').gte('updated_at',cutoff);if(!alive)return;if(error){setLocationStatus('No se pudieron cargar las ubicaciones compartidas.');return;}const rows=(data||[]) as UserLocation[];setUserLocations(rows);if(rows.length){const {data:profiles}=await getSupabase().from('profiles').select('id,display_name,email').in('id',rows.map(x=>x.user_id));if(alive)setUserProfiles((profiles||[]) as UserProfile[]);}else setUserProfiles([]);};void loadUserLocations();const channel=getSupabase().channel('mango-map-user-locations').on('postgres_changes',{event:'*',schema:'public',table:'user_locations'},()=>{void loadUserLocations();}).subscribe();return()=>{alive=false;void getSupabase().removeChannel(channel);};},[mapReady,isGM,userId]);
+
+  useEffect(()=>{if(!mapReady||!mapRef.current||!userLayerRef.current)return;const L=(window as any).L;const layer=userLayerRef.current;layer.clearLayers();const points:[number,number][]=[];userLocations.forEach(loc=>{const profile=userProfiles.find(p=>p.id===loc.user_id);const label=profile?.display_name||profile?.email||'Usuario activo';const marker=L.circleMarker([loc.latitude,loc.longitude],{radius:9,color:'#ffffff',weight:2,fillColor:'#45b985',fillOpacity:1}).addTo(layer);marker.bindTooltip('● '+label);const popup=document.createElement('div');popup.style.cssText='font:13px Arial,sans-serif;color:#20251f';const strong=document.createElement('strong');strong.textContent=label;const detail=document.createElement('p');detail.textContent='Ubicación compartida · '+new Date(loc.updated_at).toLocaleTimeString('es-AR');popup.append(strong,detail);marker.bindPopup(popup);points.push([loc.latitude,loc.longitude]);});if(points.length===1)mapRef.current.setView(points[0],14);else if(points.length>1)mapRef.current.fitBounds(L.latLngBounds(points),{padding:[32,32],maxZoom:14});},[mapReady,userLocations,userProfiles]);
+
+  const saveCurrentLocation=(position:GeolocationPosition)=>{const value={latitude:position.coords.latitude,longitude:position.coords.longitude,accuracy_meters:position.coords.accuracy||null};lastPositionRef.current=value;void getSupabase().from('user_locations').upsert({user_id:userId,...value,updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(({error})=>{if(error)setLocationStatus('No se pudo actualizar tu ubicación.');else setLocationStatus('Tu ubicación está compartida mientras usás el mapa.');});};
+  const startLocationSharing=()=>{if(!navigator.geolocation){setLocationStatus('Este dispositivo no permite compartir ubicación.');return;}setLocationStatus('Solicitando permiso de ubicación…');navigator.geolocation.getCurrentPosition(position=>{saveCurrentLocation(position);setLocationSharing(true);if(watchRef.current!==null)navigator.geolocation.clearWatch(watchRef.current);watchRef.current=navigator.geolocation.watchPosition(saveCurrentLocation,error=>setLocationStatus(error.message||'No se pudo actualizar la ubicación.'),{enableHighAccuracy:true,maximumAge:15000,timeout:20000});if(intervalRef.current!==null)window.clearInterval(intervalRef.current);intervalRef.current=window.setInterval(()=>{if(lastPositionRef.current)void getSupabase().from('user_locations').upsert({user_id:userId,...lastPositionRef.current,updated_at:new Date().toISOString()},{onConflict:'user_id'});},60000);},error=>setLocationStatus(error.code===1?'Permiso de ubicación denegado. Podés habilitarlo desde los ajustes del dispositivo.':'No se pudo obtener tu ubicación. Intentá nuevamente.'),{enableHighAccuracy:true,maximumAge:10000,timeout:20000});};
+  const stopLocationSharing=()=>{if(watchRef.current!==null&&navigator.geolocation)navigator.geolocation.clearWatch(watchRef.current);watchRef.current=null;if(intervalRef.current!==null)window.clearInterval(intervalRef.current);intervalRef.current=null;lastPositionRef.current=null;setLocationSharing(false);setLocationStatus('Dejaste de compartir tu ubicación.');void getSupabase().from('user_locations').delete().eq('user_id',userId);};
+  useEffect(()=>()=>{if(watchRef.current!==null&&navigator.geolocation)navigator.geolocation.clearWatch(watchRef.current);if(intervalRef.current!==null)window.clearInterval(intervalRef.current);},[]);
+
   useEffect(() => {
     const channel = getSupabase().channel('mango-map-businesses')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'businesses' }, () => { void onRefresh(); })
@@ -191,6 +211,8 @@ export default function MapPanel({ businesses, onRefresh }: { businesses: Busine
         })}
       </div>
       <div ref={mapElement} className="osm-map-canvas" role="application" aria-label="Mapa OpenStreetMap de comercios interesados" />
+      <div className="map-location-controls"><button type="button" className="map-location-button" onClick={locationSharing?stopLocationSharing:startLocationSharing}>{locationSharing?'Dejar de compartir ubicación':'Compartir mi ubicación'}</button><span>{isGM?`${userLocations.length} usuario(s) activos en el mapa`:locationSharing?'Ubicación activa':'Tu ubicación no está compartida'}</span></div>
+      {locationStatus&&<div className="map-location-status" aria-live="polite">{locationStatus}</div>}
       <div className="map-floating-status" aria-live="polite">
         {geocoding ? 'Ubicando comercios…' : businesses.length === 0 ? 'Todavía no hay comercios interesados.' : selectedCategories.length ? `Filtro: ${selectedCategories.join(' · ')}` : `${businesses.length} comercios interesados`}
       </div>

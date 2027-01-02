@@ -1709,3 +1709,51 @@ button{ -webkit-tap-highlight-color:transparent; }
     padding:12px 13px!important;
   }
 }
+
+
+/* Idioma y Tono: dos tarjetas exteriores idénticas en escritorio y móvil.
+   El selector de tema heredaba max-width:50%, por eso quedaba más angosto. */
+.account-settings-panel .language-choice-group,
+.account-settings-panel .theme-choice-group{
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  width:100%!important;
+  max-width:none!important;
+  height:112px!important;
+  min-height:112px!important;
+  max-height:112px!important;
+  flex:0 0 112px!important;
+  margin:0 0 18px!important;
+  padding:14px 16px!important;
+  gap:10px!important;
+  border:1px solid var(--line)!important;
+  border-radius:15px!important;
+  background:color-mix(in srgb,var(--panel2) 42%,transparent)!important;
+}
+.account-settings-panel .theme-choice-group h3{
+  margin:0!important;color:var(--text)!important;font-size:14px!important;
+  line-height:1.25!important;font-weight:750!important;
+}
+.account-settings-panel .theme-choice-group .theme-mode-selector{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  width:100%!important;max-width:none!important;min-height:0!important;
+  margin:0!important;gap:8px!important;
+}
+.account-settings-panel .theme-choice-group .theme-option,
+.account-settings-panel .theme-choice-group .theme-option.selected{
+  box-sizing:border-box!important;width:100%!important;min-height:40px!important;
+  padding:7px 10px!important;gap:7px!important;border-radius:10px!important;
+}
+.account-settings-panel .theme-choice-group .theme-preview{
+  width:24px!important;height:24px!important;font-size:13px!important;
+}
+.account-settings-panel .theme-choice-group .theme-option strong{font-size:12px!important}
+.account-settings-panel .theme-choice-group .theme-option small{font-size:9px!important}
+@media(max-width:520px){
+  .account-settings-panel .language-choice-group,
+  .account-settings-panel .theme-choice-group{
+    height:108px!important;min-height:108px!important;max-height:108px!important;
+    flex-basis:108px!important;padding:12px 13px!important;
+  }
+}

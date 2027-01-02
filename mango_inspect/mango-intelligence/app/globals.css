@@ -1038,9 +1038,9 @@ html,body{background:var(--bg);color:var(--text)}
 .interface-settings .range-hit-area {
   display: flex;
   align-items: center;
-  min-height: 58px;
-  margin: -7px -10px;
-  padding: 7px 10px;
+  min-height: 52px;
+  margin: -5px -8px;
+  padding: 5px 8px;
   border-radius: 14px;
   touch-action: none !important;
   overscroll-behavior: contain;
@@ -1051,9 +1051,9 @@ html,body{background:var(--bg);color:var(--text)}
 .interface-settings .range-hit-area input[type="range"] {
   display: block;
   width: 100%;
-  min-height: 42px;
+  min-height: 38px;
   margin: 0;
-  padding: 12px 0;
+  padding: 10px 0;
   touch-action: none !important;
   -webkit-tap-highlight-color: transparent;
   cursor: grab;

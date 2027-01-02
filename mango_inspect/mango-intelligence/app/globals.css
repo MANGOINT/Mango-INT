@@ -1396,7 +1396,8 @@ html,body{background:var(--bg);color:var(--text)}
 
 /* App update indicator */
 .update-available{background:#a9272f!important;border-color:#f06464!important;color:#fff!important;box-shadow:0 0 0 1px rgba(240,100,100,.34),0 4px 18px rgba(190,38,48,.32)!important}
-.update-available:hover{background:#c3313b!important;filter:brightness(1.08)}\n.update-available:focus-visible{outline:2px solid #f28a8a!important;outline-offset:3px}
+.update-available:hover{background:#c3313b!important;filter:brightness(1.08)}
+.update-available:focus-visible{outline:2px solid #f28a8a!important;outline-offset:3px}
 .footer span:last-child{white-space:nowrap}
 
 /* Keep touch gestures available for the two dismissible floating shortcuts. */

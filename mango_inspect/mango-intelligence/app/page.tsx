@@ -164,8 +164,9 @@ export default function Home() {
     let alive = true;
     const init = async () => {
       try {
-        const { data: { user: current } } = await supabase().auth.getUser();
+        const { data: { session } } = await supabase().auth.getSession();
         if (!alive) return;
+        const current = session?.user ?? null;
         setUser(current);
         if (current) await loadWorkspace(current.id);
       } catch (e) { if (alive) setError(errText(e)); }
@@ -477,7 +478,7 @@ export default function Home() {
         setWelcomeScreen(true);
         setUser(activeUser);
         await loadWorkspace(activeUser.id);
-        await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 95 - (Date.now() - welcomeStartedAt))));
+        await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 650 - (Date.now() - welcomeStartedAt))));
         setPassword('');
         setMessage('¡Registro exitoso! Tu sesión ya está iniciada. Bienvenido a Mango Intelligence.');
       } else {
@@ -491,7 +492,7 @@ export default function Home() {
         setWelcomeScreen(true);
         setUser(data.user);
         await loadWorkspace(data.user.id);
-        await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 95 - (Date.now() - welcomeStartedAt))));
+        await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 650 - (Date.now() - welcomeStartedAt))));
         setPassword('');
         setMessage('Sesión iniciada correctamente.');
       }

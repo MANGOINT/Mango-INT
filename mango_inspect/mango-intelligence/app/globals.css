@@ -1254,3 +1254,156 @@ html,body{background:var(--bg);color:var(--text)}
 @media(prefers-reduced-motion:reduce){
   .interface-settings .range-hit-area{transition:none}
 }
+
+
+/* Mango light theme — richer surfaces and the same fine-line language as dark mode. */
+:root[data-theme="light"] {
+  --bg:#e9e2d8;
+  --panel:#f3e9dc;
+  --panel2:#e9ddcf;
+  --line:#d2bda8;
+  --muted:#66594d;
+  --text:#30271f;
+}
+:root[data-theme="light"] body {
+  background-color:#e9e2d8 !important;
+  background-image:
+    repeating-linear-gradient(135deg,rgba(132,91,58,.055) 0,rgba(132,91,58,.055) 1px,transparent 1px,transparent 22px),
+    radial-gradient(ellipse at 8% 0%,rgba(230,151,83,.22),transparent 38%),
+    radial-gradient(ellipse at 92% 18%,rgba(164,133,166,.13),transparent 34%),
+    linear-gradient(145deg,#eee6dc 0%,#e6ddd2 55%,#eee6dc 100%) !important;
+  background-attachment:fixed !important;
+}
+:root[data-theme="light"] .app-shell {
+  background:
+    repeating-linear-gradient(135deg,rgba(132,91,58,.045) 0,rgba(132,91,58,.045) 1px,transparent 1px,transparent 22px),
+    linear-gradient(145deg,rgba(239,231,220,.78),rgba(226,216,204,.72)) !important;
+}
+:root[data-theme="light"] .sidebar {
+  background:linear-gradient(180deg,#e8d9c8 0%,#ded0c0 100%) !important;
+  border-color:#cdb69f !important;
+}
+:root[data-theme="light"] .topbar {
+  background:
+    repeating-linear-gradient(135deg,rgba(146,99,61,.055) 0,rgba(146,99,61,.055) 1px,transparent 1px,transparent 18px),
+    linear-gradient(110deg,#ead8c5,#e4d9d0 58%,#e2d9e5) !important;
+  border:1px solid #cdb49a !important;
+  box-shadow:0 12px 30px rgba(91,62,38,.10) !important;
+}
+:root[data-theme="light"] .stat-card,
+:root[data-theme="light"] .panel,
+:root[data-theme="light"] .category-stats,
+:root[data-theme="light"] .interface-settings,
+:root[data-theme="light"] .password-history,
+:root[data-theme="light"] .questionnaires-hub-card {
+  background:
+    linear-gradient(135deg,rgba(255,248,237,.58),transparent 58%),
+    repeating-linear-gradient(135deg,rgba(139,94,58,.045) 0,rgba(139,94,58,.045) 1px,transparent 1px,transparent 19px),
+    linear-gradient(145deg,#f1e4d5 0%,#e9dac9 100%) !important;
+  border:1px solid #cdb59e !important;
+  box-shadow:0 12px 28px rgba(87,59,37,.10),inset 0 1px 0 rgba(255,255,255,.48) !important;
+}
+:root[data-theme="light"] .stat-card:nth-child(2) {
+  background:linear-gradient(145deg,#e8e1e9,#ddd4e2) !important;
+}
+:root[data-theme="light"] .stat-card:nth-child(3) {
+  background:linear-gradient(145deg,#e2e9df,#d5e0d2) !important;
+}
+:root[data-theme="light"] .category-count,
+:root[data-theme="light"] .active-business-item,
+:root[data-theme="light"] .theme-option,
+:root[data-theme="light"] .business-detail-card,
+:root[data-theme="light"] .font-preview {
+  background:
+    repeating-linear-gradient(135deg,rgba(139,94,58,.05) 0,rgba(139,94,58,.05) 1px,transparent 1px,transparent 16px),
+    linear-gradient(145deg,#f0e2d2,#e7d6c4) !important;
+  border:1px solid #cdb49b !important;
+  color:#30271f !important;
+}
+:root[data-theme="light"] .category-count:nth-child(3n+2) {
+  background:linear-gradient(145deg,#e9e1eb,#ddd4e4) !important;
+}
+:root[data-theme="light"] .category-count:nth-child(3n) {
+  background:linear-gradient(145deg,#e3e9df,#d6e0d1) !important;
+}
+:root[data-theme="light"] .business-create-card,
+:root[data-theme="light"] .questionnaires-hub-card.is-open {
+  background:
+    repeating-linear-gradient(135deg,rgba(139,94,58,.055) 0,rgba(139,94,58,.055) 1px,transparent 1px,transparent 18px),
+    radial-gradient(ellipse at 88% 15%,rgba(240,160,91,.28),transparent 40%),
+    linear-gradient(110deg,#ead5bf,#e6d9d0 68%,#ded5e3) !important;
+  border:1px solid #c9a98b !important;
+  box-shadow:0 14px 32px rgba(87,59,37,.11) !important;
+}
+:root[data-theme="light"] .business-icon,
+:root[data-theme="light"] .plus,
+:root[data-theme="light"] .count,
+:root[data-theme="light"] .avatar {
+  background:linear-gradient(145deg,#e6c6a5,#d7b18b) !important;
+  color:#713b17 !important;
+  border:1px solid #c69c73 !important;
+}
+:root[data-theme="light"] .business-row {
+  border-color:#cdbba8 !important;
+}
+:root[data-theme="light"] .search,
+:root[data-theme="light"] .stack input,
+:root[data-theme="light"] .stack textarea {
+  background:linear-gradient(145deg,#f4eadd,#ecdfd0) !important;
+  border:1px solid #cdb69f !important;
+  color:#30271f !important;
+  box-shadow:inset 0 1px 3px rgba(93,63,39,.06);
+}
+:root[data-theme="light"] .category-option {
+  background:linear-gradient(145deg,#f0e4d7,#e7d9ca) !important;
+  color:#342a22 !important;
+  border-color:#cdb69f !important;
+}
+:root[data-theme="light"] .category-option.selected,
+:root[data-theme="light"] .category-count-button.selected,
+:root[data-theme="light"] .active-business-item.selected {
+  background:linear-gradient(120deg,#f5d2ae,#edc29a) !important;
+  border-color:#c87938 !important;
+  color:#713b17 !important;
+}
+:root[data-theme="light"] .secondary {
+  background:linear-gradient(145deg,#e7d9ca,#d9cbbb) !important;
+  color:#342a22 !important;
+  border-color:#c4ad96 !important;
+}
+:root[data-theme="light"] .nav-item.active {
+  background:linear-gradient(100deg,#f1d2b3,#e4d5e7) !important;
+  color:#793f17 !important;
+  box-shadow:inset 0 0 0 1px rgba(167,102,49,.2);
+}
+:root[data-theme="light"] .panel:before,
+:root[data-theme="light"] .stat-card:before,
+:root[data-theme="light"] .category-stats:before {
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(159,100,55,.38),transparent);
+  pointer-events:none;
+}
+:root[data-theme="light"] .muted,
+:root[data-theme="light"] .stat-card span,
+:root[data-theme="light"] .stat-card small,
+:root[data-theme="light"] .business-info p,
+:root[data-theme="light"] .business-info small,
+:root[data-theme="light"] .category-count span,
+:root[data-theme="light"] .category-count small {
+  color:#65584c !important;
+}
+:root[data-theme="light"] .topbar h1,
+:root[data-theme="light"] .panel-heading h2,
+:root[data-theme="light"] .business-create-card h2,
+:root[data-theme="light"] .main-panel strong {
+  color:#30271f;
+}
+@media(max-width:700px) {
+  :root[data-theme="light"] .topbar {padding:17px 16px;}
+  :root[data-theme="light"] .stat-card,
+  :root[data-theme="light"] .panel,
+  :root[data-theme="light"] .category-stats {box-shadow:0 9px 22px rgba(87,59,37,.09) !important;}
+}

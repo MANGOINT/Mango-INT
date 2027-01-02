@@ -47,7 +47,7 @@ export default function QuestionnairesPanel({userId,displayName,isGM,language}:{
   
   setBusy(true);setError('');
   try{
-   const payload={owner_id:userId,title:draft.title.trim(),display_name:draft.display_name.trim(),questions,allow_self:false,allow_link:true,notify_email:!!draft.notify_email};
+   const payload={owner_id:userId,title:draft.title.trim(),display_name:draft.display_name.trim(),questions,allow_self:false,allow_link:!!draft.allow_link,notify_email:!!draft.notify_email};
    const result=draft.id?await db().from('questionnaires').update(payload).eq('id',draft.id).eq('owner_id',userId):await db().from('questionnaires').insert(payload);
    if(result.error)throw result.error;setDraft(null);setNotice(tr("Cuestionario guardado.", "Questionnaire saved."));await load();
   }catch(e){setError(e instanceof Error?e.message:tr("No se pudo guardar.", "Could not save."));}finally{setBusy(false);}

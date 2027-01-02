@@ -356,6 +356,7 @@ export default function Home() {
   const [updateStatus, setUpdateStatus] = useState<'updating' | 'finished' | null>(null);
   const [welcomeScreen, setWelcomeScreen] = useState(false);
   const welcomeSessionRef = useRef<string | null>(null);
+  const justUpdatedRef = useRef(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
@@ -374,6 +375,7 @@ export default function Home() {
     try {
       if (window.sessionStorage.getItem('mango.update-finished') === 'true') {
         window.sessionStorage.removeItem('mango.update-finished');
+        justUpdatedRef.current = true;
         setUpdateStatus('finished');
         const timer = window.setTimeout(() => setUpdateStatus(null), 1300);
         return () => window.clearTimeout(timer);
@@ -544,7 +546,7 @@ export default function Home() {
         const current = session?.user ?? null;
         setUser(current);
         if (current) {
-          const shouldShowWelcome = welcomeSessionRef.current !== current.id;
+          const shouldShowWelcome = !justUpdatedRef.current && welcomeSessionRef.current !== current.id;
           if (shouldShowWelcome) {
             welcomeSessionRef.current = current.id;
             const welcomeStartedAt = Date.now();

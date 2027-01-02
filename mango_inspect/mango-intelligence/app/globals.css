@@ -1234,3 +1234,54 @@ html,body{background:var(--bg);color:var(--text)}
   .mobile-nav .nav-item{min-height:68px;padding:17px 22px;font-size:20.5px;border-radius:15px}
   .mobile-nav .nav-item span{font-size:25px}
 }
+
+/* Configuración: separación uniforme y ordenada entre controles y secciones. */
+.account-settings-panel{
+  display:flex;
+  flex-direction:column;
+  gap:22px;
+}
+.account-settings-panel>.panel-heading,
+.account-settings-panel>.muted,
+.account-settings-panel>.language-setting,
+.account-settings-panel>.theme-selector,
+.account-settings-panel>.interface-settings,
+.account-settings-panel>.business-create-card,
+.account-settings-panel>.account-security-heading,
+.account-settings-panel>.stack,
+.account-settings-panel>.password-history,
+.account-settings-panel>.support-area,
+.account-settings-panel>.account-logout{
+  margin-top:0;
+  margin-bottom:0;
+}
+.account-settings-panel>.language-setting,
+.account-settings-panel>.theme-selector,
+.account-settings-panel>.interface-settings,
+.account-settings-panel>.business-create-card,
+.account-settings-panel>.stack,
+.account-settings-panel>.password-history,
+.account-settings-panel>.support-area,
+.account-settings-panel>.account-logout{
+  width:100%;
+}
+.account-settings-panel>.interface-settings,
+.account-settings-panel>.password-history,
+.account-settings-panel>.support-area{
+  padding:19px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:color-mix(in srgb,var(--panel2) 42%,transparent);
+}
+.account-settings-panel>.account-security-heading{
+  padding-top:5px;
+  border-top:1px solid var(--line);
+}
+.account-settings-panel .font-scale-control{margin-top:15px}
+.account-settings-panel .mango-toggle{margin-top:15px}
+@media(max-width:520px){
+  .account-settings-panel{gap:18px}
+  .account-settings-panel>.interface-settings,
+  .account-settings-panel>.password-history,
+  .account-settings-panel>.support-area{padding:14px}
+}

@@ -2,11 +2,12 @@
 import { ChangeEvent, FormEvent, PointerEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import packageJson from '../package.json';
-const APP_VERSION = packageJson.version;
 import { getSupabase } from '@/lib/supabase';
 import MapPanel from '@/components/MapPanel';
 import QuestionnairesPanel from '@/components/QuestionnairesPanel';
 import type { User } from '@supabase/supabase-js';
+
+const APP_VERSION = packageJson.version;
 
 type Profile = { id: string; email: string; display_name: string | null; role: 'standard' | 'gm' };
 type Business = { id: string; owner_id: string; name: string; description: string | null; representative_name: string | null; contact_phone: string | null; categories: string[]; address: string | null; interested_in_app: boolean | null; created_at: string; updated_at: string; deleted_at: string | null };
@@ -569,7 +570,7 @@ export default function Home() {
         setWelcomeScreen(true);
         setUser(data.user);
         await loadWorkspace(data.user.id);
-        await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 1500 - (Date.now() - welcomeStartedAt))));
+        await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 1700 - (Date.now() - welcomeStartedAt))));
         setPassword('');
         setMessage('Sesión iniciada correctamente.');
       }

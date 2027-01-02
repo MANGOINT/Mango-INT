@@ -62,6 +62,7 @@ export default function Home() {
   const [selectedBusinessId, setSelectedBusinessId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [welcomeScreen, setWelcomeScreen] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
@@ -472,8 +473,11 @@ export default function Home() {
           activeUser = retryData.user;
         }
         window.localStorage.setItem('mango.remember-session', 'true');
+        const welcomeStartedAt = Date.now();
+        setWelcomeScreen(true);
         setUser(activeUser);
         await loadWorkspace(activeUser.id);
+        await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 1250 - (Date.now() - welcomeStartedAt))));
         setPassword('');
         setMessage('¡Registro exitoso! Tu sesión ya está iniciada. Bienvenido a Mango Intelligence.');
       } else {
@@ -483,14 +487,18 @@ export default function Home() {
         const { data, error: signInError } = await supabase().auth.signInWithPassword({ email: normalizedEmail, password });
         if (signInError) throw signInError;
         if (!data.user || !data.session) throw new Error('No se pudo iniciar la sesión. Revisá tus datos e intentá nuevamente.');
+        const welcomeStartedAt = Date.now();
+        setWelcomeScreen(true);
         setUser(data.user);
         await loadWorkspace(data.user.id);
+        await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 1250 - (Date.now() - welcomeStartedAt))));
         setPassword('');
         setMessage('Sesión iniciada correctamente.');
       }
     } catch (e) {
       setError(errText(e));
     } finally {
+      setWelcomeScreen(false);
       setBusy(false);
     }
   }
@@ -598,7 +606,8 @@ export default function Home() {
     ? ['businesses', 'files', 'map', 'account', 'users']
     : ['businesses', 'files', 'map', 'account'];
 
-  if (loading) return <main className="center"><div className="loader"/><p>Cargando Mango Intelligence…</p></main>;
+  if (welcomeScreen) return <main className="mango-login-splash" aria-label="Bienvenido a Mango Intelligence"><div className="mango-login-splash-aura"/><section className="mango-login-splash-content"><Brand/><p>INTELLIGENCE PLATFORM</p></section></main>;
+    if (loading) return <main className="center"><div className="loader"/><p>Cargando Mango Intelligence…</p></main>;
   if (recoveryMode) return <main className="auth-shell"><section className="auth-card"><Brand/><p className="eyebrow">ACCOUNT RECOVERY</p><h1>Crear contraseña nueva</h1><p className="muted">Ingresá y confirmá tu nueva contraseña para recuperar el acceso.</p><form onSubmit={saveRecoveredPassword} className="stack"><label>Nueva contraseña<input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={8} autoComplete="new-password" placeholder="Mínimo 8 caracteres" required/></label><label>Repetir contraseña<input type="password" value={newPasswordRepeat} onChange={e=>setNewPasswordRepeat(e.target.value)} minLength={8} autoComplete="new-password" required/></label><button className="primary" disabled={busy}>{busy?'Guardando…':'ACTUALIZAR CONTRASEÑA'}</button></form>{error&&<p className="alert error">{error}</p>}{message&&<p className="alert success">{message}</p>}</section></main>;
 
   if (!user) return <main className="auth-shell"><section className="auth-card"><Brand/><p className="eyebrow">INTELLIGENCE PLATFORM</p><h1>{authMode === 'login' ? 'Bienvenido de nuevo' : authMode === 'signup' ? 'Crear cuenta' : 'Recuperar contraseña'}</h1><p className="muted">{authMode === 'forgot' ? 'Te enviaremos un enlace de acceso único, válido una sola vez, para que puedas crear una contraseña definitiva.' : 'Tu centro de control para gestionar y analizar negocios.'}</p>

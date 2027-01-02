@@ -866,14 +866,14 @@ function SupportEnvelope({ userId, language }: { userId: string; language: 'es'|
     return () => { active=false; void supabase().removeChannel(channel); };
   },[userId]);
   return <>
-    <button type="button" className="gm-support-envelope" data-dismiss-icon="support" aria-label={openCount ? `Abrir consultas de soporte, ${openCount} pendientes` : 'Abrir historial de soporte'}
+    <button type="button" className="gm-support-envelope" data-dismiss-icon="support" aria-label={openCount ? `${tr('Abrir consultas de soporte','Open support requests')}, ${openCount} ${tr('pendientes','pending')}` : tr('Abrir historial de soporte','Open support history')}
       onClick={e=>{e.stopPropagation();setOpen(v=>!v);}}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>
       {openCount>0 && <span className="gm-support-envelope-count">{openCount>99?'99+':openCount}</span>}
     </button>
     {open && <div className="gm-support-modal-backdrop" onPointerDown={e=>e.stopPropagation()} onClick={()=>setOpen(false)}>
-      <section className="gm-support-modal" role="dialog" aria-modal="true" aria-label="Bandeja de soporte" onClick={e=>e.stopPropagation()}>
-        <div className="gm-support-modal-heading"><div><p className="eyebrow">{tr("MENSAJES DE USUARIOS", "USER MESSAGES")}</p><h2>{tr("Soporte", "Support")}</h2></div><button type="button" className="secondary small" onClick={()=>setOpen(false)} aria-label="Cerrar bandeja">✕</button></div>
+      <section className="gm-support-modal" role="dialog" aria-modal="true" aria-label={tr("Bandeja de soporte","Support inbox")} onClick={e=>e.stopPropagation()}>
+        <div className="gm-support-modal-heading"><div><p className="eyebrow">{tr("MENSAJES DE USUARIOS", "USER MESSAGES")}</p><h2>{tr("Soporte", "Support")}</h2></div><button type="button" className="secondary small" onClick={()=>setOpen(false)} aria-label={tr("Cerrar bandeja","Close inbox")}>✕</button></div>
         <SupportPanel userId={userId} isGM={true} language={language}/>
       </section>
     </div>}
@@ -911,7 +911,7 @@ function SupportPanel({ userId, isGM, language }: { userId: string; isGM: boolea
           supabase().from('support_messages').select('conversation_id,body,created_at').in('conversation_id', threadIds).order('created_at', { ascending: true })
         ]);
         const names: Record<string,string> = {};
-        for (const person of people ?? []) names[person.id] = person.display_name || person.email || 'Usuario';
+        for (const person of people ?? []) names[person.id] = person.display_name || person.email || tr('Usuario','User');
         const subjects: Record<string,string> = {};
         for (const msg of messages ?? []) if (!subjects[msg.conversation_id]) subjects[msg.conversation_id] = msg.body;
         if (active) setThreads(rows.map(row => ({...row,userLabel:names[row.user_id] || 'Usuario',subject:subjects[row.id] || row.topic})));
@@ -999,7 +999,7 @@ function SupportPanel({ userId, isGM, language }: { userId: string; isGM: boolea
         <div className="support-thread-messages">{lines.map(line=><article key={line.id} className={line.sender_id===userId?'mine':'theirs'}><p>{line.body}</p><small>{new Date(line.created_at).toLocaleString(language==='en'?'en-US':'es-AR')}</small></article>)}</div>
         {selected?.status==='open' ? <form className="support-compose" onSubmit={e=>{e.preventDefault();void sendMessage();}}><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder={tr('Escribí tu respuesta…','Write your reply…')} maxLength={4000}/><button className="primary" disabled={working||!draft.trim()}>{tr("Enviar", "Send")}</button></form> : <p className="muted">{tr("Esta conversación está cerrada.", "This conversation is closed.")}</p>}
       </div> : <><p className="muted">{tr("Bandeja de conversaciones de los usuarios. Seleccioná una para responder.", "User conversation inbox. Select one to reply.")}</p>
-        {threads.length===0 ? <div className="support-empty">{tr("Todavía no hay solicitudes de soporte.", "There are no support requests yet.")}</div> : <div className="support-thread-list">{threads.map(thread=><button key={thread.id} className="support-thread-card" onClick={()=>{setSelectedId(thread.id);setMode('chat');}}><span><strong>{thread.userLabel || 'Usuario'}</strong><small>{new Date(thread.created_at).toLocaleString(language==='en'?'en-US':'es-AR')} · {thread.topic==='Colaboración'?tr('Colaboración','Collaboration'):tr('Soporte','Support')}</small><small className="support-thread-subject">{thread.subject || 'Consulta de soporte'}</small></span><span className={'support-status '+(thread.status==='open'?'open':'closed')}>{thread.status==='open'?tr('Abierta','Open'):tr('Cerrada','Closed')}</span></button>)}</div>}
+        {threads.length===0 ? <div className="support-empty">{tr("Todavía no hay solicitudes de soporte.", "There are no support requests yet.")}</div> : <div className="support-thread-list">{threads.map(thread=><button key={thread.id} className="support-thread-card" onClick={()=>{setSelectedId(thread.id);setMode('chat');}}><span><strong>{thread.userLabel || 'Usuario'}</strong><small>{new Date(thread.created_at).toLocaleString(language==='en'?'en-US':'es-AR')} · {thread.topic==='Colaboración'?tr('Colaboración','Collaboration'):tr('Soporte','Support')}</small><small className="support-thread-subject">{thread.subject || tr('Consulta de soporte','Support request')}</small></span><span className={'support-status '+(thread.status==='open'?'open':'closed')}>{thread.status==='open'?tr('Abierta','Open'):tr('Cerrada','Closed')}</span></button>)}</div>}
       </>}
     </div> : <>
       {mode === 'menu' && <><p className="support-welcome">{tr("¡Hola! ¿Cómo estás? Soy", "Hello! How are you? I'm")}<strong>MangoBot</strong>{tr("y estoy para ayudarte.", "and I'm here to help.")}</p><p className="muted">{tr("Elegí qué necesitás y te voy a orientar.", "Choose what you need and I'll guide you.")}</p>

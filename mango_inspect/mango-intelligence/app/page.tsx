@@ -377,11 +377,14 @@ export default function Home() {
         window.sessionStorage.removeItem('mango.update-finished');
         justUpdatedRef.current = true;
         setUpdateStatus('finished');
-        const timer = window.setTimeout(() => setUpdateStatus(null), 1300);
-        return () => window.clearTimeout(timer);
       }
     } catch { /* El almacenamiento de sesión puede estar deshabilitado. */ }
   }, []);
+  useEffect(() => {
+    if (updateStatus !== 'finished' || loading) return;
+    const timer = window.setTimeout(() => setUpdateStatus(null), 1300);
+    return () => window.clearTimeout(timer);
+  }, [updateStatus, loading]);
   useEffect(() => {
     let active = true;
     const checkForUpdates = async () => {
@@ -983,7 +986,10 @@ export default function Home() {
       }
       await fetch('/api/version', { cache: 'no-store' }).catch(() => undefined);
       await new Promise(resolve => window.setTimeout(resolve, 900));
-      window.location.reload();
+      // Preserve auth/recovery query parameters while forcing a fresh document request.
+      const refreshUrl = new URL(window.location.href);
+      refreshUrl.searchParams.set('_mango_refresh', String(Date.now()));
+      window.location.replace(refreshUrl.toString());
     } catch (e) {
       try { window.sessionStorage.removeItem('mango.update-finished'); } catch { /* Ignorar */ }
       setUpdateStatus(null);

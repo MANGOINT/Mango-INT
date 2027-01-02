@@ -7,7 +7,7 @@ import MapPanel from '@/components/MapPanel';
 import QuestionnairesPanel from '@/components/QuestionnairesPanel';
 import type { User } from '@supabase/supabase-js';
 
-const APP_VERSION = packageJson.version;
+const APP_VERSION = process.env.VERCEL_GIT_COMMIT_SHA ?? packageJson.version;
 const APP_UI_EN: Record<string,string> = {
   "Elegí una contraseña nueva para tu cuenta.": "Choose a new password for your account.",
   "La contraseña debe tener al menos 8 caracteres.": "Password must be at least 8 characters long.",
@@ -1001,17 +1001,43 @@ export default function Home() {
   async function refresh() { if (user) { setBusy(true); try { await loadWorkspace(user.id); } catch (e) { setError(errText(e)); } finally { setBusy(false); } } }
   async function performAppUpdate() {
     if (updateStatus === 'updating') return;
+    if (!navigator.onLine) {
+      setError(tr('Necesitás conexión a internet para descargar la actualización.','An internet connection is required to download the update.'));
+      return;
+    }
     setError('');
     setUpdateStatus('updating');
     try {
-      try { window.sessionStorage.setItem('mango.update-finished', 'true'); } catch { /* El reinicio sigue siendo posible sin almacenamiento de sesión. */ }
+      const versionResponse = await fetch('/api/version', { cache: 'no-store' });
+      if (!versionResponse.ok) throw new Error('No pudimos comprobar la nueva versión. Intentá nuevamente.');
+      const latest = await versionResponse.json();
+      if (typeof latest.version === 'string') setUpdateAvailable(latest.version !== APP_VERSION);
+
       if ('serviceWorker' in navigator) {
         const registration = await navigator.serviceWorker.getRegistration();
-        if (registration) await registration.update().catch(() => undefined);
+        if (registration) {
+          await registration.update();
+          if (registration.waiting) registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+          const installing = registration.installing;
+          if (installing && installing.state !== 'activated' && installing.state !== 'redundant') {
+            await new Promise<void>(resolve => {
+              const timeout = window.setTimeout(finish, 10000);
+              function finish() {
+                window.clearTimeout(timeout);
+                installing.removeEventListener('statechange', onStateChange);
+                resolve();
+              }
+              function onStateChange() {
+                if (installing.state === 'activated' || installing.state === 'redundant') finish();
+              }
+              installing.addEventListener('statechange', onStateChange);
+              onStateChange();
+            });
+          }
+        }
       }
-      await fetch('/api/version', { cache: 'no-store' }).catch(() => undefined);
-      await new Promise(resolve => window.setTimeout(resolve, 900));
-      // Preserve auth/recovery query parameters while forcing a fresh document request.
+
+      try { window.sessionStorage.setItem('mango.update-finished', 'true'); } catch { /* El reinicio sigue siendo posible sin almacenamiento de sesión. */ }
       const refreshUrl = new URL(window.location.href);
       refreshUrl.searchParams.set('_mango_refresh', String(Date.now()));
       window.location.replace(refreshUrl.toString());

@@ -8,6 +8,11 @@ const categories = ['Gastronomía', 'Indumentaria', 'Cosméticos', 'Deporte', 'S
 
 export default function NewBusinessPage() {
   const router = useRouter();
+  const [language,setLanguage] = useState<'es'|'en'>('es');
+  const english=language==='en';
+  const words:Record<string,string>={"Cargando formulario…":"Loading form…","← Volver al panel":"← Back to dashboard","GESTIÓN COMERCIAL":"BUSINESS MANAGEMENT","Editar comercio":"Edit business","Agregar negocio":"Add business","Completá la información del establecimiento. Podés elegir hasta dos rubros.":"Complete the business information. You can choose up to two categories.","Nombre del local":"Business name","Ej. Mango Market":"e.g. Mango Market","Nombre del representante":"Representative's name","Nombre y apellido":"Full name","Teléfono de contacto":"Contact phone","Código de área + número":"Area code + number","Categoría":"Category","(elegí hasta 2 opciones)":"(choose up to 2 options)","categorías seleccionadas":"categories selected","Dirección del establecimiento":"Business address","Calle, número, localidad":"Street, number, city","¿Le interesa utilizar la aplicación?":"Are they interested in using the app?","Sí":"Yes","No":"No","Observaciones (opcional)":"Notes (optional)","Notas sobre el comercio…":"Notes about the business…","Guardando…":"Saving…","Guardar cambios":"Save changes","Agregar comercio":"Add business","Cancelar":"Cancel","Seleccioná al menos una categoría.":"Select at least one category.","Indicá si le interesa utilizar la aplicación.":"Indicate whether they are interested in using the app.","No se pudieron cargar los datos.":"Could not load data.","No se pudo guardar el comercio.":"Could not save the business."};
+  const tr=(es:string,en?:string)=>english?(en||words[es]||es):es;
+  useEffect(()=>{try{const saved=window.localStorage.getItem('mango.language');if(saved==='es'||saved==='en')setLanguage(saved);}catch{}},[]);
   const [userId, setUserId] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
@@ -45,7 +50,7 @@ export default function NewBusinessPage() {
           setNotes(data.description ?? '');
         }
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'No se pudieron cargar los datos.');
+        setError(e instanceof Error ? e.message : tr("No se pudieron cargar los datos.", "Could not load data."));
       } finally {
         if (active) setLoading(false);
       }
@@ -63,8 +68,8 @@ export default function NewBusinessPage() {
   async function save(e: FormEvent) {
     e.preventDefault();
     if (!userId) return;
-    if (!selected.length) { setError('Seleccioná al menos una categoría.'); return; }
-    if (interested === null) { setError('Indicá si le interesa utilizar la aplicación.'); return; }
+    if (!selected.length) { setError(tr("Seleccioná al menos una categoría.", "Select at least one category.")); return; }
+    if (interested === null) { setError(tr("Indicá si le interesa utilizar la aplicación.", "Indicate whether they are interested in using the app.")); return; }
     setBusy(true); setError('');
     try {
       const payload = {
@@ -83,7 +88,7 @@ export default function NewBusinessPage() {
       router.push('/');
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'No se pudo guardar el comercio.');
+      setError(e instanceof Error ? e.message : tr("No se pudo guardar el comercio.", "Could not save the business."));
     } finally {
       setBusy(false);
     }
@@ -98,18 +103,18 @@ export default function NewBusinessPage() {
     </header>
     <section className="business-form-card">
       <p className="eyebrow">GESTIÓN COMERCIAL</p>
-      <h1>{editingId ? 'Editar comercio' : 'Agregar negocio'}</h1>
+      <h1>{editingId ? tr("Editar comercio", "Edit business") : tr("Agregar negocio", "Add business")}</h1>
       <p className="muted">Completá la información del establecimiento. Podés elegir hasta dos rubros.</p>
       <form onSubmit={save} className="stack business-form">
-        <label>Nombre del local<input value={name} onChange={e=>setName(e.target.value)} placeholder="Ej. Mango Market" required maxLength={120}/></label>
-        <label>Nombre del representante<input value={representative} onChange={e=>setRepresentative(e.target.value)} placeholder="Nombre y apellido" maxLength={120}/></label>
-        <label>Teléfono de contacto<input type="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Código de área + número" maxLength={40}/></label>
+        <label>Nombre del local<input value={name} onChange={e=>setName(e.target.value)} placeholder={tr("Ej. Mango Market", "e.g. Mango Market")} required maxLength={120}/></label>
+        <label>Nombre del representante<input value={representative} onChange={e=>setRepresentative(e.target.value)} placeholder={tr("Nombre y apellido", "Full name")} maxLength={120}/></label>
+        <label>Teléfono de contacto<input type="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder={tr("Código de área + número", "Area code + number")} maxLength={40}/></label>
         <fieldset className="category-fieldset"><legend>Categoría <span>(elegí hasta 2 opciones)</span></legend><div className="category-options">{categories.map(category=><label className={selected.includes(category) ? 'category-option selected' : 'category-option'} key={category}><input type="checkbox" checked={selected.includes(category)} disabled={!selected.includes(category) && selected.length >= 2} onChange={()=>toggleCategory(category)}/><span>{category}</span></label>)}</div><small>{selected.length}/2 categorías seleccionadas</small></fieldset>
-        <label>Dirección del establecimiento<input value={address} onChange={e=>setAddress(e.target.value)} placeholder="Calle, número, localidad" maxLength={240}/></label>
+        <label>Dirección del establecimiento<input value={address} onChange={e=>setAddress(e.target.value)} placeholder={tr("Calle, número, localidad", "Street, number, city")} maxLength={240}/></label>
         <fieldset className="interest-fieldset"><legend>¿Le interesa utilizar la aplicación?</legend><div className="interest-options"><label><input type="radio" name="interest" checked={interested === true} onChange={()=>setInterested(true)} required/> Sí</label><label><input type="radio" name="interest" checked={interested === false} onChange={()=>setInterested(false)} required/> No</label></div></fieldset>
-        <label>Observaciones (opcional)<textarea value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Notas sobre el comercio…" rows={3} maxLength={1000}/></label>
+        <label>Observaciones (opcional)<textarea value={notes} onChange={e=>setNotes(e.target.value)} placeholder={tr("Notas sobre el comercio…", "Notes about the business…")} rows={3} maxLength={1000}/></label>
         {error && <p className="alert error">{error}</p>}
-        <div className="form-actions"><button className="primary" disabled={busy}>{busy ? 'Guardando…' : editingId ? 'Guardar cambios' : 'Agregar comercio'}</button><button type="button" className="secondary" onClick={()=>router.push('/')}>Cancelar</button></div>
+        <div className="form-actions"><button className="primary" disabled={busy}>{busy ? tr("Guardando…", "Saving…") : editingId ? tr("Guardar cambios", "Save changes") : tr("Agregar comercio", "Add business")}</button><button type="button" className="secondary" onClick={()=>router.push('/')}>Cancelar</button></div>
       </form>
     </section>
   </main>;

@@ -7,7 +7,7 @@ import MapPanel from '@/components/MapPanel';
 import QuestionnairesPanel from '@/components/QuestionnairesPanel';
 import type { User } from '@supabase/supabase-js';
 
-const APP_VERSION = process.env.VERCEL_GIT_COMMIT_SHA ?? packageJson.version;
+const APP_VERSION = process.env.NEXT_PUBLIC_MANGO_BUILD_VERSION ?? packageJson.version;
 const APP_UI_EN: Record<string,string> = {
   "Elegí una contraseña nueva para tu cuenta.": "Choose a new password for your account.",
   "La contraseña debe tener al menos 8 caracteres.": "Password must be at least 8 characters long.",

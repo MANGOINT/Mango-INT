@@ -1586,3 +1586,79 @@ button{ -webkit-tap-highlight-color:transparent; }
   opacity:.82;
   pointer-events:none;
 }
+
+
+/* Idioma y brillo: controles gemelos, con la misma huella visual y alineación. */
+.account-settings-panel .language-choice-group,
+.account-settings-panel .brightness-setting-control{
+  box-sizing:border-box;
+  width:100%;
+  min-height:112px;
+  margin:0;
+  padding:14px 16px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:10px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:color-mix(in srgb,var(--panel2) 42%,transparent);
+}
+.account-settings-panel .language-choice-group h3,
+.account-settings-panel .brightness-setting-control>span:first-child strong{
+  display:block;
+  margin:0;
+  color:var(--text);
+  font-size:14px;
+  line-height:1.25;
+  font-weight:750;
+}
+.account-settings-panel .language-selector{
+  width:100%;
+  min-height:40px;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  padding:0;
+  border:0;
+  background:transparent;
+}
+.account-settings-panel .language-selector .theme-option,
+.account-settings-panel .language-selector .theme-option.selected{
+  box-sizing:border-box;
+  width:100%;
+  min-height:40px;
+  padding:8px 12px;
+  border-radius:11px;
+}
+.account-settings-panel .brightness-setting-control{
+  justify-content:flex-start;
+}
+.account-settings-panel .brightness-setting-control>span:first-child{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.account-settings-panel .brightness-setting-control small{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.35;
+}
+.account-settings-panel .brightness-setting-control .range-hit-area{
+  width:100%;
+  min-height:28px;
+  margin-top:auto;
+  display:flex;
+  align-items:center;
+}
+.account-settings-panel .brightness-setting-control input[type="range"]{
+  width:100%;
+  margin:0;
+}
+@media(max-width:520px){
+  .account-settings-panel .language-choice-group,
+  .account-settings-panel .brightness-setting-control{
+    min-height:108px;
+    padding:12px 13px;
+  }
+}

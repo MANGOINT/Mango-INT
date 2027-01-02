@@ -113,7 +113,7 @@ export default function NewBusinessPage() {
         <label>{tr("Dirección del establecimiento","Business address")}<input value={address} onChange={e=>setAddress(e.target.value)} placeholder={tr("Calle, número, localidad", "Street, number, city")} maxLength={240}/></label>
         <fieldset className="interest-fieldset"><legend>{tr("¿Le interesa utilizar la aplicación?","Are they interested in using the app?")}</legend><div className="interest-options"><label><input type="radio" name="interest" checked={interested === true} onChange={()=>setInterested(true)} required/>{tr("Sí","Yes")}</label><label><input type="radio" name="interest" checked={interested === false} onChange={()=>setInterested(false)} required/>{tr("No","No")}</label></div></fieldset>
         <label>{tr("Observaciones (opcional)","Notes (optional)")}<textarea value={notes} onChange={e=>setNotes(e.target.value)} placeholder={tr("Notas sobre el comercio…", "Notes about the business…")} rows={3} maxLength={1000}/></label>
-        {error && <p className="alert error">{error}</p>}
+        {error && <p className="alert error">{tr(error)}</p>}
         <div className="form-actions"><button className="primary" disabled={busy}>{busy ? tr("Guardando…", "Saving…") : editingId ? tr("Guardar cambios", "Save changes") : tr("Agregar comercio", "Add business")}</button><button type="button" className="secondary" onClick={()=>router.push('/')}>{tr("Cancelar","Cancel")}</button></div>
       </form>
     </section>

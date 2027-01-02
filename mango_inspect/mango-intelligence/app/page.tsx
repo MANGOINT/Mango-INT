@@ -100,7 +100,7 @@ export default function Home() {
     e.preventDefault();
   }
   function handleAppPointerUp(e: PointerEvent<HTMLElement>) {
-    handleSwipeEnd(e);
+    handleSwipeEnd();
     const drag = floatingDragRef.current;
     if (!drag) return;
     const dismiss = drag.moved && Math.hypot(e.clientX - window.innerWidth / 2, e.clientY - window.innerHeight / 2) < 58;
@@ -110,7 +110,7 @@ export default function Home() {
     setFloatingDrag(null);
   }
   function handleAppPointerCancel(e: PointerEvent<HTMLElement>) {
-    handleSwipeCancel(e);
+    handleSwipeCancel();
     if (floatingDragRef.current) floatingDragRef.current.element.style.transform = '';
     floatingDragRef.current = null;
     setFloatingDrag(null);

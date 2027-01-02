@@ -1212,3 +1212,14 @@ html,body{background:var(--bg);color:var(--text)}
  .gm-support-modal-backdrop{padding:9px}
  .gm-support-modal{padding:15px;max-height:88vh;border-radius:16px}
 }
+
+.language-setting{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 17px;margin:0 0 15px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.language-setting>div:first-child{display:grid;gap:4px;min-width:0}
+.language-setting strong{font-size:14px}
+.language-setting small{font-size:12px;color:var(--muted);line-height:1.4}
+.language-options{display:flex;gap:5px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);flex-shrink:0}
+.language-options button{padding:8px 11px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:12px;font-weight:650}
+.language-options button.selected{background:var(--orange);color:#21150d;box-shadow:0 2px 9px rgba(0,0,0,.13)}
+@media(max-width:520px){.language-setting{align-items:flex-start;flex-direction:column}.language-options{width:100%}.language-options button{flex:1}}
+.gm-support-envelope{touch-action:none!important;-webkit-user-select:none;user-select:none}
+:root[data-range-dragging="true"] .gm-support-envelope{transform:translateY(-5px);box-shadow:0 9px 22px color-mix(in srgb,var(--orange) 20%,transparent)}

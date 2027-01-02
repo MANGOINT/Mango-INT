@@ -294,3 +294,62 @@
     letter-spacing: .2em;
   }
 }
+
+
+/* iPhone-style bottom dock: larger rounded targets with stable pressed geometry. */
+@media(max-width:600px){
+  .app-shell{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .sidebar{
+    padding:9px 9px calc(9px + env(safe-area-inset-bottom));
+    gap:7px;
+    border-radius:22px 22px 0 0;
+  }
+  .mobile-nav{gap:7px;justify-content:space-between}
+  .mobile-nav .nav-item{
+    min-height:64px;
+    padding:8px 5px;
+    gap:5px;
+    border-radius:19px;
+    font-size:10.5px;
+    font-weight:750;
+    transition:background .18s ease,color .18s ease,border-color .18s ease;
+    transform:none!important;
+  }
+  .mobile-nav .nav-item .nav-icon,
+  .mobile-nav .nav-item.active .nav-icon,
+  .mobile-nav .nav-item:active .nav-icon{
+    width:38px!important;height:36px!important;
+    border-radius:14px;
+    transform:none!important;
+  }
+  .mobile-nav .nav-item .nav-icon svg{width:23px;height:23px}
+  .sidebar-bottom .icon-button{width:46px;height:54px;border-radius:15px}
+  .main-panel .primary,.main-panel .secondary{
+    min-height:54px;
+    padding:15px 20px;
+    border-radius:19px;
+    font-size:14px;
+  }
+  .business-tool-card{min-height:92px;padding:17px;border-radius:22px}
+  .category-count-button{min-height:100px;border-radius:21px}
+}
+:root[data-theme="light"] .sidebar{
+  background:rgba(255,232,213,.94);
+  border-top:1px solid #efbd91;
+  box-shadow:0 -8px 24px rgba(198,94,28,.12);
+}
+:root[data-theme="light"] .mobile-nav .nav-item{color:#a65317}
+:root[data-theme="light"] .mobile-nav .nav-item.active{
+  background:linear-gradient(145deg,#ffd0a8,#ffb16f);
+  color:#873b09;
+  border-color:#edaa76;
+  box-shadow:0 5px 15px rgba(219,105,31,.16);
+}
+:root[data-theme="light"] .mobile-nav .nav-item .nav-icon{
+  background:rgba(244,145,73,.18);
+  color:#b65a1b;
+}
+:root[data-theme="light"] .mobile-nav .nav-item.active .nav-icon{
+  background:linear-gradient(145deg,#ffbd83,#ed812d);
+  color:#873b09;
+}

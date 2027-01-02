@@ -268,6 +268,7 @@ export default function Home() {
   const [language, setLanguage] = useState<'es'|'en'>('es');
   const english = language === 'en';
   const tr = (es: string, en?: string) => translateAppText(language, es, en);
+  useEffect(() => { document.documentElement.lang = language; }, [language]);
   useEffect(() => {
     let active = true;
     const checkForUpdates = async () => {

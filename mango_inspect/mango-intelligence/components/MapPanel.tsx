@@ -37,13 +37,15 @@ function loadLeaflet(): Promise<void> {
     script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
     script.async = true;
     script.onload = () => resolve();
-    script.onerror = () => { delete w.__mangoLeafletPromise; reject(new Error(tr("No se pudo cargar Leaflet. Revisá tu conexión a internet.", "Could not load Leaflet. Check your internet connection."))); };
+    script.onerror = () => { delete w.__mangoLeafletPromise; reject(new Error('No se pudo cargar Leaflet. Revisá tu conexión a internet.')); };
     document.head.appendChild(script);
   });
   return w.__mangoLeafletPromise;
 }
 
-function popupContent(business: Business) {
+function popupContent(business: Business, language: 'es'|'en') {
+  const english=language==='en';
+  const tr=(es:string,en:string)=>english?en:es;
   const root = document.createElement('div');
   root.style.cssText = 'min-width:210px;max-width:270px;color:#20251f;font:13px Arial,sans-serif';
   const title = document.createElement('strong');
@@ -157,7 +159,7 @@ export default function MapPanel({ businesses, onRefresh, userId, isGM, language
               L.circleMarker(point, { radius: 4, color: '#ffffff', weight: 1, fillColor: secondary, fillOpacity: 1 }).addTo(layer);
             }
             marker.bindTooltip(primary.emoji + ' ' + business.name);
-            marker.bindPopup(popupContent(business));
+            marker.bindPopup(popupContent(business, language));
             located.push(point);
           }
         } catch (error) {
@@ -173,7 +175,7 @@ export default function MapPanel({ businesses, onRefresh, userId, isGM, language
     };
     void run();
     return () => { cancelled = true; };
-  }, [businesses, mapReady, selectedCategories]);
+  }, [businesses, mapReady, selectedCategories, language]);
 
   useEffect(()=>{if(!mapReady)return;let alive=true;const loadUserLocations=async()=>{const cutoff=new Date(Date.now()-10*60*1000).toISOString();const {data,error}=await getSupabase().from('user_locations').select('user_id,latitude,longitude,accuracy_meters,updated_at').gte('updated_at',cutoff);if(!alive)return;if(error){setLocationStatus(tr("No se pudieron cargar las ubicaciones compartidas.", "Could not load shared locations."));return;}const rows=(data||[]) as UserLocation[];setUserLocations(rows);if(rows.length){const {data:profiles}=await getSupabase().from('profiles').select('id,display_name,email').in('id',rows.map(x=>x.user_id));if(alive)setUserProfiles((profiles||[]) as UserProfile[]);}else setUserProfiles([]);};void loadUserLocations();const channel=getSupabase().channel('mango-map-user-locations').on('postgres_changes',{event:'*',schema:'public',table:'user_locations'},()=>{void loadUserLocations();}).subscribe();return()=>{alive=false;void getSupabase().removeChannel(channel);};},[mapReady,isGM,userId]);
 
@@ -200,7 +202,7 @@ export default function MapPanel({ businesses, onRefresh, userId, isGM, language
   return (
     <section className="mango-map-screen">
       {mapError && <p className="alert error map-floating-error">{mapError}</p>}
-      <div className="map-floating-categories" aria-label="Filtrar comercios por categoría">
+      <div className="map-floating-categories" aria-label={tr("Filtrar comercios por categoría","Filter businesses by category")}>
         {Object.entries(CATEGORY_STYLE).map(([category, style]) => {
           const selected = selectedCategories.includes(category);
           return <button
@@ -214,7 +216,7 @@ export default function MapPanel({ businesses, onRefresh, userId, isGM, language
         })}
       </div>
       <div ref={mapElement} className="osm-map-canvas" role="application" aria-label="Mapa OpenStreetMap de comercios interesados" />
-      <div className="map-location-controls"><button type="button" className="map-location-button" onClick={locationSharing?stopLocationSharing:startLocationSharing}>{locationSharing?tr("Dejar de compartir ubicación", "Stop sharing location"):tr("Compartir mi ubicación", "Share my location")}</button><span>{isGM?`${userLocations.length} usuario(s) activos en el mapa`:locationSharing?tr("Ubicación activa", "Location active"):tr("Tu ubicación no está compartida", "Your location is not shared")}</span></div>
+      <div className="map-location-controls"><button type="button" className="map-location-button" onClick={locationSharing?stopLocationSharing:startLocationSharing}>{locationSharing?tr("Dejar de compartir ubicación", "Stop sharing location"):tr("Compartir mi ubicación", "Share my location")}</button><span>{isGM?`${userLocations.length} ${english?'active user(s) on the map':'usuario(s) activos en el mapa'}`:locationSharing?tr("Ubicación activa", "Location active"):tr("Tu ubicación no está compartida", "Your location is not shared")}</span></div>
       {locationStatus&&<div className="map-location-status" aria-live="polite">{locationStatus}</div>}
       <div className="map-floating-status" aria-live="polite">
         {geocoding ? tr("Ubicando comercios…", "Locating businesses…") : businesses.length === 0 ? tr("Todavía no hay comercios interesados.", "There are no interested businesses yet.") : selectedCategories.length ? `Filtro: ${selectedCategories.join(' · ')}` : `${businesses.length} comercios interesados`}

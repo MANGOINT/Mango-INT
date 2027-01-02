@@ -1103,21 +1103,21 @@ html,body{background:var(--bg);color:var(--text)}
     radial-gradient(ellipse at 50% 48%,rgba(238,126,43,.12),transparent 34%),
     radial-gradient(ellipse at 50% 55%,rgba(255,255,255,.035),transparent 55%),
     #09090d;
-  animation:mango-splash-reveal .34s ease-out both;
+  animation:mango-splash-reveal .095s ease-out both;
 }
 .mango-login-splash-aura{
   position:absolute;width:min(72vw,420px);aspect-ratio:1;border-radius:50%;
   background:radial-gradient(circle,rgba(245,145,65,.16) 0%,rgba(245,145,65,.055) 36%,transparent 70%);
-  filter:blur(15px);animation:mango-splash-aura 1.15s ease-in-out infinite;
+  filter:blur(15px);animation:mango-splash-aura .095s ease-in-out infinite;
 }
 .mango-login-splash-content{
   position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;
-  animation:mango-splash-brand 1.25s cubic-bezier(.2,.72,.2,1) both;
+  animation:mango-splash-brand .095s cubic-bezier(.2,.72,.2,1) both;
 }
 .mango-login-splash-content .brand{
   transform:scale(1.28);transform-origin:center;
   filter:drop-shadow(0 0 12px rgba(255,157,77,.25));
-  animation:mango-splash-pulse 1.05s ease-in-out infinite;
+  animation:mango-splash-pulse .095s ease-in-out infinite;
 }
 .mango-login-splash-content>p{
   margin:18px 0 0;color:rgba(244,188,137,.66);font-size:9px;font-weight:750;

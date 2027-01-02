@@ -1780,3 +1780,19 @@ button{ -webkit-tap-highlight-color:transparent; }
   text-indent:.12em!important;
   text-shadow:0 2px 18px rgba(255,145,65,.24);
 }
+
+
+/* Mango icon identity refresh: custom rounded line marks with subtle depth. */
+.mobile-nav .nav-icon svg{
+  width:23px;height:23px;overflow:visible;fill:none;stroke:currentColor;
+  stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;
+  transition:transform .2s ease,filter .2s ease;
+}
+.mobile-nav .nav-item.active .nav-icon svg{
+  filter:drop-shadow(0 2px 3px rgba(238,137,57,.22));transform:translateY(-1px);
+}
+.business-tool-icon svg{
+  width:27px;height:27px;overflow:visible;fill:none;stroke:currentColor;
+  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+}
+.business-tool-icon svg rect{fill:color-mix(in srgb,currentColor 7%,transparent)}

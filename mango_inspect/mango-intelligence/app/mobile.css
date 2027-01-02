@@ -353,3 +353,60 @@
   background:linear-gradient(145deg,#ffbd83,#ed812d);
   color:#873b09;
 }
+
+
+/* Mango main navigation refresh: five primary destinations only. */
+@media (max-width: 600px) {
+  .app-shell { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+  .sidebar {
+    inset: auto 10px calc(10px + env(safe-area-inset-bottom));
+    width: auto;
+    min-height: 78px;
+    padding: 8px 9px;
+    border: 1px solid color-mix(in srgb, var(--line) 85%, var(--orange) 15%);
+    border-radius: 20px;
+    box-shadow: 0 10px 34px rgba(0,0,0,.24);
+  }
+  .mobile-nav .nav-item {
+    min-height: 66px;
+    padding: 6px 3px;
+    gap: 5px;
+    border-radius: 14px;
+    font-size: 10.5px;
+    letter-spacing: .005em;
+  }
+  .mobile-nav .nav-item .nav-icon {
+    width: 42px;
+    height: 40px;
+    border-radius: 13px;
+  }
+  .mobile-nav .nav-item .nav-icon svg {
+    width: 27px;
+    height: 27px;
+    stroke-width: 1.75;
+  }
+  .mobile-nav .nav-item.active .nav-icon {
+    width: 44px;
+    height: 42px;
+  }
+}
+@media (min-width: 601px) {
+  .sidebar .mobile-nav .nav-item {
+    min-height: 62px;
+    padding: 12px 14px;
+    gap: 14px;
+    border-radius: 14px;
+    font-size: 14px;
+  }
+  .sidebar .mobile-nav .nav-item .nav-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border-radius: 13px;
+  }
+  .sidebar .mobile-nav .nav-item .nav-icon svg {
+    width: 25px;
+    height: 25px;
+    stroke-width: 1.75;
+  }
+}

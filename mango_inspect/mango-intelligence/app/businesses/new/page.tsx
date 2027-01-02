@@ -94,27 +94,27 @@ export default function NewBusinessPage() {
     }
   }
 
-  if (loading) return <main className="center"><div className="loader"/><p>Cargando formulario…</p></main>;
+  if (loading) return <main className="center"><div className="loader"/><p>{tr("Cargando formulario…","Loading form…")}</p></main>;
 
   return <main className="business-page">
     <header className="business-page-header">
-      <button type="button" className="secondary back-button" onClick={() => router.push('/')}>← Volver al panel</button>
+      <button type="button" className="secondary back-button" onClick={() => router.push('/')}>{tr("← Volver al panel","← Back to dashboard")}</button>
       <div className="business-page-brand"><span className="brand-mark">G</span><span><strong>MANGO</strong><small>INTELLIGENCE</small></span></div>
     </header>
     <section className="business-form-card">
-      <p className="eyebrow">GESTIÓN COMERCIAL</p>
+      <p className="eyebrow">{tr("GESTIÓN COMERCIAL","BUSINESS MANAGEMENT")}</p>
       <h1>{editingId ? tr("Editar comercio", "Edit business") : tr("Agregar negocio", "Add business")}</h1>
-      <p className="muted">Completá la información del establecimiento. Podés elegir hasta dos rubros.</p>
+      <p className="muted">{tr("Completá la información del establecimiento. Podés elegir hasta dos rubros.","Complete the business information. You can choose up to two categories.")}</p>
       <form onSubmit={save} className="stack business-form">
-        <label>Nombre del local<input value={name} onChange={e=>setName(e.target.value)} placeholder={tr("Ej. Mango Market", "e.g. Mango Market")} required maxLength={120}/></label>
-        <label>Nombre del representante<input value={representative} onChange={e=>setRepresentative(e.target.value)} placeholder={tr("Nombre y apellido", "Full name")} maxLength={120}/></label>
-        <label>Teléfono de contacto<input type="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder={tr("Código de área + número", "Area code + number")} maxLength={40}/></label>
-        <fieldset className="category-fieldset"><legend>Categoría <span>(elegí hasta 2 opciones)</span></legend><div className="category-options">{categories.map(category=><label className={selected.includes(category) ? 'category-option selected' : 'category-option'} key={category}><input type="checkbox" checked={selected.includes(category)} disabled={!selected.includes(category) && selected.length >= 2} onChange={()=>toggleCategory(category)}/><span>{category}</span></label>)}</div><small>{selected.length}/2 categorías seleccionadas</small></fieldset>
-        <label>Dirección del establecimiento<input value={address} onChange={e=>setAddress(e.target.value)} placeholder={tr("Calle, número, localidad", "Street, number, city")} maxLength={240}/></label>
-        <fieldset className="interest-fieldset"><legend>¿Le interesa utilizar la aplicación?</legend><div className="interest-options"><label><input type="radio" name="interest" checked={interested === true} onChange={()=>setInterested(true)} required/> Sí</label><label><input type="radio" name="interest" checked={interested === false} onChange={()=>setInterested(false)} required/> No</label></div></fieldset>
-        <label>Observaciones (opcional)<textarea value={notes} onChange={e=>setNotes(e.target.value)} placeholder={tr("Notas sobre el comercio…", "Notes about the business…")} rows={3} maxLength={1000}/></label>
+        <label>{tr("Nombre del local","Business name")}<input value={name} onChange={e=>setName(e.target.value)} placeholder={tr("Ej. Mango Market", "e.g. Mango Market")} required maxLength={120}/></label>
+        <label>{tr("Nombre del representante","Representative's name")}<input value={representative} onChange={e=>setRepresentative(e.target.value)} placeholder={tr("Nombre y apellido", "Full name")} maxLength={120}/></label>
+        <label>{tr("Teléfono de contacto","Contact phone")}<input type="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder={tr("Código de área + número", "Area code + number")} maxLength={40}/></label>
+        <fieldset className="category-fieldset"><legend>{tr("Categoría","Category")}<span>{tr("(elegí hasta 2 opciones)","(choose up to 2 options)")}</span></legend><div className="category-options">{categories.map(category=><label className={selected.includes(category) ? 'category-option selected' : 'category-option'} key={category}><input type="checkbox" checked={selected.includes(category)} disabled={!selected.includes(category) && selected.length >= 2} onChange={()=>toggleCategory(category)}/><span>{category}</span></label>)}</div><small>{selected.length}/2 categorías seleccionadas</small></fieldset>
+        <label>{tr("Dirección del establecimiento","Business address")}<input value={address} onChange={e=>setAddress(e.target.value)} placeholder={tr("Calle, número, localidad", "Street, number, city")} maxLength={240}/></label>
+        <fieldset className="interest-fieldset"><legend>{tr("¿Le interesa utilizar la aplicación?","Are they interested in using the app?")}</legend><div className="interest-options"><label><input type="radio" name="interest" checked={interested === true} onChange={()=>setInterested(true)} required/>{tr("Sí","Yes")}</label><label><input type="radio" name="interest" checked={interested === false} onChange={()=>setInterested(false)} required/>{tr("No","No")}</label></div></fieldset>
+        <label>{tr("Observaciones (opcional)","Notes (optional)")}<textarea value={notes} onChange={e=>setNotes(e.target.value)} placeholder={tr("Notas sobre el comercio…", "Notes about the business…")} rows={3} maxLength={1000}/></label>
         {error && <p className="alert error">{error}</p>}
-        <div className="form-actions"><button className="primary" disabled={busy}>{busy ? tr("Guardando…", "Saving…") : editingId ? tr("Guardar cambios", "Save changes") : tr("Agregar comercio", "Add business")}</button><button type="button" className="secondary" onClick={()=>router.push('/')}>Cancelar</button></div>
+        <div className="form-actions"><button className="primary" disabled={busy}>{busy ? tr("Guardando…", "Saving…") : editingId ? tr("Guardar cambios", "Save changes") : tr("Agregar comercio", "Add business")}</button><button type="button" className="secondary" onClick={()=>router.push('/')}>{tr("Cancelar","Cancel")}</button></div>
       </form>
     </section>
   </main>;

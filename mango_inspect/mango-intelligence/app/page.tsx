@@ -255,6 +255,7 @@ export default function Home() {
   const [busy, setBusy] = useState(false);
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [welcomeScreen, setWelcomeScreen] = useState(false);
+  const [entrySplash, setEntrySplash] = useState(true);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
@@ -268,6 +269,10 @@ export default function Home() {
   const [language, setLanguage] = useState<'es'|'en'>('es');
   const english = language === 'en';
   const tr = (es: string, en?: string) => translateAppText(language, es, en);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setEntrySplash(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, []);
   useEffect(() => { document.documentElement.lang = language; }, [language]);
   useEffect(() => {
     let active = true;
@@ -739,7 +744,7 @@ export default function Home() {
         setWelcomeScreen(true);
         setUser(activeUser);
         await loadWorkspace(activeUser.id);
-        await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 1700 - (Date.now() - welcomeStartedAt))));
+        await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 2000 - (Date.now() - welcomeStartedAt))));
         setPassword('');
         setMessage('¡Registro exitoso! Tu sesión ya está iniciada. Bienvenido a Mango Intelligence.');
       } else {
@@ -753,7 +758,7 @@ export default function Home() {
         setWelcomeScreen(true);
         setUser(data.user);
         await loadWorkspace(data.user.id);
-        await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 1700 - (Date.now() - welcomeStartedAt))));
+        await new Promise(resolve => window.setTimeout(resolve, Math.max(0, 2000 - (Date.now() - welcomeStartedAt))));
         setPassword('');
         setMessage('Sesión iniciada correctamente.');
       }
@@ -868,7 +873,7 @@ export default function Home() {
     ? ['businesses', 'files', 'map', 'account', 'users']
     : ['businesses', 'files', 'map', 'account'];
 
-  if (welcomeScreen) return <main className="mango-login-splash" aria-label={tr('Bienvenido a Mango Intelligence','Welcome to Mango Intelligence')}><div className="mango-login-splash-aura"/><section className="mango-login-splash-content"><Brand/><p>{tr("BIENVENIDO A MANGO", "WELCOME TO MANGO")}</p></section></main>;
+  if (entrySplash || welcomeScreen) return <main className="mango-login-splash" aria-label={tr('Bienvenido a Mango Intelligence','Welcome to Mango Intelligence')}><div className="mango-login-splash-aura"/><section className="mango-login-splash-content"><Brand/><p>{tr("BIENVENIDO A MANGO", "WELCOME TO MANGO")}</p></section></main>;
     if (loading) return <main className="center"><div className="loader"/><p>{tr("Cargando Mango Intelligence…", "Loading Mango Intelligence…")}</p></main>;
   if (recoveryMode) return <main className="auth-shell"><section className="auth-card"><Brand/><p className="eyebrow">{tr("ACCOUNT RECOVERY", "ACCOUNT RECOVERY")}</p><h1>{tr("Crear contraseña nueva", "Create a new password")}</h1><p className="muted">{tr("Ingresá y confirmá tu nueva contraseña para recuperar el acceso.", "Enter and confirm your new password to recover access.")}</p><form onSubmit={saveRecoveredPassword} className="stack"><label>{tr("Nueva contraseña", "New password")}<input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength={8} autoComplete="new-password" placeholder={tr("Mínimo 8 caracteres","At least 8 characters")} required/></label><label>{tr("Repetir contraseña", "Repeat password")}<input type="password" value={newPasswordRepeat} onChange={e=>setNewPasswordRepeat(e.target.value)} minLength={8} autoComplete="new-password" required/></label><button className="primary" disabled={busy}>{busy?tr('Guardando…','Saving…'):tr("ACTUALIZAR CONTRASEÑA","UPDATE PASSWORD")}</button></form>{error&&<p className="alert error">{tr(error)}</p>}{message&&<p className="alert success">{tr(message)}</p>}</section></main>;
 

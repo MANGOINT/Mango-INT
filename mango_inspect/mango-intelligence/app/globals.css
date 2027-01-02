@@ -1034,13 +1034,60 @@ html,body{background:var(--bg);color:var(--text)}
 :root[data-theme="light"] .app-shell {
   filter: var(--mango-light-filter, none);
 }
+/* Zona táctil amplia y elevación visible mientras se manipula cada deslizador. */
 .interface-settings .range-hit-area {
+  display: flex;
+  align-items: center;
+  min-height: 58px;
+  margin: -7px -10px;
+  padding: 7px 10px;
+  border-radius: 14px;
   touch-action: none !important;
   overscroll-behavior: contain;
   user-select: none;
   -webkit-user-select: none;
+  transition: transform .16s ease, background-color .16s ease, box-shadow .16s ease;
 }
 .interface-settings .range-hit-area input[type="range"] {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  margin: 0;
+  padding: 12px 0;
   touch-action: none !important;
   -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+  accent-color: var(--orange);
+}
+.interface-settings .range-hit-area:has(input[type="range"]:active) {
+  transform: translateY(-7px);
+  background: color-mix(in srgb, var(--orange) 12%, transparent);
+  box-shadow: 0 9px 22px color-mix(in srgb, var(--orange) 20%, transparent);
+}
+.interface-settings .range-hit-area input[type="range"]:active {
+  cursor: grabbing;
+  filter: drop-shadow(0 5px 5px color-mix(in srgb, var(--orange) 42%, transparent));
+}
+.interface-settings .range-hit-area input[type="range"]::-webkit-slider-thumb {
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.interface-settings .range-hit-area input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.28) translateY(-2px);
+  box-shadow: 0 5px 12px color-mix(in srgb, var(--orange) 48%, transparent);
+}
+.interface-settings .range-hit-area input[type="range"]::-moz-range-thumb {
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+.interface-settings .range-hit-area input[type="range"]:active::-moz-range-thumb {
+  transform: scale(1.28) translateY(-2px);
+  box-shadow: 0 5px 12px color-mix(in srgb, var(--orange) 48%, transparent);
+}
+/* Bloquea el desplazamiento de la página mientras el dedo está sobre la barra. */
+:root[data-range-dragging="true"],
+:root[data-range-dragging="true"] body {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+:root[data-range-dragging="true"] .app-shell {
+  touch-action: none !important;
 }
